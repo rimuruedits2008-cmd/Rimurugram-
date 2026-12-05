@@ -2663,6 +2663,22 @@
     alert('Promise Error: ' + (e.reason && e.reason.message ? e.reason.message : e.reason));
   });
 </script>
+<script>
+  document.addEventListener('click', function (e) {
+    const btn = e.target.closest('button, a');
+    if (!btn) return;
+    const label = (btn.innerText || btn.textContent || '').trim();
+    if (/log in|sign up/i.test(label)) {
+      const authEl = document.getElementById('auth-screen');
+      const mainEl = document.getElementById('main-app');
+      alert(
+        'Clicked: ' + label +
+        ' | authScreen: ' + (authEl ? 'found' : 'missing') +
+        ' | mainApp: ' + (mainEl ? 'found' : 'missing')
+      );
+    }
+  });
+</script>
 
 </body>
   </html>
