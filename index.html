@@ -2644,5 +2644,17 @@
     setTimeout(hideSplashSafely, 2500);
 
   </script>
+  <script>
+  setTimeout(function () {
+    const splash = document.getElementById('splash-screen');
+    const authScreen = document.getElementById('auth-screen');
+    const mainApp = document.getElementById('main-app');
+    if (splash) splash.classList.add('hidden');
+    if (mainApp && mainApp.classList.contains('hidden') && authScreen) {
+      authScreen.classList.remove('hidden');
+    }
+  }, 2000);
+</script>
+
 </body>
-</html>
+  </html>
