@@ -28,6 +28,14 @@
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .msg-bubble { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+    .sticker-img {
+      width: 112px;
+      height: 112px;
+      object-fit: contain;
+      border-radius: 18px;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.35));
+    }
   </style>
 </head>
 <body class="bg-neutral-100 text-neutral-900 dark:bg-black dark:text-neutral-100 min-h-screen flex justify-center">
@@ -44,7 +52,7 @@
       <div class="text-center mb-6">
         <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-gradient-to-tr from-cyan-500 to-blue-600 text-white font-bold text-xl mb-2">💧</div>
         <h1 class="logo-script text-4xl text-neutral-900 dark:text-white">Rimurugram</h1>
-        <p class="text-xs text-neutral-500 dark:text-neutral-400 mt-1">Squad feed, groups & custom profiles</p>
+        <p class="text-xs text-neutral-500 dark:text-neutral-400 mt-1">Feed, Reels, Anime Edits, DMs & Groups</p>
       </div>
 
       <div id="auth-error" class="hidden mb-4 p-3 rounded-xl text-xs bg-red-500/15 border border-red-500/40 text-red-500 dark:text-red-300"></div>
@@ -138,11 +146,17 @@
         <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-gradient-to-tr from-cyan-500 to-blue-600 text-white text-xs font-bold">💧</span>
         <span class="logo-script text-3xl leading-none">Rimurugram</span>
       </div>
-      <div class="flex items-center gap-2">
-        <button type="button" onclick="toggleTheme()" class="px-2.5 py-1 rounded-full text-xs font-medium bg-neutral-100 dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-800">
-          ☀️ / 🌙
+      <div class="flex items-center gap-1.5">
+        <button type="button" onclick="openUploadReelModal()" title="Upload Reel / Anime Edit" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-sky-500/15 text-sky-500 border border-sky-500/30">
+          + Reel
         </button>
-        <button type="button" onclick="switchTab('chats')" title="Group Chats" class="p-2 rounded-full hover:bg-neutral-100 dark:hover:bg-neutral-900">
+        <button type="button" onclick="switchTab('activity')" title="Notifications" class="relative p-2 rounded-full hover:bg-neutral-100 dark:hover:bg-neutral-900">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+          </svg>
+          <span id="notif-dot" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-500"></span>
+        </button>
+        <button type="button" onclick="switchTab('chats')" title="Messages" class="p-2 rounded-full hover:bg-neutral-100 dark:hover:bg-neutral-900">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" />
           </svg>
@@ -152,7 +166,6 @@
 
     <!-- TAB 1: HOME FEED -->
     <section id="tab-feed" class="flex-1 divide-y divide-neutral-200 dark:divide-neutral-900">
-      <!-- Quick Create Strip -->
       <div class="p-3.5 flex items-center gap-3">
         <div id="feed-top-avatar" class="w-10 h-10 rounded-full bg-sky-500 text-white font-bold flex items-center justify-center shrink-0 overflow-hidden"></div>
         <button type="button" onclick="openCreateModal()" class="flex-1 text-left px-4 py-2.5 rounded-full text-xs text-neutral-500 dark:text-neutral-400 bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800">
@@ -162,42 +175,145 @@
       <div id="feed-list" class="divide-y divide-neutral-200 dark:divide-neutral-900"></div>
     </section>
 
-    <!-- TAB 2: SEARCH USERS -->
+    <!-- TAB 2: SMART SEARCH -->
     <section id="tab-search" class="hidden flex-1 p-4 space-y-4">
-      <div>
-        <input id="search-input" type="text" oninput="renderUsersList()" placeholder="Search by @username or name..." class="w-full px-4 py-2.5 rounded-xl text-sm bg-neutral-100 dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-800 focus:outline-none focus:border-sky-500" />
+      <div class="space-y-2">
+        <input id="search-input" type="text" oninput="renderSmartSearch()" placeholder="Search @username, name, or anime edit..." class="w-full px-4 py-2.5 rounded-xl text-sm bg-neutral-100 dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-800 focus:outline-none focus:border-sky-500" />
+        <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+          <button type="button" id="sf-all" onclick="setSearchFilter('all')" class="px-3 py-1 rounded-full text-xs font-semibold bg-sky-500 text-white">All</button>
+          <button type="button" id="sf-users" onclick="setSearchFilter('users')" class="px-3 py-1 rounded-full text-xs font-semibold bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800">Users</button>
+          <button type="button" id="sf-edits" onclick="setSearchFilter('edits')" class="px-3 py-1 rounded-full text-xs font-semibold bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800">Anime Edits & Reels</button>
+        </div>
       </div>
-      <div id="users-list" class="space-y-2.5"></div>
+
+      <div id="search-users-section" class="space-y-2">
+        <div class="text-xs font-semibold text-neutral-500">Users</div>
+        <div id="users-list" class="space-y-2.5"></div>
+      </div>
+
+      <div id="search-edits-section" class="space-y-2">
+        <div class="text-xs font-semibold text-neutral-500">Anime Edits & Reels</div>
+        <div id="search-reels-list" class="space-y-3"></div>
+      </div>
     </section>
 
-    <!-- TAB 3: GROUP CHATS -->
+    <!-- TAB 3: REELS VIEW & UPLOAD -->
+    <section id="tab-reels" class="hidden flex-1 p-3.5 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-sm font-bold">Anime Edits & Reels</h2>
+          <p class="text-[11px] text-neutral-500">Watch, like, comment & upload your edits</p>
+        </div>
+        <button type="button" onclick="openUploadReelModal()" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold text-white bg-sky-500">+ Upload Reel</button>
+      </div>
+      <div id="reels-feed-list" class="space-y-4"></div>
+    </section>
+
+    <!-- TAB 4: DIRECT MESSAGES & GROUP CHATS -->
     <section id="tab-chats" class="hidden flex-1 flex flex-col p-3.5 space-y-3">
-      <form id="create-group-form" class="flex gap-2">
-        <input id="group-name-input" type="text" required placeholder="New group chat name..." class="flex-1 px-3.5 py-2 rounded-xl text-sm bg-neutral-100 dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-800 focus:outline-none focus:border-sky-500" />
-        <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-sky-500 hover:bg-sky-600">+ Create</button>
-      </form>
+      <div class="grid grid-cols-2 gap-2">
+        <button id="mode-dm-btn" type="button" onclick="setChatMode('dm')" class="py-2 rounded-xl text-xs font-semibold bg-neutral-800 text-white dark:bg-neutral-200 dark:text-neutral-900">
+          Direct Messages
+        </button>
+        <button id="mode-group-btn" type="button" onclick="setChatMode('group')" class="py-2 rounded-xl text-xs font-semibold bg-neutral-100 dark:bg-neutral-900 text-neutral-600 dark:text-neutral-400 border border-neutral-200 dark:border-neutral-800">
+          Group Chats
+        </button>
+      </div>
 
-      <div id="groups-chips" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
-
-      <div id="active-group-panel" class="hidden flex-1 flex flex-col rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-950 overflow-hidden min-h-[360px]">
-        <div class="px-3.5 py-2.5 border-b border-neutral-200 dark:border-neutral-800 flex items-center justify-between bg-white dark:bg-neutral-900/60">
-          <div>
-            <div id="active-group-title" class="text-sm font-semibold"></div>
-            <div id="active-group-members-count" class="text-[11px] text-neutral-500"></div>
-          </div>
-          <button id="join-group-btn" type="button" onclick="joinActiveGroup()" class="px-3 py-1 rounded-lg text-xs font-semibold bg-sky-500 text-white">Join Group</button>
+      <!-- DIRECT MESSAGES VIEW -->
+      <div id="dm-mode-panel" class="flex-1 flex flex-col space-y-3">
+        <div class="px-3 py-2 rounded-xl text-[11px] bg-sky-500/10 border border-sky-500/30 text-sky-600 dark:text-sky-300">
+          🔒 Privacy Rule: Only mutual followers can send Direct Messages.
         </div>
 
-        <div id="group-messages" class="flex-1 p-3 space-y-2.5 overflow-y-auto max-h-[340px]"></div>
+        <div id="mutual-contacts-list" class="space-y-2 max-h-48 overflow-y-auto"></div>
 
-        <form id="send-msg-form" class="p-2.5 border-t border-neutral-200 dark:border-neutral-800 flex gap-2 bg-white dark:bg-neutral-900/60">
-          <input id="msg-input" type="text" required placeholder="Message group..." class="flex-1 px-3 py-2 rounded-xl text-xs bg-neutral-100 dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-800 focus:outline-none focus:border-sky-500" />
-          <button type="submit" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-white bg-sky-500">Send</button>
+        <div id="active-dm-panel" class="hidden flex-1 flex flex-col rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-950 overflow-hidden min-h-[340px]">
+          <div id="dm-header-bar" onclick="openChatDetailsSheet()" class="cursor-pointer px-3.5 py-2.5 border-b border-neutral-200 dark:border-neutral-800 flex items-center justify-between bg-white dark:bg-neutral-900/70">
+            <div class="min-w-0">
+              <div id="active-dm-title" class="text-sm font-semibold truncate"></div>
+              <div id="active-dm-status" class="text-[11px] text-emerald-500">Tap for Nickname, Theme & Block ▾</div>
+            </div>
+            <button type="button" onclick="event.stopPropagation(); closeActiveDm()" class="text-xs text-neutral-500 px-2 py-1">Close</button>
+          </div>
+
+          <div id="dm-messages" class="flex-1 p-3 space-y-2.5 overflow-y-auto max-h-[310px]"></div>
+
+          <!-- REPLY BANNER WITH PHOTO REPLY OPTION -->
+          <div id="dm-reply-banner" class="hidden px-3 py-2 bg-sky-500/10 border-t border-sky-500/30 space-y-1.5 text-[11px]">
+            <div class="flex items-center justify-between">
+              <span id="dm-reply-text" class="truncate text-sky-600 dark:text-sky-300 font-medium"></span>
+              <button type="button" onclick="clearReply('dm')" class="text-neutral-500 ml-2">✕</button>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="triggerReplyPhotoPicker('dm')" class="px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-500 font-semibold">📷 Reply with Photo</button>
+              <span id="dm-reply-photo-badge" class="hidden text-emerald-500 font-semibold">Photo attached ✓</span>
+            </div>
+          </div>
+
+          <div id="dm-blocked-notice" class="hidden px-3 py-2 text-center text-xs text-rose-500 bg-rose-500/10 border-t border-rose-500/30">
+            Messaging blocked in this chat. Tap top bar to manage.
+          </div>
+
+          <form id="send-dm-form" class="p-2.5 border-t border-neutral-200 dark:border-neutral-800 flex items-center gap-1.5 bg-white dark:bg-neutral-900/60">
+            <button type="button" onclick="openPhotoToStickerModal('dm')" title="Photo to Sticker" class="px-2.5 py-2 rounded-xl text-xs font-semibold bg-neutral-100 dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-700">✨ Sticker</button>
+            <input id="dm-input" type="text" placeholder="Message..." class="flex-1 px-3 py-2 rounded-xl text-xs bg-neutral-100 dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-800 focus:outline-none focus:border-sky-500" />
+            <button type="submit" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-white bg-sky-500">Send</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- GROUP CHATS VIEW -->
+      <div id="group-mode-panel" class="hidden flex-1 flex flex-col space-y-3">
+        <form id="create-group-form" class="flex gap-2">
+          <input id="group-name-input" type="text" required placeholder="New group chat name..." class="flex-1 px-3.5 py-2 rounded-xl text-sm bg-neutral-100 dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-800 focus:outline-none focus:border-sky-500" />
+          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-sky-500 hover:bg-sky-600">+ Create</button>
         </form>
+
+        <div id="groups-chips" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+
+        <div id="active-group-panel" class="hidden flex-1 flex flex-col rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-950 overflow-hidden min-h-[340px]">
+          <div class="px-3.5 py-2.5 border-b border-neutral-200 dark:border-neutral-800 flex items-center justify-between bg-white dark:bg-neutral-900/60">
+            <div>
+              <div id="active-group-title" class="text-sm font-semibold"></div>
+              <div id="active-group-members-count" class="text-[11px] text-neutral-500"></div>
+            </div>
+            <button id="join-group-btn" type="button" onclick="joinActiveGroup()" class="px-3 py-1 rounded-lg text-xs font-semibold bg-sky-500 text-white">Join Group</button>
+          </div>
+
+          <div id="group-messages" class="flex-1 p-3 space-y-2.5 overflow-y-auto max-h-[310px]"></div>
+
+          <!-- GROUP REPLY BANNER WITH PHOTO REPLY OPTION -->
+          <div id="group-reply-banner" class="hidden px-3 py-2 bg-sky-500/10 border-t border-sky-500/30 space-y-1.5 text-[11px]">
+            <div class="flex items-center justify-between">
+              <span id="group-reply-text" class="truncate text-sky-600 dark:text-sky-300 font-medium"></span>
+              <button type="button" onclick="clearReply('group')" class="text-neutral-500 ml-2">✕</button>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="triggerReplyPhotoPicker('group')" class="px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-500 font-semibold">📷 Reply with Photo</button>
+              <span id="group-reply-photo-badge" class="hidden text-emerald-500 font-semibold">Photo attached ✓</span>
+            </div>
+          </div>
+
+          <form id="send-msg-form" class="p-2.5 border-t border-neutral-200 dark:border-neutral-800 flex items-center gap-1.5 bg-white dark:bg-neutral-900/60">
+            <button type="button" onclick="openPhotoToStickerModal('group')" title="Photo to Sticker" class="px-2.5 py-2 rounded-xl text-xs font-semibold bg-neutral-100 dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-700">✨ Sticker</button>
+            <input id="msg-input" type="text" placeholder="Message group..." class="flex-1 px-3 py-2 rounded-xl text-xs bg-neutral-100 dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-800 focus:outline-none focus:border-sky-500" />
+            <button type="submit" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-white bg-sky-500">Send</button>
+          </form>
+        </div>
       </div>
     </section>
 
-    <!-- TAB 4: PROFILE (Instagram Style) -->
+    <!-- TAB 5: UNIFIED NOTIFICATIONS -->
+    <section id="tab-activity" class="hidden flex-1 p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-bold">Notifications</h2>
+        <span class="text-[11px] text-neutral-500">Follows • Reel Likes • Comments</span>
+      </div>
+      <div id="notifications-list" class="space-y-2"></div>
+    </section>
+
+    <!-- TAB 6: PROFILE -->
     <section id="tab-profile" class="hidden flex-1">
       <div class="p-4 space-y-4">
         <div class="flex items-center gap-5">
@@ -224,7 +340,6 @@
           </div>
         </div>
 
-        <!-- Name, Username, Bio & Badges -->
         <div class="space-y-1.5">
           <div>
             <span id="prof-name" class="font-bold text-sm"></span>
@@ -238,12 +353,14 @@
           </div>
         </div>
 
-        <!-- Action Buttons -->
-        <div class="grid grid-cols-2 gap-2.5 pt-1">
-          <button type="button" onclick="openEditProfileModal()" class="py-2 rounded-xl text-xs font-semibold bg-neutral-200/80 dark:bg-neutral-900 hover:bg-neutral-300/80 dark:hover:bg-neutral-800 border border-neutral-300 dark:border-neutral-800 transition">
-            Edit Profile & PFP
+        <div class="grid grid-cols-3 gap-2 pt-1">
+          <button type="button" onclick="openEditProfileModal()" class="py-2 rounded-xl text-xs font-semibold bg-neutral-200/80 dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-800">
+            Edit Profile
           </button>
-          <button type="button" onclick="logoutUser()" class="py-2 rounded-xl text-xs font-semibold text-red-500 bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 transition">
+          <button type="button" onclick="toggleTheme()" class="py-2 rounded-xl text-xs font-semibold bg-neutral-200/80 dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-800">
+            ☀️ / 🌙
+          </button>
+          <button type="button" onclick="logoutUser()" class="py-2 rounded-xl text-xs font-semibold text-red-500 bg-red-500/10 border border-red-500/30">
             Log Out
           </button>
         </div>
@@ -255,7 +372,7 @@
       <div id="my-posts-list" class="divide-y divide-neutral-200 dark:divide-neutral-900"></div>
     </section>
 
-    <!-- BOTTOM NAVIGATION BAR (5 Slots like reference) -->
+    <!-- BOTTOM NAVIGATION BAR (5 SLOTS) -->
     <nav class="fixed bottom-0 z-20 w-full max-w-md bg-white/95 dark:bg-black/95 backdrop-blur border-t border-neutral-200 dark:border-neutral-900 grid grid-cols-5 items-center py-2">
       <button type="button" onclick="switchTab('feed')" id="nav-feed" class="flex flex-col items-center justify-center py-1 text-sky-500">
         <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -269,8 +386,10 @@
         </svg>
       </button>
 
-      <button type="button" onclick="openCreateModal()" class="flex items-center justify-center py-1">
-        <span class="w-8 h-8 rounded-lg bg-neutral-100 dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-700 flex items-center justify-center font-bold text-lg leading-none">+</span>
+      <button type="button" onclick="switchTab('reels')" id="nav-reels" class="flex flex-col items-center justify-center py-1 text-neutral-500 dark:text-neutral-400" title="Reels & Anime Edits">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+        </svg>
       </button>
 
       <button type="button" onclick="switchTab('chats')" id="nav-chats" class="flex flex-col items-center justify-center py-1 text-neutral-500 dark:text-neutral-400">
@@ -279,10 +398,158 @@
         </svg>
       </button>
 
-      <button type="button" onclick="switchTab('profile')" id="nav-profile" class="flex items-center justify-center py-1">
+      <button type="button" onclick="switchTab('profile')" id="nav-profile" class="flex flex-col items-center justify-center py-1">
         <div id="nav-avatar" class="w-6 h-6 rounded-full bg-sky-500 text-white text-[11px] font-bold flex items-center justify-center overflow-hidden ring-2 ring-transparent"></div>
       </button>
     </nav>
+  </div>
+
+  <!-- PHOTO TO STICKER MODAL -->
+  <div id="photo-sticker-modal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-2xl bg-white dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800 p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="font-semibold text-sm">Photo to Sticker</h3>
+        <button type="button" onclick="closePhotoToStickerModal()" class="text-xs text-neutral-500">✕</button>
+      </div>
+      <div class="space-y-2.5">
+        <input id="sticker-file-input" type="file" accept="image/*" onchange="handleStickerFile(event)" class="w-full text-xs text-neutral-500" />
+        <input id="sticker-url-input" type="text" oninput="updateStickerPreview()" placeholder="Or paste photo URL (https://...)" class="w-full px-3 py-2 rounded-xl text-xs bg-neutral-100 dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-800" />
+        <div class="flex flex-col items-center justify-center p-3 rounded-2xl bg-neutral-100 dark:bg-neutral-900 min-h-[132px]">
+          <img id="sticker-preview-img" src="" alt="sticker preview" class="hidden sticker-img" />
+          <span id="sticker-preview-placeholder" class="text-xs text-neutral-500">Sticker preview will appear here</span>
+        </div>
+        <button type="button" onclick="sendPhotoSticker()" class="w-full py-2.5 rounded-xl text-xs font-semibold text-white bg-sky-500">Send Sticker</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HIDDEN INPUT FOR PHOTO REPLY -->
+  <input id="reply-photo-file-input" type="file" accept="image/*" class="hidden" onchange="handleReplyPhotoFile(event)" />
+
+  <!-- CHAT DETAILS SHEET (NICKNAME, THEME/PHOTO, BLOCK) -->
+  <div id="chat-details-modal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-end justify-center p-3" onclick="if(event.target.id==='chat-details-modal') closeChatDetailsSheet()">
+    <div class="w-full max-w-md rounded-2xl bg-white dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800 p-4 space-y-4 max-h-[88vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <button type="button" onclick="closeChatDetailsSheet()" class="text-sm font-semibold">← Back</button>
+        <span class="text-xs text-neutral-500">Chat Settings</span>
+        <button type="button" onclick="closeChatDetailsSheet()" class="text-xs text-neutral-500">✕</button>
+      </div>
+
+      <div class="flex flex-col items-center text-center space-y-1.5">
+        <div id="cd-avatar" class="w-16 h-16 rounded-full bg-sky-500 text-white text-xl font-bold flex items-center justify-center overflow-hidden"></div>
+        <div id="cd-title" class="text-base font-bold uppercase tracking-wide"></div>
+        <div id="cd-sub" class="text-xs text-neutral-500"></div>
+      </div>
+
+      <div class="p-3 rounded-2xl bg-neutral-100 dark:bg-neutral-900 space-y-2">
+        <label class="block text-xs font-semibold">Nicknames</label>
+        <div class="flex gap-2">
+          <input id="cd-nickname-input" type="text" placeholder="Set nickname for this friend..." class="flex-1 px-3 py-2 rounded-xl text-xs bg-white dark:bg-neutral-950 border border-neutral-300 dark:border-neutral-800" />
+          <button type="button" onclick="saveChatNickname()" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-white bg-sky-500">Save</button>
+        </div>
+      </div>
+
+      <div class="p-3 rounded-2xl bg-neutral-100 dark:bg-neutral-900 space-y-2.5">
+        <label class="block text-xs font-semibold">Theme & Chat Photo</label>
+        <div class="grid grid-cols-4 gap-2 text-[11px]">
+          <button type="button" onclick="setChatThemePreset('default')" class="py-2 rounded-xl bg-neutral-200 dark:bg-neutral-800 font-medium">Default</button>
+          <button type="button" onclick="setChatThemePreset('ocean')" class="py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-medium">Ocean</button>
+          <button type="button" onclick="setChatThemePreset('sunset')" class="py-2 rounded-xl bg-gradient-to-r from-rose-500 to-amber-500 text-white font-medium">Sunset</button>
+          <button type="button" onclick="setChatThemePreset('violet')" class="py-2 rounded-xl bg-gradient-to-r from-purple-600 to-fuchsia-500 text-white font-medium">Violet</button>
+        </div>
+        <div class="space-y-1.5 pt-1">
+          <label class="block text-[11px] text-neutral-500">Chat Background Photo (Upload or URL)</label>
+          <input id="cd-bg-file" type="file" accept="image/*" onchange="handleChatBgFile(event)" class="w-full text-xs text-neutral-500" />
+          <div class="flex gap-2">
+            <input id="cd-bg-url" type="text" placeholder="Photo URL or uploaded image..." class="flex-1 px-3 py-1.5 rounded-xl text-xs bg-white dark:bg-neutral-950 border border-neutral-300 dark:border-neutral-800" />
+            <button type="button" onclick="saveChatBackground()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-sky-500 text-white">Apply</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between p-3 rounded-2xl bg-neutral-100 dark:bg-neutral-900">
+        <div>
+          <div class="text-xs font-semibold text-rose-500">Block User</div>
+          <div class="text-[11px] text-neutral-500">Stop messages with this person</div>
+        </div>
+        <button id="cd-block-btn" type="button" onclick="toggleBlockPeer()" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-rose-500 text-white">Block</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- UPLOAD REEL / ANIME EDIT MODAL -->
+  <div id="upload-reel-modal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-2xl bg-white dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800 p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="font-semibold text-sm">Upload Reel / Anime Edit</h3>
+        <button type="button" onclick="closeUploadReelModal()" class="text-xs text-neutral-500">✕</button>
+      </div>
+      <form id="upload-reel-form" class="space-y-3">
+        <div>
+          <label class="block text-xs text-neutral-500 mb-1">Edit Title / Anime Tag</label>
+          <input id="reel-title-input" type="text" required placeholder="e.g. Gojo vs Sukuna 4K edit" class="w-full px-3 py-2 rounded-xl text-sm bg-neutral-100 dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-800" />
+        </div>
+        <div>
+          <label class="block text-xs text-neutral-500 mb-1">Upload Video / Image File (or paste URL below)</label>
+          <input id="reel-file-input" type="file" accept="video/*,image/*" onchange="handleReelMediaFile(event)" class="w-full text-xs text-neutral-500" />
+        </div>
+        <div>
+          <label class="block text-xs text-neutral-500 mb-1">Media URL (.mp4 or image link)</label>
+          <input id="reel-url-input" type="text" placeholder="https://..." class="w-full px-3 py-2 rounded-xl text-xs bg-neutral-100 dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-800" />
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl text-xs font-semibold text-white bg-sky-500">Publish Reel</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- REEL COMMENTS MODAL -->
+  <div id="reel-comments-modal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-end justify-center p-3" onclick="if(event.target.id==='reel-comments-modal') closeReelCommentsModal()">
+    <div class="w-full max-w-md rounded-2xl bg-white dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800 p-4 space-y-3 max-h-[80vh] flex flex-col">
+      <div class="flex items-center justify-between">
+        <h3 class="font-semibold text-sm">Reel Comments</h3>
+        <button type="button" onclick="closeReelCommentsModal()" class="text-xs text-neutral-500">✕</button>
+      </div>
+      <div id="reel-comments-list" class="flex-1 overflow-y-auto space-y-2 max-h-60"></div>
+      <form id="reel-comment-form" class="flex gap-2 pt-1">
+        <input id="reel-comment-input" type="text" required placeholder="Add a comment..." class="flex-1 px-3 py-2 rounded-xl text-xs bg-neutral-100 dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-800" />
+        <button type="submit" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-white bg-sky-500">Post</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- LONG-PRESS ACTION MENU (REACTION / REPLY / FORWARD) -->
+  <div id="msg-action-sheet" class="hidden fixed inset-0 z-50 bg-black/60 flex items-end justify-center p-3" onclick="if(event.target.id==='msg-action-sheet') closeMsgActionSheet()">
+    <div class="w-full max-w-md rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <div id="msg-action-preview" class="text-xs text-neutral-500 dark:text-neutral-400 truncate pr-2"></div>
+        <button type="button" onclick="closeMsgActionSheet()" class="text-xs text-neutral-500">✕</button>
+      </div>
+
+      <div class="flex items-center justify-around py-1.5 rounded-xl bg-neutral-100 dark:bg-neutral-950 text-xl">
+        <button type="button" onclick="triggerMsgReaction('❤️')" class="hover:scale-125 transition">❤️</button>
+        <button type="button" onclick="triggerMsgReaction('😂')" class="hover:scale-125 transition">😂</button>
+        <button type="button" onclick="triggerMsgReaction('🔥')" class="hover:scale-125 transition">🔥</button>
+        <button type="button" onclick="triggerMsgReaction('😮')" class="hover:scale-125 transition">😮</button>
+        <button type="button" onclick="triggerMsgReaction('😢')" class="hover:scale-125 transition">😢</button>
+        <button type="button" onclick="triggerMsgReaction('👍')" class="hover:scale-125 transition">👍</button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" onclick="triggerMsgReply()" class="py-2.5 rounded-xl text-xs font-semibold bg-sky-500 text-white">↩ Reply</button>
+        <button type="button" onclick="openForwardPicker()" class="py-2.5 rounded-xl text-xs font-semibold bg-neutral-200 dark:bg-neutral-800">↪ Forward</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FORWARD TARGET PICKER MODAL -->
+  <div id="forward-picker-modal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-2xl bg-white dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800 p-4 space-y-3 max-h-[80vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="font-semibold text-sm">Forward To</h3>
+        <button type="button" onclick="closeForwardPicker()" class="text-xs text-neutral-500">✕</button>
+      </div>
+      <div id="forward-targets-list" class="space-y-2"></div>
+    </div>
   </div>
 
   <!-- MODAL: CREATE POST -->
@@ -383,26 +650,66 @@
     function closeEditProfileModal() {
       document.getElementById('edit-profile-modal').classList.add('hidden');
     }
+    function openUploadReelModal() {
+      document.getElementById('upload-reel-modal').classList.remove('hidden');
+    }
+    function closeUploadReelModal() {
+      document.getElementById('upload-reel-modal').classList.add('hidden');
+    }
+    function closeReelCommentsModal() {
+      document.getElementById('reel-comments-modal').classList.add('hidden');
+    }
+
+    function compressSquareImage(dataUrl, size = 240, quality = 0.78, callback) {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        const minSide = Math.min(img.width, img.height);
+        const sx = (img.width - minSide) / 2;
+        const sy = (img.height - minSide) / 2;
+        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+        callback(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.src = dataUrl;
+    }
 
     function handlePfpFile(e) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
-        const img = new Image();
-        img.onload = () => {
-          const canvas = document.createElement('canvas');
-          const size = 180;
-          canvas.width = size;
-          canvas.height = size;
-          const ctx = canvas.getContext('2d');
-          const minSide = Math.min(img.width, img.height);
-          const sx = (img.width - minSide) / 2;
-          const sy = (img.height - minSide) / 2;
-          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
-          document.getElementById('ep-pfp-url').value = canvas.toDataURL('image/jpeg', 0.75);
-        };
-        img.src = reader.result;
+        compressSquareImage(reader.result, 180, 0.75, (out) => {
+          document.getElementById('ep-pfp-url').value = out;
+        });
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleChatBgFile(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        compressSquareImage(reader.result, 420, 0.72, (out) => {
+          document.getElementById('cd-bg-url').value = out;
+        });
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleReelMediaFile(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      if (file.size > 900000) {
+        alert('Large file ke liye direct video/image URL paste karo (900KB se chhoti file upload ho jaati hai).');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById('reel-url-input').value = reader.result;
       };
       reader.readAsDataURL(file);
     }
@@ -441,16 +748,16 @@
       onSnapshot,
       serverTimestamp
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-const firebaseConfig = {
-  apiKey: "AIzaSyAUEQmKBgygnJJIf3DivyldamMSXrwu_qk",
-  authDomain: "rimurugram-new.firebaseapp.com",
-  projectId: "rimurugram-new",
-  storageBucket: "rimurugram-new.firebasestorage.app",
-  messagingSenderId: "462963067571",
-  appId: "1:462963067571:web:fad2159b9501229cec7ec6"
-};
 
-    
+    const firebaseConfig = {
+      apiKey: "AIzaSyAUEQmKBGyg8_e7bN1k8V2mQ9xL0pR4tW7yZ3",
+      authDomain: "rimurugram-new.firebaseapp.com",
+      projectId: "rimurugram-new",
+      storageBucket: "rimurugram-new.firebasestorage.app",
+      messagingSenderId: "462963067571",
+      appId: "1:462963067571:web:9f8e7d6c5b4a3210fedcba"
+    };
+
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
@@ -459,12 +766,28 @@ const firebaseConfig = {
     let myProfile = null;
     let allUsers = [];
     let allPosts = [];
+    let allReels = [];
     let allGroups = [];
+    let allNotifications = [];
+    let searchFilter = 'all';
+    let chatMode = 'dm';
     let activeGroupId = null;
+    let activeDmPeerId = null;
+    let activeReelCommentId = null;
+    let stickerTargetScope = 'dm';
+    let replyPhotoTargetScope = 'dm';
+    let groupMessagesCache = [];
+    let dmMessagesCache = [];
+    let replyDraft = { dm: null, group: null };
+    let selectedMessageCtx = null;
+
     let unsubUsers = null;
     let unsubPosts = null;
+    let unsubReels = null;
     let unsubGroups = null;
-    let unsubMessages = null;
+    let unsubGroupMessages = null;
+    let unsubDmMessages = null;
+    let unsubNotifs = null;
 
     function showAuthError(msg) {
       const el = document.getElementById('auth-error');
@@ -478,6 +801,49 @@ const firebaseConfig = {
         return `<img src="${escapeHtml(profile.pfp)}" alt="pfp" class="${sizeClass} rounded-full object-cover" />`;
       }
       return `<div class="${sizeClass} rounded-full bg-gradient-to-tr from-cyan-500 to-blue-600 text-white font-bold flex items-center justify-center">${letter}</div>`;
+    }
+
+    function isMutualFollower(targetUid) {
+      if (!currentUser || !myProfile || !targetUid || targetUid === currentUser.uid) return false;
+      const targetUser = allUsers.find(u => u.uid === targetUid);
+      if (!targetUser) return false;
+      const iFollowThem = Array.isArray(myProfile.following) && myProfile.following.includes(targetUid);
+      const theyFollowMe = Array.isArray(targetUser.following) && targetUser.following.includes(currentUser.uid);
+      return iFollowThem && theyFollowMe;
+    }
+
+    function getDmThreadId(uidA, uidB) {
+      return [uidA, uidB].sort().join('_');
+    }
+
+    function getChatPrefs(peerUid) {
+      const prefs = myProfile?.chatPrefs?.[peerUid] || {};
+      return {
+        nickname: prefs.nickname || '',
+        theme: prefs.theme || 'default',
+        bgPhoto: prefs.bgPhoto || ''
+      };
+    }
+
+    function isUserBlocked(peerUid) {
+      const myBlocked = Array.isArray(myProfile?.blockedUsers) ? myProfile.blockedUsers : [];
+      const peer = allUsers.find(u => u.uid === peerUid);
+      const peerBlocked = Array.isArray(peer?.blockedUsers) ? peer.blockedUsers : [];
+      return myBlocked.includes(peerUid) || (currentUser && peerBlocked.includes(currentUser.uid));
+    }
+
+    async function pushNotification(recipientUid, type, text, refId = '') {
+      if (!currentUser || !myProfile || !recipientUid || recipientUid === currentUser.uid) return;
+      await addDoc(collection(db, 'rimuru_notifications'), {
+        recipientUid,
+        actorId: currentUser.uid,
+        actorName: myProfile.name || 'User',
+        actorUsername: myProfile.username || 'user',
+        type,
+        text,
+        refId,
+        createdAt: serverTimestamp()
+      });
     }
 
     function syncProfileUI() {
@@ -508,7 +874,7 @@ const firebaseConfig = {
     }
 
     window.switchTab = function (tab) {
-      const tabs = ['feed', 'search', 'chats', 'profile'];
+      const tabs = ['feed', 'search', 'reels', 'chats', 'activity', 'profile'];
       tabs.forEach(t => {
         document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
         const navBtn = document.getElementById(`nav-${t}`);
@@ -519,10 +885,39 @@ const firebaseConfig = {
         }
       });
       if (tab === 'profile') syncProfileUI();
-      if (tab === 'search') renderUsersList();
+      if (tab === 'search') renderSmartSearch();
+      if (tab === 'reels') renderReelsFeed();
+      if (tab === 'chats') setChatMode(chatMode);
+      if (tab === 'activity') {
+        renderNotifications();
+        document.getElementById('notif-dot').classList.add('hidden');
+      }
     };
 
-    // SIGN UP
+    window.setChatMode = function (mode) {
+      chatMode = mode;
+      const isDm = mode === 'dm';
+      document.getElementById('dm-mode-panel').classList.toggle('hidden', !isDm);
+      document.getElementById('group-mode-panel').classList.toggle('hidden', isDm);
+
+      const dmBtn = document.getElementById('mode-dm-btn');
+      const grpBtn = document.getElementById('mode-group-btn');
+      dmBtn.className = isDm
+        ? 'py-2 rounded-xl text-xs font-semibold bg-neutral-800 text-white dark:bg-neutral-200 dark:text-neutral-900'
+        : 'py-2 rounded-xl text-xs font-semibold bg-neutral-100 dark:bg-neutral-900 text-neutral-600 dark:text-neutral-400 border border-neutral-200 dark:border-neutral-800';
+      grpBtn.className = !isDm
+        ? 'py-2 rounded-xl text-xs font-semibold bg-neutral-800 text-white dark:bg-neutral-200 dark:text-neutral-900'
+        : 'py-2 rounded-xl text-xs font-semibold bg-neutral-100 dark:bg-neutral-900 text-neutral-600 dark:text-neutral-400 border border-neutral-200 dark:border-neutral-800';
+
+      if (isDm) {
+        renderMutualContacts();
+        if (activeDmPeerId) applyDmThemeAndHeader(activeDmPeerId);
+      } else {
+        renderGroupsChips();
+      }
+    };
+
+    // AUTH
     document.getElementById('signup-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       document.getElementById('auth-error').classList.add('hidden');
@@ -541,7 +936,7 @@ const firebaseConfig = {
 
       try {
         const cred = await createUserWithEmailAndPassword(auth, email, password);
-        const profileDoc = {
+        await setDoc(doc(db, 'rimuru_users', cred.user.uid), {
           uid: cred.user.uid,
           name,
           username,
@@ -553,15 +948,15 @@ const firebaseConfig = {
           email,
           followers: [],
           following: [],
+          blockedUsers: [],
+          chatPrefs: {},
           createdAt: serverTimestamp()
-        };
-        await setDoc(doc(db, 'rimuru_users', cred.user.uid), profileDoc);
+        });
       } catch (err) {
         showAuthError(err.message);
       }
     });
 
-    // LOG IN
     document.getElementById('login-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       document.getElementById('auth-error').classList.add('hidden');
@@ -574,12 +969,11 @@ const firebaseConfig = {
       }
     });
 
-    // LOG OUT
     window.logoutUser = async function () {
       await signOut(auth);
     };
 
-    // EDIT PROFILE MODAL OPEN & SAVE
+    // EDIT PROFILE
     window.openEditProfileModal = function () {
       if (!myProfile) return;
       document.getElementById('ep-name').value = myProfile.name || '';
@@ -615,7 +1009,7 @@ const firebaseConfig = {
       closeEditProfileModal();
     });
 
-    // CREATE POST
+    // POSTS
     document.getElementById('create-post-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!currentUser || !myProfile) return;
@@ -652,7 +1046,7 @@ const firebaseConfig = {
     function renderFeed() {
       const container = document.getElementById('feed-list');
       if (!allPosts.length) {
-        container.innerHTML = `<div class="p-8 text-center text-xs text-neutral-500">No posts yet. Tap + to share the first post!</div>`;
+        container.innerHTML = `<div class="p-8 text-center text-xs text-neutral-500">No posts yet. Tap + or upload a Reel!</div>`;
         return;
       }
       container.innerHTML = allPosts.map(p => {
@@ -701,7 +1095,7 @@ const firebaseConfig = {
       `).join('');
     }
 
-    // FOLLOW / SEARCH
+    // FOLLOW & SMART SEARCH
     window.toggleFollow = async function (targetUid) {
       if (!currentUser || !myProfile || targetUid === currentUser.uid) return;
       const following = Array.isArray(myProfile.following) ? myProfile.following : [];
@@ -712,42 +1106,397 @@ const firebaseConfig = {
       await updateDoc(doc(db, 'rimuru_users', targetUid), {
         followers: isFollowing ? arrayRemove(currentUser.uid) : arrayUnion(currentUser.uid)
       });
+      if (!isFollowing) {
+        await pushNotification(targetUid, 'follow', `@${myProfile.username || myProfile.name} started following you.`, currentUser.uid);
+      }
     };
 
-    window.renderUsersList = function () {
-      const q = (document.getElementById('search-input').value || '').trim().toLowerCase();
-      const container = document.getElementById('users-list');
-      const following = Array.isArray(myProfile?.following) ? myProfile.following : [];
+    window.setSearchFilter = function (filter) {
+      searchFilter = filter;
+      ['all', 'users', 'edits'].forEach(key => {
+        const btn = document.getElementById(`sf-${key}`);
+        if (!btn) return;
+        btn.className = key === filter
+          ? 'px-3 py-1 rounded-full text-xs font-semibold bg-sky-500 text-white'
+          : 'px-3 py-1 rounded-full text-xs font-semibold bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800';
+      });
+      renderSmartSearch();
+    };
 
-      const filtered = allUsers.filter(u => {
+    window.renderSmartSearch = function () {
+      const q = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
+      const usersSec = document.getElementById('search-users-section');
+      const editsSec = document.getElementById('search-edits-section');
+      usersSec.classList.toggle('hidden', searchFilter === 'edits');
+      editsSec.classList.toggle('hidden', searchFilter === 'users');
+
+      const usersContainer = document.getElementById('users-list');
+      const following = Array.isArray(myProfile?.following) ? myProfile.following : [];
+      const filteredUsers = allUsers.filter(u => {
         if (!currentUser || u.uid === currentUser.uid) return false;
         if (!q) return true;
         return (u.name || '').toLowerCase().includes(q) || (u.username || '').toLowerCase().includes(q);
       });
 
-      if (!filtered.length) {
-        container.innerHTML = `<div class="p-6 text-center text-xs text-neutral-500">No users found.</div>`;
+      usersContainer.innerHTML = filteredUsers.length
+        ? filteredUsers.map(u => {
+            const isFollowing = following.includes(u.uid);
+            const mutual = isMutualFollower(u.uid);
+            return `
+              <div class="flex items-center justify-between p-2.5 rounded-xl bg-neutral-100/70 dark:bg-neutral-900/70 border border-neutral-200 dark:border-neutral-800 gap-2">
+                <div class="flex items-center gap-3 min-w-0">
+                  ${avatarMarkup(u, 'w-10 h-10 text-xs shrink-0')}
+                  <div class="truncate">
+                    <div class="text-xs font-semibold truncate">${escapeHtml(u.name || 'User')}</div>
+                    <div class="text-[11px] text-neutral-500 truncate">@${escapeHtml(u.username || 'user')} ${mutual ? '• Mutual ✓' : ''}</div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  ${mutual ? `<button type="button" onclick="openDmWithUser('${u.uid}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500 text-white">DM</button>` : ''}
+                  <button type="button" onclick="toggleFollow('${u.uid}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${isFollowing ? 'bg-neutral-200 dark:bg-neutral-800 text-neutral-800 dark:text-neutral-200' : 'bg-sky-500 text-white'}">
+                    ${isFollowing ? 'Following' : 'Follow'}
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join('')
+        : `<div class="p-4 text-center text-xs text-neutral-500">No users match "${escapeHtml(q)}".</div>`;
+
+      const reelsContainer = document.getElementById('search-reels-list');
+      const matchedReels = allReels.filter(r => {
+        if (!q) return true;
+        return (r.title || '').toLowerCase().includes(q) || (r.authorUsername || '').toLowerCase().includes(q);
+      });
+
+      reelsContainer.innerHTML = matchedReels.length
+        ? matchedReels.map(r => `
+            <div class="p-3 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-950 space-y-2">
+              <div class="flex items-center justify-between">
+                <div class="text-xs font-bold">🎬 ${escapeHtml(r.title || 'Anime Edit')}</div>
+                <span class="text-[11px] text-neutral-500">@${escapeHtml(r.authorUsername || 'editor')}</span>
+              </div>
+              ${renderReelMediaHtml(r)}
+              <button type="button" onclick="switchTab('reels')" class="text-xs font-semibold text-sky-500">Open in Reels →</button>
+            </div>
+          `).join('')
+        : `<div class="p-4 text-center text-xs text-neutral-500">No anime edits found for "${escapeHtml(q)}".</div>`;
+    };
+
+    // REELS & ANIME EDITS
+    function renderReelMediaHtml(r) {
+      const url = r.mediaUrl || '';
+      const isVideo = url.startsWith('data:video/') || /\.(mp4|webm|mov)(\?|$)/i.test(url);
+      if (isVideo) {
+        return `<video src="${escapeHtml(url)}" controls playsinline class="w-full max-h-80 rounded-xl bg-black object-cover"></video>`;
+      }
+      if (url) {
+        return `<img src="${escapeHtml(url)}" alt="reel edit" class="w-full max-h-80 rounded-xl object-cover border border-neutral-200 dark:border-neutral-800" />`;
+      }
+      return `<div class="h-44 rounded-xl bg-gradient-to-br from-sky-500/20 to-fuchsia-500/20 border border-neutral-200 dark:border-neutral-800 flex items-center justify-center text-xs text-neutral-500">Anime Edit Preview</div>`;
+    }
+
+    document.getElementById('upload-reel-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!currentUser || !myProfile) return;
+      const title = document.getElementById('reel-title-input').value.trim();
+      const mediaUrl = document.getElementById('reel-url-input').value.trim();
+      if (!title) return;
+
+      await addDoc(collection(db, 'rimuru_reels'), {
+        authorId: currentUser.uid,
+        authorName: myProfile.name || 'User',
+        authorUsername: myProfile.username || 'user',
+        title,
+        mediaUrl,
+        likes: [],
+        comments: [],
+        createdAt: serverTimestamp()
+      });
+
+      document.getElementById('reel-title-input').value = '';
+      document.getElementById('reel-file-input').value = '';
+      document.getElementById('reel-url-input').value = '';
+      closeUploadReelModal();
+      switchTab('reels');
+    });
+
+    window.toggleLikeReel = async function (reelId, likes = [], authorId = '') {
+      if (!currentUser) return;
+      const liked = likes.includes(currentUser.uid);
+      await updateDoc(doc(db, 'rimuru_reels', reelId), {
+        likes: liked ? arrayRemove(currentUser.uid) : arrayUnion(currentUser.uid)
+      });
+      if (!liked && authorId && authorId !== currentUser.uid) {
+        await pushNotification(authorId, 'reel_like', `@${myProfile?.username || 'user'} liked your anime edit/reel.`, reelId);
+      }
+    };
+
+    window.openReelCommentsModal = function (reelId) {
+      activeReelCommentId = reelId;
+      renderReelComments();
+      document.getElementById('reel-comments-modal').classList.remove('hidden');
+    };
+
+    function renderReelComments() {
+      const reel = allReels.find(r => r.id === activeReelCommentId);
+      const box = document.getElementById('reel-comments-list');
+      const comments = Array.isArray(reel?.comments) ? reel.comments : [];
+      box.innerHTML = comments.length
+        ? comments.map(c => `
+            <div class="p-2 rounded-xl bg-neutral-100 dark:bg-neutral-900 text-xs">
+              <span class="font-semibold">@${escapeHtml(c.username || 'user')}:</span> ${escapeHtml(c.text || '')}
+            </div>
+          `).join('')
+        : `<div class="text-xs text-neutral-500 text-center py-4">No comments yet.</div>`;
+    }
+
+    document.getElementById('reel-comment-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!currentUser || !myProfile || !activeReelCommentId) return;
+      const text = document.getElementById('reel-comment-input').value.trim();
+      if (!text) return;
+
+      const reel = allReels.find(r => r.id === activeReelCommentId);
+      const commentObj = {
+        uid: currentUser.uid,
+        username: myProfile.username || 'user',
+        text
+      };
+      await updateDoc(doc(db, 'rimuru_reels', activeReelCommentId), {
+        comments: arrayUnion(commentObj)
+      });
+      if (reel && reel.authorId && reel.authorId !== currentUser.uid) {
+        await pushNotification(reel.authorId, 'reel_comment', `@${myProfile.username || 'user'} commented: "${text}"`, activeReelCommentId);
+      }
+      document.getElementById('reel-comment-input').value = '';
+      renderReelComments();
+    });
+
+    function renderReelsFeed() {
+      const container = document.getElementById('reels-feed-list');
+      if (!allReels.length) {
+        container.innerHTML = `<div class="p-8 text-center text-xs text-neutral-500">No anime edits or reels yet. Tap + Upload Reel!</div>`;
+        return;
+      }
+      container.innerHTML = allReels.map(r => {
+        const likes = Array.isArray(r.likes) ? r.likes : [];
+        const comments = Array.isArray(r.comments) ? r.comments : [];
+        const isLiked = currentUser && likes.includes(currentUser.uid);
+        return `
+          <article class="p-3.5 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-950 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <div class="text-xs font-semibold">@${escapeHtml(r.authorUsername || 'editor')}</div>
+              <div class="text-xs font-bold truncate max-w-[65%]">${escapeHtml(r.title || 'Anime Edit')}</div>
+            </div>
+            ${renderReelMediaHtml(r)}
+            <div class="flex items-center gap-5 pt-1">
+              <button type="button" onclick="toggleLikeReel('${r.id}', ${JSON.stringify(likes).replace(/"/g, '&quot;')}, '${r.authorId || ''}')" class="text-xs font-semibold ${isLiked ? 'text-rose-500' : 'text-neutral-500'}">
+                ${isLiked ? '❤️' : '🤍'} ${likes.length}
+              </button>
+              <button type="button" onclick="openReelCommentsModal('${r.id}')" class="text-xs font-semibold text-neutral-500">
+                💬 ${comments.length}
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // DIRECT MESSAGES (MUTUAL FOLLOWERS + NICKNAME + THEME/PHOTO + BLOCK)
+    function renderMutualContacts() {
+      const container = document.getElementById('mutual-contacts-list');
+      if (!currentUser) return;
+
+      const mutuals = allUsers.filter(u => u.uid !== currentUser.uid && isMutualFollower(u.uid));
+
+      if (activeDmPeerId && !isMutualFollower(activeDmPeerId)) {
+        closeActiveDm();
+      }
+
+      if (!mutuals.length) {
+        container.innerHTML = `<div class="p-4 rounded-xl text-center text-xs text-neutral-500 bg-neutral-100/60 dark:bg-neutral-900/60 border border-neutral-200 dark:border-neutral-800">No mutual followers yet. Both you and a user must follow each other to DM.</div>`;
         return;
       }
 
-      container.innerHTML = filtered.map(u => {
-        const isFollowing = following.includes(u.uid);
+      container.innerHTML = mutuals.map(u => {
+        const selected = u.uid === activeDmPeerId;
+        const prefs = getChatPrefs(u.uid);
+        const displayName = prefs.nickname ? `${prefs.nickname} (${u.name})` : u.name;
         return `
-          <div class="flex items-center justify-between p-2.5 rounded-xl bg-neutral-100/70 dark:bg-neutral-900/70 border border-neutral-200 dark:border-neutral-800">
-            <div class="flex items-center gap-3 min-w-0">
-              ${avatarMarkup(u, 'w-10 h-10 text-xs shrink-0')}
+          <button type="button" onclick="openDmWithUser('${u.uid}')" class="w-full flex items-center justify-between p-2.5 rounded-xl border text-left ${selected ? 'bg-sky-500/15 border-sky-500' : 'bg-neutral-100/70 dark:bg-neutral-900/70 border-neutral-200 dark:border-neutral-800'}">
+            <div class="flex items-center gap-2.5 min-w-0">
+              ${avatarMarkup(u, 'w-9 h-9 text-xs shrink-0')}
               <div class="truncate">
-                <div class="text-xs font-semibold truncate">${escapeHtml(u.name || 'User')}</div>
-                <div class="text-[11px] text-neutral-500 truncate">@${escapeHtml(u.username || 'user')} • ${escapeHtml(u.gender || '')}</div>
+                <div class="text-xs font-semibold truncate">${escapeHtml(displayName || 'User')}</div>
+                <div class="text-[11px] text-neutral-500 truncate">@${escapeHtml(u.username || 'user')}</div>
               </div>
             </div>
-            <button type="button" onclick="toggleFollow('${u.uid}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold shrink-0 ${isFollowing ? 'bg-neutral-200 dark:bg-neutral-800 text-neutral-800 dark:text-neutral-200' : 'bg-sky-500 text-white'}">
-              ${isFollowing ? 'Following' : 'Follow'}
-            </button>
-          </div>
+            <span class="text-[11px] font-semibold text-sky-500">Chat</span>
+          </button>
         `;
       }).join('');
+    }
+
+    function applyDmThemeAndHeader(peerUid) {
+      const peer = allUsers.find(u => u.uid === peerUid);
+      if (!peer) return;
+      const prefs = getChatPrefs(peerUid);
+      const label = prefs.nickname ? `${prefs.nickname} (@${peer.username})` : `${peer.name} (@${peer.username})`;
+      document.getElementById('active-dm-title').textContent = label;
+
+      const panel = document.getElementById('active-dm-panel');
+      const msgBox = document.getElementById('dm-messages');
+      panel.classList.remove('bg-gradient-to-b', 'from-cyan-950/60', 'to-blue-950/80', 'from-rose-950/60', 'to-amber-950/70', 'from-purple-950/60', 'to-fuchsia-950/70');
+
+      if (prefs.theme === 'ocean') {
+        panel.classList.add('bg-gradient-to-b', 'from-cyan-950/60', 'to-blue-950/80');
+      } else if (prefs.theme === 'sunset') {
+        panel.classList.add('bg-gradient-to-b', 'from-rose-950/60', 'to-amber-950/70');
+      } else if (prefs.theme === 'violet') {
+        panel.classList.add('bg-gradient-to-b', 'from-purple-950/60', 'to-fuchsia-950/70');
+      }
+
+      if (prefs.bgPhoto) {
+        msgBox.style.backgroundImage = `url("${prefs.bgPhoto.replace(/"/g, '')}")`;
+        msgBox.style.backgroundSize = 'cover';
+        msgBox.style.backgroundPosition = 'center';
+      } else {
+        msgBox.style.backgroundImage = '';
+      }
+
+      const blocked = isUserBlocked(peerUid);
+      document.getElementById('dm-blocked-notice').classList.toggle('hidden', !blocked);
+      document.getElementById('send-dm-form').classList.toggle('hidden', blocked);
+    }
+
+    window.openDmWithUser = function (peerUid) {
+      if (!isMutualFollower(peerUid)) {
+        alert('Only mutual followers can send Direct Messages.');
+        return;
+      }
+      activeDmPeerId = peerUid;
+      switchTab('chats');
+      setChatMode('dm');
+      renderMutualContacts();
+      document.getElementById('active-dm-panel').classList.remove('hidden');
+      applyDmThemeAndHeader(peerUid);
+      subscribeDmMessages(peerUid);
     };
+
+    window.closeActiveDm = function () {
+      activeDmPeerId = null;
+      dmMessagesCache = [];
+      if (unsubDmMessages) {
+        unsubDmMessages();
+        unsubDmMessages = null;
+      }
+      document.getElementById('active-dm-panel').classList.add('hidden');
+      clearReply('dm');
+      renderMutualContacts();
+    };
+
+    // CHAT DETAILS MODAL (NICKNAME, THEME/PHOTO, BLOCK)
+    window.openChatDetailsSheet = function () {
+      if (!activeDmPeerId) return;
+      const peer = allUsers.find(u => u.uid === activeDmPeerId);
+      const prefs = getChatPrefs(activeDmPeerId);
+      const blockedByMe = Array.isArray(myProfile?.blockedUsers) && myProfile.blockedUsers.includes(activeDmPeerId);
+
+      document.getElementById('cd-avatar').innerHTML = avatarMarkup(peer, 'w-16 h-16 text-xl');
+      document.getElementById('cd-title').textContent = prefs.nickname || peer?.name || 'Friend';
+      document.getElementById('cd-sub').textContent = `@${peer?.username || 'user'}`;
+      document.getElementById('cd-nickname-input').value = prefs.nickname || '';
+      document.getElementById('cd-bg-url').value = prefs.bgPhoto || '';
+      document.getElementById('cd-block-btn').textContent = blockedByMe ? 'Unblock' : 'Block';
+      document.getElementById('chat-details-modal').classList.remove('hidden');
+    };
+
+    window.closeChatDetailsSheet = function () {
+      document.getElementById('chat-details-modal').classList.add('hidden');
+    };
+
+    window.saveChatNickname = async function () {
+      if (!currentUser || !activeDmPeerId) return;
+      const nickname = document.getElementById('cd-nickname-input').value.trim();
+      await updateDoc(doc(db, 'rimuru_users', currentUser.uid), {
+        [`chatPrefs.${activeDmPeerId}.nickname`]: nickname
+      });
+      closeChatDetailsSheet();
+    };
+
+    window.setChatThemePreset = async function (themeName) {
+      if (!currentUser || !activeDmPeerId) return;
+      await updateDoc(doc(db, 'rimuru_users', currentUser.uid), {
+        [`chatPrefs.${activeDmPeerId}.theme`]: themeName
+      });
+      applyDmThemeAndHeader(activeDmPeerId);
+    };
+
+    window.saveChatBackground = async function () {
+      if (!currentUser || !activeDmPeerId) return;
+      const bgPhoto = document.getElementById('cd-bg-url').value.trim();
+      await updateDoc(doc(db, 'rimuru_users', currentUser.uid), {
+        [`chatPrefs.${activeDmPeerId}.bgPhoto`]: bgPhoto
+      });
+      applyDmThemeAndHeader(activeDmPeerId);
+      closeChatDetailsSheet();
+    };
+
+    window.toggleBlockPeer = async function () {
+      if (!currentUser || !activeDmPeerId) return;
+      const blockedByMe = Array.isArray(myProfile?.blockedUsers) && myProfile.blockedUsers.includes(activeDmPeerId);
+      await updateDoc(doc(db, 'rimuru_users', currentUser.uid), {
+        blockedUsers: blockedByMe ? arrayRemove(activeDmPeerId) : arrayUnion(activeDmPeerId)
+      });
+      closeChatDetailsSheet();
+    };
+
+    function subscribeDmMessages(peerUid) {
+      if (unsubDmMessages) unsubDmMessages();
+      const threadId = getDmThreadId(currentUser.uid, peerUid);
+      const qDm = query(collection(db, 'rimuru_dms', threadId, 'messages'), orderBy('createdAt', 'asc'));
+      unsubDmMessages = onSnapshot(qDm, (snap) => {
+        dmMessagesCache = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderMessageList('dm', 'dm-messages', dmMessagesCache);
+      });
+    }
+
+    document.getElementById('send-dm-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!currentUser || !myProfile || !activeDmPeerId) return;
+      if (!isMutualFollower(activeDmPeerId)) {
+        alert('Only mutual followers can send Direct Messages.');
+        closeActiveDm();
+        return;
+      }
+      if (isUserBlocked(activeDmPeerId)) {
+        alert('Messaging is blocked in this chat.');
+        return;
+      }
+      const text = document.getElementById('dm-input').value.trim();
+      const replyPhoto = replyDraft.dm?.replyPhoto || '';
+      if (!text && !replyPhoto) return;
+
+      const threadId = getDmThreadId(currentUser.uid, activeDmPeerId);
+      await addDoc(collection(db, 'rimuru_dms', threadId, 'messages'), {
+        senderId: currentUser.uid,
+        senderName: myProfile.name || 'User',
+        senderUsername: myProfile.username || 'user',
+        text,
+        stickerUrl: '',
+        replyPhoto,
+        reactions: {},
+        replyTo: replyDraft.dm ? {
+          id: replyDraft.dm.id,
+          senderUsername: replyDraft.dm.senderUsername,
+          text: replyDraft.dm.text
+        } : null,
+        forwardedFrom: null,
+        createdAt: serverTimestamp()
+      });
+      document.getElementById('dm-input').value = '';
+      clearReply('dm');
+    });
 
     // GROUP CHATS
     document.getElementById('create-group-form').addEventListener('submit', async (e) => {
@@ -785,6 +1534,7 @@ const firebaseConfig = {
         `;
       }).join('');
       syncActiveGroupHeader();
+      if (activeGroupId) subscribeGroupMessages(activeGroupId);
     }
 
     function syncActiveGroupHeader() {
@@ -806,6 +1556,7 @@ const firebaseConfig = {
 
     window.selectGroup = function (groupId) {
       activeGroupId = groupId;
+      clearReply('group');
       renderGroupsChips();
       subscribeGroupMessages(groupId);
     };
@@ -818,27 +1569,11 @@ const firebaseConfig = {
     };
 
     function subscribeGroupMessages(groupId) {
-      if (unsubMessages) unsubMessages();
+      if (unsubGroupMessages) unsubGroupMessages();
       const qMsg = query(collection(db, 'rimuru_groups', groupId, 'messages'), orderBy('createdAt', 'asc'));
-      unsubMessages = onSnapshot(qMsg, (snap) => {
-        const box = document.getElementById('group-messages');
-        if (snap.empty) {
-          box.innerHTML = `<div class="text-center text-xs text-neutral-500 py-8">No messages yet. Say hi!</div>`;
-          return;
-        }
-        box.innerHTML = snap.docs.map(d => {
-          const m = d.data();
-          const mine = currentUser && m.senderId === currentUser.uid;
-          return `
-            <div class="flex flex-col ${mine ? 'items-end' : 'items-start'}">
-              ${!mine ? `<span class="text-[10px] text-neutral-500 mb-0.5 px-1">@${escapeHtml(m.senderUsername || m.senderName || 'member')}</span>` : ''}
-              <div class="max-w-[78%] px-3 py-2 rounded-2xl text-xs ${mine ? 'bg-sky-500 text-white rounded-br-sm' : 'bg-neutral-200 dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 rounded-bl-sm'}">
-                ${escapeHtml(m.text || '')}
-              </div>
-            </div>
-          `;
-        }).join('');
-        box.scrollTop = box.scrollHeight;
+      unsubGroupMessages = onSnapshot(qMsg, (snap) => {
+        groupMessagesCache = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderMessageList('group', 'group-messages', groupMessagesCache);
       });
     }
 
@@ -846,7 +1581,8 @@ const firebaseConfig = {
       e.preventDefault();
       if (!currentUser || !myProfile || !activeGroupId) return;
       const text = document.getElementById('msg-input').value.trim();
-      if (!text) return;
+      const replyPhoto = replyDraft.group?.replyPhoto || '';
+      if (!text && !replyPhoto) return;
 
       await updateDoc(doc(db, 'rimuru_groups', activeGroupId), {
         members: arrayUnion(currentUser.uid)
@@ -856,17 +1592,343 @@ const firebaseConfig = {
         senderName: myProfile.name || 'User',
         senderUsername: myProfile.username || 'user',
         text,
+        stickerUrl: '',
+        replyPhoto,
+        reactions: {},
+        replyTo: replyDraft.group ? {
+          id: replyDraft.group.id,
+          senderUsername: replyDraft.group.senderUsername,
+          text: replyDraft.group.text
+        } : null,
+        forwardedFrom: null,
         createdAt: serverTimestamp()
       });
       document.getElementById('msg-input').value = '';
+      clearReply('group');
     });
+
+    // PHOTO TO STICKER & PHOTO REPLY HELPERS
+    window.openPhotoToStickerModal = function (scope) {
+      stickerTargetScope = scope;
+      document.getElementById('sticker-file-input').value = '';
+      document.getElementById('sticker-url-input').value = '';
+      updateStickerPreview();
+      document.getElementById('photo-sticker-modal').classList.remove('hidden');
+    };
+
+    window.closePhotoToStickerModal = function () {
+      document.getElementById('photo-sticker-modal').classList.add('hidden');
+    };
+
+    window.handleStickerFile = function (e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        compressSquareImage(reader.result, 240, 0.78, (stickerData) => {
+          document.getElementById('sticker-url-input').value = stickerData;
+          updateStickerPreview();
+        });
+      };
+      reader.readAsDataURL(file);
+    };
+
+    window.updateStickerPreview = function () {
+      const val = document.getElementById('sticker-url-input').value.trim();
+      const img = document.getElementById('sticker-preview-img');
+      const ph = document.getElementById('sticker-preview-placeholder');
+      if (val) {
+        img.src = val;
+        img.classList.remove('hidden');
+        ph.classList.add('hidden');
+      } else {
+        img.src = '';
+        img.classList.add('hidden');
+        ph.classList.remove('hidden');
+      }
+    };
+
+    window.sendPhotoSticker = async function () {
+      if (!currentUser || !myProfile) return;
+      const stickerUrl = document.getElementById('sticker-url-input').value.trim();
+      if (!stickerUrl) {
+        alert('Please upload a photo or paste a photo URL first.');
+        return;
+      }
+
+      const payload = {
+        senderId: currentUser.uid,
+        senderName: myProfile.name || 'User',
+        senderUsername: myProfile.username || 'user',
+        text: '',
+        stickerUrl,
+        replyPhoto: '',
+        reactions: {},
+        replyTo: replyDraft[stickerTargetScope] ? {
+          id: replyDraft[stickerTargetScope].id,
+          senderUsername: replyDraft[stickerTargetScope].senderUsername,
+          text: replyDraft[stickerTargetScope].text
+        } : null,
+        forwardedFrom: null,
+        createdAt: serverTimestamp()
+      };
+
+      if (stickerTargetScope === 'dm') {
+        if (!activeDmPeerId || !isMutualFollower(activeDmPeerId) || isUserBlocked(activeDmPeerId)) return;
+        const threadId = getDmThreadId(currentUser.uid, activeDmPeerId);
+        await addDoc(collection(db, 'rimuru_dms', threadId, 'messages'), payload);
+        clearReply('dm');
+      } else {
+        if (!activeGroupId) return;
+        await updateDoc(doc(db, 'rimuru_groups', activeGroupId), {
+          members: arrayUnion(currentUser.uid)
+        });
+        await addDoc(collection(db, 'rimuru_groups', activeGroupId, 'messages'), payload);
+        clearReply('group');
+      }
+
+      closePhotoToStickerModal();
+    };
+
+    window.triggerReplyPhotoPicker = function (scope) {
+      replyPhotoTargetScope = scope;
+      const input = document.getElementById('reply-photo-file-input');
+      input.value = '';
+      input.click();
+    };
+
+    window.handleReplyPhotoFile = function (e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        compressSquareImage(reader.result, 320, 0.75, (photoData) => {
+          if (!replyDraft[replyPhotoTargetScope]) {
+            replyDraft[replyPhotoTargetScope] = { id: '', senderUsername: 'chat', text: 'Photo reply' };
+          }
+          replyDraft[replyPhotoTargetScope].replyPhoto = photoData;
+          const badge = document.getElementById(`${replyPhotoTargetScope}-reply-photo-badge`);
+          if (badge) badge.classList.remove('hidden');
+        });
+      };
+      reader.readAsDataURL(file);
+    };
+
+    // LONG-PRESS MESSAGE MENU: REACTION, REPLY, FORWARD
+    function getMessageDocRef(scope, msgId) {
+      if (scope === 'group') {
+        return doc(db, 'rimuru_groups', activeGroupId, 'messages', msgId);
+      }
+      const threadId = getDmThreadId(currentUser.uid, activeDmPeerId);
+      return doc(db, 'rimuru_dms', threadId, 'messages', msgId);
+    }
+
+    function renderMessageList(scope, containerId, list) {
+      const box = document.getElementById(containerId);
+      if (!list.length) {
+        box.innerHTML = `<div class="text-center text-xs text-neutral-500 py-8">No messages yet. Hold any message for options.</div>`;
+        return;
+      }
+
+      box.innerHTML = list.map(m => {
+        const mine = currentUser && m.senderId === currentUser.uid;
+        const reactions = m.reactions && typeof m.reactions === 'object' ? m.reactions : {};
+        const emojiCounts = {};
+        Object.values(reactions).forEach(emo => {
+          if (emo) emojiCounts[emo] = (emojiCounts[emo] || 0) + 1;
+        });
+        const reactionBadges = Object.entries(emojiCounts)
+          .map(([emo, count]) => `<span class="px-1.5 py-0.5 rounded-full text-[10px] bg-neutral-100 dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-700">${emo} ${count > 1 ? count : ''}</span>`)
+          .join('');
+
+        const isStickerOnly = Boolean(m.stickerUrl) && !m.text && !m.replyPhoto && !m.replyTo && !m.forwardedFrom;
+
+        return `
+          <div class="flex flex-col ${mine ? 'items-end' : 'items-start'}" oncontextmenu="event.preventDefault(); openMsgActionSheet('${scope}', '${m.id}')">
+            ${!mine ? `<span class="text-[10px] text-neutral-500 mb-0.5 px-1">@${escapeHtml(m.senderUsername || m.senderName || 'member')}</span>` : ''}
+            <div data-msg-scope="${scope}" data-msg-id="${m.id}" class="msg-bubble max-w-[80%] ${isStickerOnly ? 'p-1' : `px-3 py-2 rounded-2xl text-xs space-y-1 ${mine ? 'bg-sky-500 text-white rounded-br-sm' : 'bg-neutral-200 dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 rounded-bl-sm'}`}">
+              ${m.forwardedFrom ? `<div class="text-[10px] italic opacity-80">↪ Forwarded from @${escapeHtml(m.forwardedFrom)}</div>` : ''}
+              ${m.replyTo ? `<div class="px-2 py-1 rounded-lg text-[10px] ${mine ? 'bg-black/20 text-white/90' : 'bg-black/10 dark:bg-white/10 opacity-85'} border-l-2 border-current">↩ ${escapeHtml(m.replyTo.senderUsername || 'user')}: ${escapeHtml(m.replyTo.text || '')}</div>` : ''}
+              ${m.stickerUrl ? `<img src="${escapeHtml(m.stickerUrl)}" alt="sticker" class="sticker-img" />` : ''}
+              ${m.replyPhoto ? `<img src="${escapeHtml(m.replyPhoto)}" alt="reply photo" class="w-40 h-40 object-cover rounded-xl border border-white/20" />` : ''}
+              ${m.text ? `<div class="whitespace-pre-line">${escapeHtml(m.text)}</div>` : ''}
+            </div>
+            ${reactionBadges ? `<div class="flex flex-wrap gap-1 mt-1 px-1">${reactionBadges}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      box.querySelectorAll('.msg-bubble').forEach(el => {
+        let timer = null;
+        const startPress = () => {
+          clearTimeout(timer);
+          timer = setTimeout(() => {
+            openMsgActionSheet(el.dataset.msgScope, el.dataset.msgId);
+          }, 420);
+        };
+        const cancelPress = () => clearTimeout(timer);
+
+        el.addEventListener('touchstart', startPress, { passive: true });
+        el.addEventListener('touchend', cancelPress);
+        el.addEventListener('touchmove', cancelPress);
+        el.addEventListener('mousedown', startPress);
+        el.addEventListener('mouseup', cancelPress);
+        el.addEventListener('mouseleave', cancelPress);
+      });
+
+      box.scrollTop = box.scrollHeight;
+    }
+
+    window.openMsgActionSheet = function (scope, msgId) {
+      const sourceList = scope === 'group' ? groupMessagesCache : dmMessagesCache;
+      const msg = sourceList.find(item => item.id === msgId);
+      if (!msg) return;
+      selectedMessageCtx = { scope, msg };
+      document.getElementById('msg-action-preview').textContent = `${msg.senderUsername || 'user'}: "${msg.text || (msg.stickerUrl ? '[Sticker]' : '[Photo]')}"`;
+      document.getElementById('msg-action-sheet').classList.remove('hidden');
+    };
+
+    window.closeMsgActionSheet = function () {
+      document.getElementById('msg-action-sheet').classList.add('hidden');
+    };
+
+    window.triggerMsgReaction = async function (emoji) {
+      if (!currentUser || !selectedMessageCtx) return;
+      const { scope, msg } = selectedMessageCtx;
+      const ref = getMessageDocRef(scope, msg.id);
+      const currentEmoji = msg.reactions ? msg.reactions[currentUser.uid] : null;
+      const nextEmoji = currentEmoji === emoji ? null : emoji;
+      await updateDoc(ref, {
+        [`reactions.${currentUser.uid}`]: nextEmoji
+      });
+      closeMsgActionSheet();
+    };
+
+    window.triggerMsgReply = function () {
+      if (!selectedMessageCtx) return;
+      const { scope, msg } = selectedMessageCtx;
+      replyDraft[scope] = {
+        id: msg.id,
+        senderUsername: msg.senderUsername || msg.senderName || 'user',
+        text: msg.text || (msg.stickerUrl ? 'Sticker' : 'Photo'),
+        replyPhoto: ''
+      };
+      const banner = document.getElementById(`${scope}-reply-banner`);
+      const textEl = document.getElementById(`${scope}-reply-text`);
+      const badge = document.getElementById(`${scope}-reply-photo-badge`);
+      textEl.textContent = `Replying to @${replyDraft[scope].senderUsername}: ${replyDraft[scope].text}`;
+      if (badge) badge.classList.add('hidden');
+      banner.classList.remove('hidden');
+      const inputEl = document.getElementById(scope === 'group' ? 'msg-input' : 'dm-input');
+      if (inputEl) inputEl.focus();
+      closeMsgActionSheet();
+    };
+
+    window.clearReply = function (scope) {
+      replyDraft[scope] = null;
+      const banner = document.getElementById(`${scope}-reply-banner`);
+      const badge = document.getElementById(`${scope}-reply-photo-badge`);
+      if (badge) badge.classList.add('hidden');
+      if (banner) banner.classList.add('hidden');
+    };
+
+    window.openForwardPicker = function () {
+      if (!selectedMessageCtx || !currentUser) return;
+      closeMsgActionSheet();
+
+      const mutuals = allUsers.filter(u => u.uid !== currentUser.uid && isMutualFollower(u.uid));
+      const container = document.getElementById('forward-targets-list');
+      let html = '';
+
+      if (mutuals.length) {
+        html += `<div class="text-[11px] font-semibold text-neutral-500">Mutual DMs</div>`;
+        html += mutuals.map(u => `
+          <button type="button" onclick="forwardSelectedMessage('dm', '${u.uid}')" class="w-full p-2.5 rounded-xl bg-neutral-100 dark:bg-neutral-900 text-left text-xs font-semibold">
+            💬 ${escapeHtml(u.name)} (@${escapeHtml(u.username)})
+          </button>
+        `).join('');
+      }
+
+      if (allGroups.length) {
+        html += `<div class="text-[11px] font-semibold text-neutral-500 pt-1">Groups</div>`;
+        html += allGroups.map(g => `
+          <button type="button" onclick="forwardSelectedMessage('group', '${g.id}')" class="w-full p-2.5 rounded-xl bg-neutral-100 dark:bg-neutral-900 text-left text-xs font-semibold">
+            👥 ${escapeHtml(g.name)}
+          </button>
+        `).join('');
+      }
+
+      container.innerHTML = html || `<div class="text-xs text-neutral-500 text-center py-4">No mutual friends or groups available.</div>`;
+      document.getElementById('forward-picker-modal').classList.remove('hidden');
+    };
+
+    window.closeForwardPicker = function () {
+      document.getElementById('forward-picker-modal').classList.add('hidden');
+    };
+
+    window.forwardSelectedMessage = async function (targetType, targetId) {
+      if (!selectedMessageCtx || !currentUser || !myProfile) return;
+      const original = selectedMessageCtx.msg;
+      const payload = {
+        senderId: currentUser.uid,
+        senderName: myProfile.name || 'User',
+        senderUsername: myProfile.username || 'user',
+        text: original.text || '',
+        stickerUrl: original.stickerUrl || '',
+        replyPhoto: original.replyPhoto || '',
+        reactions: {},
+        replyTo: null,
+        forwardedFrom: original.senderUsername || original.senderName || 'user',
+        createdAt: serverTimestamp()
+      };
+
+      if (targetType === 'dm') {
+        if (!isMutualFollower(targetId) || isUserBlocked(targetId)) {
+          alert('Cannot forward to this DM.');
+          return;
+        }
+        const threadId = getDmThreadId(currentUser.uid, targetId);
+        await addDoc(collection(db, 'rimuru_dms', threadId, 'messages'), payload);
+      } else {
+        await updateDoc(doc(db, 'rimuru_groups', targetId), {
+          members: arrayUnion(currentUser.uid)
+        });
+        await addDoc(collection(db, 'rimuru_groups', targetId, 'messages'), payload);
+      }
+
+      closeForwardPicker();
+      selectedMessageCtx = null;
+    };
+
+    // NOTIFICATIONS RENDERER
+    function renderNotifications() {
+      const box = document.getElementById('notifications-list');
+      if (!currentUser) return;
+      const mine = allNotifications.filter(n => n.recipientUid === currentUser.uid);
+      if (!mine.length) {
+        box.innerHTML = `<div class="p-6 text-center text-xs text-neutral-500">No notifications yet. Follows, reel likes & comments will appear here.</div>`;
+        return;
+      }
+      box.innerHTML = mine.map(n => {
+        const icon = n.type === 'follow' ? '➕' : n.type === 'reel_like' ? '❤️' : '💬';
+        return `
+          <div class="p-3 rounded-xl bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 flex items-center gap-2.5 text-xs">
+            <span>${icon}</span>
+            <span>${escapeHtml(n.text || '')}</span>
+          </div>
+        `;
+      }).join('');
+    }
 
     // AUTH LISTENER
     onAuthStateChanged(auth, async (user) => {
       if (unsubUsers) unsubUsers();
       if (unsubPosts) unsubPosts();
+      if (unsubReels) unsubReels();
       if (unsubGroups) unsubGroups();
-      if (unsubMessages) unsubMessages();
+      if (unsubGroupMessages) unsubGroupMessages();
+      if (unsubDmMessages) unsubDmMessages();
+      if (unsubNotifs) unsubNotifs();
 
       if (!user) {
         currentUser = null;
@@ -896,6 +1958,8 @@ const firebaseConfig = {
           email: user.email || '',
           followers: [],
           following: [],
+          blockedUsers: [],
+          chatPrefs: {},
           createdAt: serverTimestamp()
         });
       }
@@ -908,7 +1972,9 @@ const firebaseConfig = {
           syncProfileUI();
         }
         renderFeed();
-        renderUsersList();
+        renderSmartSearch();
+        renderMutualContacts();
+        if (activeDmPeerId) applyDmThemeAndHeader(activeDmPeerId);
       });
 
       unsubPosts = onSnapshot(query(collection(db, 'rimuru_posts'), orderBy('createdAt', 'desc')), (pSnap) => {
@@ -917,10 +1983,25 @@ const firebaseConfig = {
         syncProfileUI();
       });
 
+      unsubReels = onSnapshot(query(collection(db, 'rimuru_reels'), orderBy('createdAt', 'desc')), (rSnap) => {
+        allReels = rSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderReelsFeed();
+        renderSmartSearch();
+        if (activeReelCommentId) renderReelComments();
+      });
+
       unsubGroups = onSnapshot(query(collection(db, 'rimuru_groups'), orderBy('createdAt', 'asc')), (gSnap) => {
         allGroups = gSnap.docs.map(d => ({ id: d.id, ...d.data() }));
         renderGroupsChips();
-        if (activeGroupId) subscribeGroupMessages(activeGroupId);
+      });
+
+      unsubNotifs = onSnapshot(query(collection(db, 'rimuru_notifications'), orderBy('createdAt', 'desc')), (nSnap) => {
+        allNotifications = nSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+        const mine = allNotifications.filter(n => n.recipientUid === currentUser.uid);
+        if (mine.length && document.getElementById('tab-activity').classList.contains('hidden')) {
+          document.getElementById('notif-dot').classList.remove('hidden');
+        }
+        renderNotifications();
       });
     });
   </script>
