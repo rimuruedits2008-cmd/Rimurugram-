@@ -144,10 +144,26 @@
     .btn-edit { background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 10px; border-radius: 10px; font-weight: 600; font-size: 13px; cursor: pointer; }
     .btn-logout { background: var(--danger-bg); border: 1px solid rgba(251, 113, 133, 0.35); color: var(--danger-text); padding: 10px; border-radius: 10px; font-weight: 600; font-size: 13px; cursor: pointer; }
 
-    /* INBOX / SEARCH PEOPLE */
+    .reels-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .reel-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 10px; display: flex; flex-direction: column; gap: 7px;
+    }
+    .reel-media {
+      width: 100%; height: 145px; border-radius: 10px; object-fit: cover;
+      background: var(--card); display: flex; align-items: center; justify-content: center;
+    }
+    .tags-wrap { display: flex; flex-wrap: wrap; gap: 5px; }
+    .tag-pill {
+      background: var(--accent-soft); color: var(--accent); font-size: 11px; font-weight: 600;
+      padding: 2px 7px; border-radius: 999px; cursor: pointer;
+    }
+
+    /* INBOX / SEARCH PEOPLE & REELS */
     .inbox-wrap { padding: 14px; display: flex; flex-direction: column; gap: 11px; }
     .inbox-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .inbox-top h2 { font-size: 17px; }
+    .section-label { font-size: 13px; font-weight: 700; color: var(--muted); margin-top: 4px; }
     .search-box {
       width: 100%; background: var(--surface); border: 1px solid var(--border); color: var(--text);
       padding: 10px 13px; border-radius: 12px; font-size: 14px; outline: none;
@@ -362,7 +378,7 @@
       <div class="bottom-nav">
         <button class="nav-btn" id="navReels" onclick="switchTab('reels')">🎬</button>
         <button class="nav-btn" id="navSearch" onclick="switchTab('search')">🔍</button>
-        <button class="nav-btn" id="navCreate" onclick="openCreateGroupModal()"><span class="plus-pill">+</span></button>
+        <button class="nav-btn" id="navCreate" onclick="openCreateMenuModal()"><span class="plus-pill">+</span></button>
         <button class="nav-btn" id="navChats" onclick="switchTab('chats')">💬</button>
         <button class="nav-btn active" id="navProfile" onclick="switchTab('profile')">👤</button>
       </div>
@@ -412,6 +428,27 @@
         <button class="tool-btn" title="Photo to Sticker" onclick="triggerPhotoToSticker()">✨</button>
         <input type="text" id="fcInput" placeholder="Message..." onkeydown="if(event.key==='Enter') sendChatMsg()" />
         <button class="send-btn" onclick="sendChatMsg()">➤</button>
+      </div>
+    </div>
+
+    <!-- CREATE MENU MODAL (+ BUTTON) -->
+    <div class="modal-bg" id="createMenuModal" onclick="closeModal(event)">
+      <div class="modal-sheet" onclick="event.stopPropagation()">
+        <h3>Create</h3>
+        <button class="primary-btn" onclick="openUploadReelModal()">🎬 Upload Reel</button>
+        <button class="btn-edit" onclick="openCreateGroupModal()">👥 Create Group & Add Members</button>
+      </div>
+    </div>
+
+    <!-- UPLOAD REEL MODAL (WITH HASHTAGS) -->
+    <div class="modal-bg" id="uploadReelModal" onclick="closeModal(event)">
+      <div class="modal-sheet" onclick="event.stopPropagation()">
+        <h3>Upload Reel</h3>
+        <input type="text" id="reelCaption" placeholder="Reel caption (e.g. Gojo vs Sukuna anime edit) *" />
+        <input type="text" id="reelHashtags" placeholder="Hashtags (e.g. #animeedit #jujutsukaisen #gojo)" />
+        <input type="file" id="reelVideoFile" accept="video/*,image/*" onchange="onReelFilePick(event)" />
+        <div id="reelPreviewBox" style="font-size:12px;color:var(--muted);">Video ya image file chunein</div>
+        <button class="primary-btn" onclick="publishReel()">Post Reel</button>
       </div>
     </div>
 
@@ -501,7 +538,7 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
-    const docRef = doc(db, "rimurugram", "state_full_v7");
+    const docRef = doc(db, "rimurugram", "state_full_v9");
 
     const INIT_STATE = {
       theme: "midnight",
@@ -514,9 +551,10 @@
       chats: []
     };
 
-    let state = JSON.parse(localStorage.getItem("rimurugram_full_v7")) || structuredClone(INIT_STATE);
+    let state = JSON.parse(localStorage.getItem("rimurugram_full_v9")) || structuredClone(INIT_STATE);
     let selectedGender = "Male";
     let tempPfp = "";
+    let tempReelData = { src: "", kind: "" };
     let mediaDraft = null;
     let selectedMemberIds = new Set();
     let replyDraft = null;
@@ -524,7 +562,7 @@
     let searchQuery = "";
 
     async function save() {
-      localStorage.setItem("rimurugram_full_v7", JSON.stringify(state));
+      localStorage.setItem("rimurugram_full_v9", JSON.stringify(state));
       try { await setDoc(docRef, state, { merge: true }); } catch {}
     }
 
@@ -542,7 +580,7 @@
             activeTab: keepTab,
             activeChatId: keepChat
           };
-          localStorage.setItem("rimurugram_full_v7", JSON.stringify(state));
+          localStorage.setItem("rimurugram_full_v9", JSON.stringify(state));
           render();
           if (state.activeChatId) renderFullChat();
         }
@@ -565,8 +603,71 @@
       return Math.max(1, Math.floor(diff / (1000 * 60 * 60 * 24 * 365.25)));
     }
 
+    function parseHashtags(raw) {
+      const tokens = String(raw || "")
+        .split(/[\s,]+/)
+        .map(t => t.trim().replace(/^#+/, "").toLowerCase())
+        .filter(Boolean);
+      return Array.from(new Set(tokens)).map(t => "#" + t);
+    }
+
     window.onSearchInput = (val) => {
       searchQuery = val.trim().toLowerCase();
+      render();
+    };
+
+    window.applyTagSearch = async (tag) => {
+      searchQuery = String(tag || "").toLowerCase();
+      state.activeTab = "search";
+      await save();
+      render();
+    };
+
+    /* CREATE MENU & REEL UPLOAD */
+    window.openCreateMenuModal = () => document.getElementById("createMenuModal").classList.add("show");
+
+    window.openUploadReelModal = () => {
+      closeModal();
+      tempReelData = { src: "", kind: "" };
+      document.getElementById("reelCaption").value = "";
+      document.getElementById("reelHashtags").value = "";
+      document.getElementById("reelVideoFile").value = "";
+      document.getElementById("reelPreviewBox").textContent = "Video ya image file chunein";
+      document.getElementById("uploadReelModal").classList.add("show");
+    };
+
+    window.onReelFilePick = (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const isVideo = file.type.startsWith("video/");
+      const r = new FileReader();
+      r.onload = () => {
+        tempReelData = { src: String(r.result || ""), kind: isVideo ? "video" : "image" };
+        document.getElementById("reelPreviewBox").textContent = `Selected: ${file.name} (${tempReelData.kind})`;
+      };
+      r.readAsDataURL(file);
+    };
+
+    window.publishReel = async () => {
+      const user = me();
+      const caption = document.getElementById("reelCaption").value.trim();
+      const rawTags = document.getElementById("reelHashtags").value;
+      const tags = parseHashtags(rawTags);
+      if (!user || !caption) { alert("Reel caption likhein"); return; }
+
+      state.reels.unshift({
+        id: "r_" + Date.now(),
+        authorId: user.id,
+        author: user.name,
+        username: user.username,
+        title: caption,
+        hashtags: tags,
+        mediaSrc: tempReelData.src || "",
+        kind: tempReelData.kind || "text"
+      });
+      state.activeTab = "reels";
+      closeModal();
+      await save();
       render();
     };
 
@@ -1019,6 +1120,7 @@
     };
 
     window.openCreateGroupModal = () => {
+      closeModal();
       const user = me();
       if (!user) return;
       selectedMemberIds = new Set();
@@ -1126,6 +1228,21 @@
     function esc(s) { return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
     function escAttr(s) { return String(s).replace(/"/g,"&quot;"); }
 
+    function renderReelCard(r) {
+      const tags = Array.isArray(r.hashtags) ? r.hashtags : [];
+      const mediaHtml = r.kind === "video" && r.mediaSrc
+        ? `<video class="reel-media" src="${escAttr(r.mediaSrc)}" controls></video>`
+        : (r.mediaSrc ? `<img class="reel-media" src="${escAttr(r.mediaSrc)}" />` : `<div class="reel-media">🎬</div>`);
+      return `
+        <div class="reel-card">
+          ${mediaHtml}
+          <strong style="font-size:13px;">${esc(r.title)}</strong>
+          <span style="font-size:11px;color:var(--muted);">@${esc(r.username || r.author)}</span>
+          ${tags.length ? `<div class="tags-wrap">${tags.map(t => `<span class="tag-pill" onclick="applyTagSearch('${escAttr(t)}')">${esc(t)}</span>`).join("")}</div>` : ""}
+        </div>
+      `;
+    }
+
     function renderSavedAccounts() {
       const box = document.getElementById("savedAccountsBox");
       if (!state.users.length) { box.style.display = "none"; return; }
@@ -1156,6 +1273,7 @@
       if (state.activeTab === "profile") {
         const followingCount = (user.followingList || []).length;
         const followersCount = (user.followersList || []).length;
+        const myReels = state.reels.filter(r => r.authorId === user.id);
         content.innerHTML = `
           <div class="profile-wrap">
             <div class="profile-top">
@@ -1164,7 +1282,7 @@
                 <div class="cam-badge" onclick="openEditProfile()">📷</div>
               </div>
               <div class="stats-row">
-                <div class="stat-box"><strong>${state.reels.length}</strong><span>Reels</span></div>
+                <div class="stat-box"><strong>${myReels.length}</strong><span>Reels</span></div>
                 <div class="stat-box"><strong>${followersCount}</strong><span>Followers</span></div>
                 <div class="stat-box"><strong>${followingCount}</strong><span>Following</span></div>
               </div>
@@ -1181,6 +1299,13 @@
             <div class="profile-btns">
               <button class="btn-edit" onclick="openEditProfile()">Edit Profile & PFP</button>
               <button class="btn-logout" onclick="logoutAccount()">↪ Log Out</button>
+            </div>
+            <div class="inbox-top">
+              <h3 style="font-size:15px;">Your Reels</h3>
+              <button class="action-pill-btn" onclick="openUploadReelModal()">+ Upload Reel</button>
+            </div>
+            <div class="reels-grid">
+              ${myReels.length ? myReels.map(renderReelCard).join("") : `<div style="color:var(--muted);font-size:13px;">Abhi koi reel upload nahi ki.</div>`}
             </div>
           </div>
         `;
@@ -1214,22 +1339,39 @@
           </div>
         `;
       } else if (state.activeTab === "search") {
-        const qClean = searchQuery.replace(/^@+/, "");
-        const others = state.users
+        const q = searchQuery;
+        const qNoAt = q.replace(/^@+/, "");
+        const matchedUsers = state.users
           .filter(u => u.id !== user.id)
-          .filter(u => !qClean || u.name.toLowerCase().includes(qClean) || u.username.toLowerCase().includes(qClean));
+          .filter(u => !qNoAt || u.name.toLowerCase().includes(qNoAt) || u.username.toLowerCase().includes(qNoAt));
+
+        const matchedReels = state.reels.filter(r => {
+          if (!q) return true;
+          const inTitle = (r.title || "").toLowerCase().includes(q);
+          const inAuthor = (r.username || r.author || "").toLowerCase().includes(qNoAt);
+          const inTags = (r.hashtags || []).some(t => t.toLowerCase().includes(q) || t.toLowerCase().includes(q.replace(/^#+/, "")));
+          return inTitle || inAuthor || inTags;
+        });
 
         content.innerHTML = `
           <div class="inbox-wrap">
-            <h2>Search People & Follow</h2>
+            <h2>Search People & Edits</h2>
             <input
               type="text"
               class="search-box"
-              placeholder="Search name ya @username..."
+              placeholder="Search anime edit, #hashtag, ya @username..."
               value="${escAttr(searchQuery)}"
               oninput="onSearchInput(this.value)"
             />
-            ${others.length ? others.map(u => {
+
+            <div class="section-label">Reels & Edits (${matchedReels.length})</div>
+            ${matchedReels.length
+              ? `<div class="reels-grid">${matchedReels.map(renderReelCard).join("")}</div>`
+              : `<div style="color:var(--muted);font-size:13px;">${q ? `"${esc(searchQuery)}" se match karti koi reel nahi mili.` : "Abhi koi reel nahi hai. + Upload Reel se hashtag ke saath reel daalein."}</div>`
+            }
+
+            <div class="section-label">People (${matchedUsers.length})</div>
+            ${matchedUsers.length ? matchedUsers.map(u => {
               const iFollow = (user.followingList || []).includes(u.id);
               const mut = isMutual(user, u.id);
               return `
@@ -1243,11 +1385,22 @@
                   </button>
                 </div>
               `;
-            }).join("") : `<div style="color:var(--muted);font-size:13px;">${qClean ? "Koi matching user nahi mila." : "Abhi sirf aapka account hai. Dusra account bana kar search aur follow test karein."}</div>`}
+            }).join("") : `<div style="color:var(--muted);font-size:13px;">${qNoAt ? "Koi matching user nahi mila." : "Abhi sirf aapka account hai."}</div>`}
           </div>
         `;
       } else {
-        content.innerHTML = `<div class="inbox-wrap"><h2>Reels</h2><div style="color:var(--muted);font-size:13px;">Abhi koi reel nahi hai.</div></div>`;
+        content.innerHTML = `
+          <div class="inbox-wrap">
+            <div class="inbox-top">
+              <h2>Reels</h2>
+              <button class="action-pill-btn" onclick="openUploadReelModal()">+ Upload Reel</button>
+            </div>
+            ${state.reels.length
+              ? `<div class="reels-grid">${state.reels.map(renderReelCard).join("")}</div>`
+              : `<div style="color:var(--muted);font-size:13px;">Abhi koi reel nahi hai. + Upload Reel se hashtag ke saath pehli reel daalein!</div>`
+            }
+          </div>
+        `;
       }
     }
 
