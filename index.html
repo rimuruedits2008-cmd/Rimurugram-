@@ -60,16 +60,9 @@
     body { background: #000; color: var(--text); display: flex; justify-content: center; height: 100dvh; }
 
     .app {
-      width: 100%;
-      max-width: 480px;
-      height: 100dvh;
-      background: var(--bg);
-      display: flex;
-      flex-direction: column;
-      position: relative;
-      overflow: hidden;
-      border-left: 1px solid var(--border);
-      border-right: 1px solid var(--border);
+      width: 100%; max-width: 480px; height: 100dvh; background: var(--bg);
+      display: flex; flex-direction: column; position: relative; overflow: hidden;
+      border-left: 1px solid var(--border); border-right: 1px solid var(--border);
     }
 
     /* AUTH */
@@ -151,10 +144,16 @@
     .btn-edit { background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 10px; border-radius: 10px; font-weight: 600; font-size: 13px; cursor: pointer; }
     .btn-logout { background: var(--danger-bg); border: 1px solid rgba(251, 113, 133, 0.35); color: var(--danger-text); padding: 10px; border-radius: 10px; font-weight: 600; font-size: 13px; cursor: pointer; }
 
-    /* INBOX / PEOPLE */
+    /* INBOX / SEARCH PEOPLE */
     .inbox-wrap { padding: 14px; display: flex; flex-direction: column; gap: 11px; }
     .inbox-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .inbox-top h2 { font-size: 17px; }
+    .search-box {
+      width: 100%; background: var(--surface); border: 1px solid var(--border); color: var(--text);
+      padding: 10px 13px; border-radius: 12px; font-size: 14px; outline: none;
+    }
+    .search-box:focus { border-color: var(--accent); }
+
     .action-pill-btn { background: var(--accent); color: #fff; border: none; padding: 8px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer; }
     .secondary-pill-btn { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 8px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer; }
 
@@ -426,7 +425,7 @@
       </div>
     </div>
 
-    <!-- MESSAGE ACTION MODAL (REACTION / REPLY / FORWARD / UNSEND) -->
+    <!-- MESSAGE ACTION MODAL -->
     <div class="modal-bg" id="msgActionModal" onclick="closeModal(event)">
       <div class="modal-sheet" onclick="event.stopPropagation()">
         <h3>React</h3>
@@ -502,7 +501,7 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
-    const docRef = doc(db, "rimurugram", "state_full_v6");
+    const docRef = doc(db, "rimurugram", "state_full_v7");
 
     const INIT_STATE = {
       theme: "midnight",
@@ -515,26 +514,38 @@
       chats: []
     };
 
-    let state = JSON.parse(localStorage.getItem("rimurugram_full_v6")) || structuredClone(INIT_STATE);
+    let state = JSON.parse(localStorage.getItem("rimurugram_full_v7")) || structuredClone(INIT_STATE);
     let selectedGender = "Male";
     let tempPfp = "";
-    let mediaDraft = null; // { type: 'photo' | 'sticker', src: string }
+    let mediaDraft = null;
     let selectedMemberIds = new Set();
     let replyDraft = null;
     let selectedMsgId = null;
+    let searchQuery = "";
 
     async function save() {
-      localStorage.setItem("rimurugram_full_v6", JSON.stringify(state));
+      localStorage.setItem("rimurugram_full_v7", JSON.stringify(state));
       try { await setDoc(docRef, state, { merge: true }); } catch {}
     }
 
     onSnapshot(docRef, (snap) => {
       if (snap.exists()) {
-        const keepChat = state.activeChatId;
-        state = { ...structuredClone(INIT_STATE), ...snap.data(), activeChatId: keepChat };
-        localStorage.setItem("rimurugram_full_v6", JSON.stringify(state));
-        render();
-        if (state.activeChatId) renderFullChat();
+        const remote = snap.data();
+        if (Array.isArray(remote.users) && remote.users.length > 0) {
+          const keepChat = state.activeChatId;
+          const keepTab = state.activeTab;
+          const keepUser = state.currentUserId;
+          state = {
+            ...structuredClone(INIT_STATE),
+            ...remote,
+            currentUserId: keepUser || remote.currentUserId,
+            activeTab: keepTab,
+            activeChatId: keepChat
+          };
+          localStorage.setItem("rimurugram_full_v7", JSON.stringify(state));
+          render();
+          if (state.activeChatId) renderFullChat();
+        }
       }
     });
 
@@ -545,9 +556,7 @@
       if (!userA || !userBId) return false;
       const other = state.users.find(u => u.id === userBId);
       if (!other) return false;
-      const aFollowsB = (userA.followingList || []).includes(userBId);
-      const bFollowsA = (other.followingList || []).includes(userA.id);
-      return aFollowsB && bFollowsA;
+      return (userA.followingList || []).includes(userBId) && (other.followingList || []).includes(userA.id);
     }
 
     function getAge(dob) {
@@ -555,6 +564,11 @@
       const diff = Date.now() - new Date(dob).getTime();
       return Math.max(1, Math.floor(diff / (1000 * 60 * 60 * 24 * 365.25)));
     }
+
+    window.onSearchInput = (val) => {
+      searchQuery = val.trim().toLowerCase();
+      render();
+    };
 
     /* AUTH */
     window.switchAuthTab = (tab) => {
@@ -793,12 +807,20 @@
     }
 
     /* PHOTO & PHOTO-TO-STICKER */
-    window.onChatPhotoPick = (e) => {
+    window.onChatPhotoPick = async (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
+      const autoSticker = e.target.dataset.autoSticker === "1";
+      e.target.dataset.autoSticker = "";
       const r = new FileReader();
-      r.onload = () => {
-        mediaDraft = { type: "photo", src: String(r.result || "") };
+      r.onload = async () => {
+        const rawSrc = String(r.result || "");
+        if (autoSticker) {
+          const stickerUrl = await makeStickerDataUrl(rawSrc);
+          mediaDraft = { type: "sticker", src: stickerUrl };
+        } else {
+          mediaDraft = { type: "photo", src: rawSrc };
+        }
         updateMediaDraftBar();
       };
       r.readAsDataURL(file);
@@ -1192,10 +1214,21 @@
           </div>
         `;
       } else if (state.activeTab === "search") {
-        const others = state.users.filter(u => u.id !== user.id);
+        const qClean = searchQuery.replace(/^@+/, "");
+        const others = state.users
+          .filter(u => u.id !== user.id)
+          .filter(u => !qClean || u.name.toLowerCase().includes(qClean) || u.username.toLowerCase().includes(qClean));
+
         content.innerHTML = `
           <div class="inbox-wrap">
-            <h2>People & Follow</h2>
+            <h2>Search People & Follow</h2>
+            <input
+              type="text"
+              class="search-box"
+              placeholder="Search name ya @username..."
+              value="${escAttr(searchQuery)}"
+              oninput="onSearchInput(this.value)"
+            />
             ${others.length ? others.map(u => {
               const iFollow = (user.followingList || []).includes(u.id);
               const mut = isMutual(user, u.id);
@@ -1210,7 +1243,7 @@
                   </button>
                 </div>
               `;
-            }).join("") : `<div style="color:var(--muted);font-size:13px;">Abhi sirf aapka account hai. Dusra account bana kar follow test karein.</div>`}
+            }).join("") : `<div style="color:var(--muted);font-size:13px;">${qClean ? "Koi matching user nahi mila." : "Abhi sirf aapka account hai. Dusra account bana kar search aur follow test karein."}</div>`}
           </div>
         `;
       } else {
