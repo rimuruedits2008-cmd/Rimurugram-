@@ -202,7 +202,7 @@
       <div class="flex items-center justify-between">
         <div>
           <h2 class="text-sm font-bold">Anime Edits & Reels</h2>
-          <p class="text-[11px] text-neutral-500">Watch, like, comment & upload your edits</p>
+          <p class="text-[11px] text-neutral-500">Watch, like, comment, share & upload edits</p>
         </div>
         <button type="button" onclick="openUploadReelModal()" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold text-white bg-sky-500">+ Upload Reel</button>
       </div>
@@ -242,6 +242,15 @@
 
           <div id="dm-messages" class="flex-1 p-3 space-y-2.5 overflow-y-auto max-h-[310px]"></div>
 
+          <!-- DIRECT PHOTO ATTACHMENT PREVIEW BAR -->
+          <div id="dm-attach-preview" class="hidden px-3 py-1.5 bg-sky-500/10 border-t border-sky-500/30 flex items-center justify-between text-[11px]">
+            <div class="flex items-center gap-2">
+              <img id="dm-attach-thumb" src="" alt="photo" class="w-8 h-8 rounded-lg object-cover" />
+              <span class="font-semibold text-sky-500">Photo ready to send</span>
+            </div>
+            <button type="button" onclick="clearDirectPhoto('dm')" class="text-neutral-500 px-1.5">✕</button>
+          </div>
+
           <!-- REPLY BANNER WITH PHOTO REPLY OPTION -->
           <div id="dm-reply-banner" class="hidden px-3 py-2 bg-sky-500/10 border-t border-sky-500/30 space-y-1.5 text-[11px]">
             <div class="flex items-center justify-between">
@@ -259,8 +268,12 @@
           </div>
 
           <form id="send-dm-form" class="p-2 border-t border-neutral-200 dark:border-neutral-800 flex items-center gap-1 bg-white dark:bg-neutral-900/60">
+            <button type="button" onclick="triggerDirectPhotoPicker('dm')" title="Send Photo" class="w-9 h-9 rounded-xl bg-neutral-100 dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-700 flex items-center justify-center text-sky-500 shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+            </button>
             <button type="button" onclick="openPhotoToStickerModal('dm')" title="Photo to Sticker" class="px-2 py-2 rounded-xl text-[11px] font-semibold bg-neutral-100 dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-700 shrink-0">✨ Sticker</button>
-            <button type="button" onclick="openSendReelModal('dm')" title="Send Reel" class="px-2 py-2 rounded-xl text-[11px] font-semibold bg-neutral-100 dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-700 shrink-0">🎬 Reel</button>
             <input id="dm-input" type="text" placeholder="Message..." class="min-w-0 flex-1 px-2.5 py-2 rounded-xl text-xs bg-neutral-100 dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-800 focus:outline-none focus:border-sky-500" />
             <button type="submit" class="px-3 py-2 rounded-xl text-xs font-semibold text-white bg-sky-500 shrink-0">Send</button>
           </form>
@@ -287,6 +300,15 @@
 
           <div id="group-messages" class="flex-1 p-3 space-y-2.5 overflow-y-auto max-h-[310px]"></div>
 
+          <!-- GROUP DIRECT PHOTO PREVIEW BAR -->
+          <div id="group-attach-preview" class="hidden px-3 py-1.5 bg-sky-500/10 border-t border-sky-500/30 flex items-center justify-between text-[11px]">
+            <div class="flex items-center gap-2">
+              <img id="group-attach-thumb" src="" alt="photo" class="w-8 h-8 rounded-lg object-cover" />
+              <span class="font-semibold text-sky-500">Photo ready to send</span>
+            </div>
+            <button type="button" onclick="clearDirectPhoto('group')" class="text-neutral-500 px-1.5">✕</button>
+          </div>
+
           <!-- GROUP REPLY BANNER WITH PHOTO REPLY OPTION -->
           <div id="group-reply-banner" class="hidden px-3 py-2 bg-sky-500/10 border-t border-sky-500/30 space-y-1.5 text-[11px]">
             <div class="flex items-center justify-between">
@@ -300,8 +322,13 @@
           </div>
 
           <form id="send-msg-form" class="p-2 border-t border-neutral-200 dark:border-neutral-800 flex items-center gap-1 bg-white dark:bg-neutral-900/60">
+            <button type="button" onclick="triggerDirectPhotoPicker('group')" title="Send Photo" class="w-9 h-9 rounded-xl bg-neutral-100 dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-700 flex items-center justify-center text-sky-500 shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+            </button>
             <button type="button" onclick="openPhotoToStickerModal('group')" title="Photo to Sticker" class="px-2 py-2 rounded-xl text-[11px] font-semibold bg-neutral-100 dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-700 shrink-0">✨ Sticker</button>
-            <button type="button" onclick="openSendReelModal('group')" title="Send Reel" class="px-2 py-2 rounded-xl text-[11px] font-semibold bg-neutral-100 dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-700 shrink-0">🎬 Reel</button>
+            <button type="button" onclick="openSendReelSheet('group')" title="Send Reel" class="px-2 py-2 rounded-xl text-[11px] font-semibold bg-neutral-100 dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-700 shrink-0">🎬 Reel</button>
             <input id="msg-input" type="text" placeholder="Message group..." class="min-w-0 flex-1 px-2.5 py-2 rounded-xl text-xs bg-neutral-100 dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-800 focus:outline-none focus:border-sky-500" />
             <button type="submit" class="px-3 py-2 rounded-xl text-xs font-semibold text-white bg-sky-500 shrink-0">Send</button>
           </form>
@@ -409,14 +436,59 @@
     </nav>
   </div>
 
-  <!-- SEND REEL INTO CHAT MODAL -->
-  <div id="send-reel-modal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4" onclick="if(event.target.id==='send-reel-modal') closeSendReelModal()">
-    <div class="w-full max-w-sm rounded-2xl bg-white dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800 p-4 space-y-3 max-h-[82vh] flex flex-col">
-      <div class="flex items-center justify-between">
-        <h3 class="font-semibold text-sm">Send Reel to Chat</h3>
-        <button type="button" onclick="closeSendReelModal()" class="text-xs text-neutral-500">✕</button>
+  <!-- REEL SEND SHEET (30803 STYLE: SEARCH + 3-COL AVATARS + QUICK SHARE BAR) -->
+  <div id="send-reel-sheet" class="hidden fixed inset-0 z-50 bg-black/70 flex items-end justify-center" onclick="if(event.target.id==='send-reel-sheet') closeSendReelSheet()">
+    <div class="w-full max-w-md rounded-t-3xl bg-neutral-900 border-t border-neutral-800 p-4 space-y-3.5 max-h-[85vh] flex flex-col text-white">
+      <div class="w-10 h-1 rounded-full bg-neutral-700 mx-auto"></div>
+
+      <div id="reel-sheet-selected-banner" class="flex items-center justify-between px-3 py-2 rounded-xl bg-neutral-800/80 text-xs">
+        <span id="reel-sheet-title" class="font-semibold truncate">Select a Reel to send</span>
+        <button type="button" onclick="closeSendReelSheet()" class="text-neutral-400 px-1.5">✕</button>
       </div>
-      <div id="send-reel-list" class="flex-1 overflow-y-auto space-y-2"></div>
+
+      <!-- REEL PICKER STRIP WHEN OPENED FROM CHAT -->
+      <div id="reel-sheet-reel-picker" class="hidden space-y-1.5">
+        <div class="text-[11px] text-neutral-400 font-medium">Choose Reel</div>
+        <div id="reel-sheet-reel-pills" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+      </div>
+
+      <!-- SEARCH INPUT -->
+      <div class="flex items-center gap-2">
+        <div class="flex-1 flex items-center gap-2 px-3.5 py-2 rounded-full bg-neutral-800 border border-neutral-700">
+          <svg class="w-4 h-4 text-neutral-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+          </svg>
+          <input id="reel-sheet-search" type="text" oninput="renderReelSheetRecipients()" placeholder="Search" class="w-full bg-transparent text-xs text-white placeholder-neutral-400 focus:outline-none" />
+        </div>
+        <button type="button" onclick="switchTab('chats'); closeSendReelSheet();" title="New Group / Chat" class="w-9 h-9 rounded-full bg-neutral-800 border border-neutral-700 flex items-center justify-center text-xs shrink-0">👥</button>
+      </div>
+
+      <!-- 3-COLUMN RECIPIENTS GRID (MUTUAL FRIENDS + GROUPS) -->
+      <div id="reel-sheet-grid" class="flex-1 overflow-y-auto grid grid-cols-3 gap-x-3 gap-y-4 py-1"></div>
+
+      <!-- BOTTOM SHARE ACTION ROW -->
+      <div class="grid grid-cols-5 gap-2 pt-2 border-t border-neutral-800 text-center text-[10px] text-neutral-300">
+        <button type="button" onclick="shareReelToFeed()" class="flex flex-col items-center gap-1">
+          <span class="w-11 h-11 rounded-full bg-neutral-800 flex items-center justify-center text-base">➕</span>
+          <span>Add to feed</span>
+        </button>
+        <button type="button" onclick="copyReelShareText()" class="flex flex-col items-center gap-1">
+          <span class="w-11 h-11 rounded-full bg-sky-600 flex items-center justify-center text-base">💧</span>
+          <span>Rimuru</span>
+        </button>
+        <button type="button" onclick="copyReelShareText()" class="flex flex-col items-center gap-1">
+          <span class="w-11 h-11 rounded-full bg-emerald-600 flex items-center justify-center text-base">💬</span>
+          <span>Chat</span>
+        </button>
+        <button type="button" onclick="copyReelShareText()" class="flex flex-col items-center gap-1">
+          <span class="w-11 h-11 rounded-full bg-neutral-800 flex items-center justify-center text-base">📋</span>
+          <span>Copy</span>
+        </button>
+        <button type="button" onclick="nativeShareReel()" class="flex flex-col items-center gap-1">
+          <span class="w-11 h-11 rounded-full bg-neutral-800 flex items-center justify-center text-base">🔗</span>
+          <span>Share</span>
+        </button>
+      </div>
     </div>
   </div>
 
@@ -479,7 +551,8 @@
     </div>
   </div>
 
-  <!-- HIDDEN INPUT FOR PHOTO REPLY -->
+  <!-- HIDDEN INPUTS FOR DIRECT PHOTO & PHOTO REPLY -->
+  <input id="direct-photo-file-input" type="file" accept="image/*" class="hidden" onchange="handleDirectPhotoFile(event)" />
   <input id="reply-photo-file-input" type="file" accept="image/*" class="hidden" onchange="handleReplyPhotoFile(event)" />
 
   <!-- CHAT DETAILS SHEET (NICKNAME, THEME/PHOTO, BLOCK) -->
@@ -718,11 +791,11 @@
     function closeUserProfileModal() {
       document.getElementById('user-profile-modal').classList.add('hidden');
     }
-    function closeSendReelModal() {
-      document.getElementById('send-reel-modal').classList.add('hidden');
+    function closeSendReelSheet() {
+      document.getElementById('send-reel-sheet').classList.add('hidden');
     }
 
-    function compressSquareImage(dataUrl, size = 240, quality = 0.78, callback) {
+    function compressSquareImage(dataUrl, size = 320, quality = 0.76, callback) {
       const img = new Image();
       img.onload = () => {
         const canvas = document.createElement('canvas');
@@ -839,8 +912,10 @@
     let activeReelCommentId = null;
     let viewedUserId = null;
     let stickerTargetScope = 'dm';
-    let sendReelTargetScope = 'dm';
+    let directPhotoTargetScope = 'dm';
+    let directPhotoDraft = { dm: '', group: '' };
     let replyPhotoTargetScope = 'dm';
+    let sheetSelectedReelId = null;
     let groupMessagesCache = [];
     let dmMessagesCache = [];
     let replyDraft = { dm: null, group: null };
@@ -1308,7 +1383,7 @@
         : `<div class="p-4 text-center text-xs text-neutral-500">No anime edits found for "${escapeHtml(q)}".</div>`;
     };
 
-    // REELS & ANIME EDITS + SEND REEL INTO CHAT
+    // REELS & ANIME EDITS + 30803-STYLE SEND SHEET
     function renderReelMediaHtml(r) {
       const url = r.mediaUrl || '';
       const isVideo = url.startsWith('data:video/') || /\.(mp4|webm|mov)(\?|$)/i.test(url);
@@ -1321,29 +1396,105 @@
       return `<div class="h-44 rounded-xl bg-gradient-to-br from-sky-500/20 to-fuchsia-500/20 border border-neutral-200 dark:border-neutral-800 flex items-center justify-center text-xs text-neutral-500">Anime Edit Preview</div>`;
     }
 
-    window.openSendReelModal = function (scope) {
-      sendReelTargetScope = scope;
-      const listEl = document.getElementById('send-reel-list');
-      if (!allReels.length) {
-        listEl.innerHTML = `<div class="text-xs text-neutral-500 text-center py-6">No reels available yet. Upload a Reel first!</div>`;
+    window.openSendReelSheet = function (reelIdOrScope) {
+      const pickerEl = document.getElementById('reel-sheet-reel-picker');
+      if (reelIdOrScope === 'dm' || reelIdOrScope === 'group') {
+        sheetSelectedReelId = allReels[0]?.id || null;
+        pickerEl.classList.remove('hidden');
+        renderReelSheetPickerPills();
       } else {
-        listEl.innerHTML = allReels.map(r => `
-          <div class="p-2.5 rounded-xl bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 flex items-center justify-between gap-2">
-            <div class="min-w-0">
-              <div class="text-xs font-bold truncate">🎬 ${escapeHtml(r.title || 'Anime Edit')}</div>
-              <div class="text-[11px] text-neutral-500 truncate">by @${escapeHtml(r.authorUsername || 'editor')}</div>
-            </div>
-            <button type="button" onclick="sendReelToActiveChat('${r.id}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-500 text-white shrink-0">Send</button>
-          </div>
-        `).join('');
+        sheetSelectedReelId = reelIdOrScope;
+        pickerEl.classList.add('hidden');
       }
-      document.getElementById('send-reel-modal').classList.remove('hidden');
+
+      const reel = allReels.find(r => r.id === sheetSelectedReelId);
+      document.getElementById('reel-sheet-title').textContent = reel
+        ? `🎬 ${reel.title || 'Anime Edit'}`
+        : 'Select a Reel to send';
+      document.getElementById('reel-sheet-search').value = '';
+      renderReelSheetRecipients();
+      document.getElementById('send-reel-sheet').classList.remove('hidden');
     };
 
-    window.sendReelToActiveChat = async function (reelId) {
-      if (!currentUser || !myProfile) return;
+    function renderReelSheetPickerPills() {
+      const pillsEl = document.getElementById('reel-sheet-reel-pills');
+      if (!allReels.length) {
+        pillsEl.innerHTML = `<span class="text-xs text-neutral-400">No reels uploaded yet.</span>`;
+        return;
+      }
+      pillsEl.innerHTML = allReels.map(r => {
+        const active = r.id === sheetSelectedReelId;
+        return `
+          <button type="button" onclick="pickSheetReel('${r.id}')" class="px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap ${active ? 'bg-sky-500 text-white' : 'bg-neutral-800 text-neutral-300'}">
+            🎬 ${escapeHtml(r.title || 'Anime Edit')}
+          </button>
+        `;
+      }).join('');
+    }
+
+    window.pickSheetReel = function (reelId) {
+      sheetSelectedReelId = reelId;
       const reel = allReels.find(r => r.id === reelId);
-      if (!reel) return;
+      document.getElementById('reel-sheet-title').textContent = reel ? `🎬 ${reel.title || 'Anime Edit'}` : 'Reel';
+      renderReelSheetPickerPills();
+    };
+
+    window.renderReelSheetRecipients = function () {
+      const q = (document.getElementById('reel-sheet-search')?.value || '').trim().toLowerCase();
+      const grid = document.getElementById('reel-sheet-grid');
+      if (!currentUser) return;
+
+      const mutuals = allUsers.filter(u => {
+        if (u.uid === currentUser.uid || !isMutualFollower(u.uid)) return false;
+        if (!q) return true;
+        return (u.name || '').toLowerCase().includes(q) || (u.username || '').toLowerCase().includes(q);
+      });
+
+      const groups = allGroups.filter(g => {
+        if (!q) return true;
+        return (g.name || '').toLowerCase().includes(q);
+      });
+
+      const items = [
+        ...mutuals.map(u => ({
+          type: 'dm',
+          id: u.uid,
+          label: getChatPrefs(u.uid).nickname || u.name || u.username || 'Friend',
+          avatarHtml: avatarMarkup(u, 'w-16 h-16 text-lg'),
+          dot: true
+        })),
+        ...groups.map(g => ({
+          type: 'group',
+          id: g.id,
+          label: g.name || 'Group',
+          avatarHtml: `<div class="w-16 h-16 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-600 text-white font-bold text-lg flex items-center justify-center">${escapeHtml((g.name || 'G')[0].toUpperCase())}</div>`,
+          dot: false
+        }))
+      ];
+
+      if (!items.length) {
+        grid.innerHTML = `<div class="col-span-3 text-center text-xs text-neutral-400 py-8">No mutual friends or groups found.</div>`;
+        return;
+      }
+
+      grid.innerHTML = items.map(item => `
+        <button type="button" onclick="sendSheetReelToTarget('${item.type}', '${item.id}')" class="flex flex-col items-center text-center gap-1.5 group">
+          <div class="relative">
+            ${item.avatarHtml}
+            ${item.dot ? `<span class="w-3.5 h-3.5 rounded-full bg-emerald-500 border-2 border-neutral-900 absolute bottom-0 right-0"></span>` : ''}
+          </div>
+          <span class="text-[11px] text-neutral-200 leading-tight line-clamp-2 max-w-[84px]">${escapeHtml(item.label)}</span>
+        </button>
+      `).join('');
+    };
+
+    window.sendSheetReelToTarget = async function (targetType, targetId) {
+      if (!currentUser || !myProfile) return;
+      const reel = allReels.find(r => r.id === sheetSelectedReelId) || allReels[0];
+      if (!reel) {
+        alert('Pehle koi Reel upload karo.');
+        return;
+      }
 
       const payload = {
         senderId: currentUser.uid,
@@ -1364,19 +1515,60 @@
         createdAt: serverTimestamp()
       };
 
-      if (sendReelTargetScope === 'dm') {
-        if (!activeDmPeerId || !isMutualFollower(activeDmPeerId) || isUserBlocked(activeDmPeerId)) return;
-        const threadId = getDmThreadId(currentUser.uid, activeDmPeerId);
+      if (targetType === 'dm') {
+        if (!isMutualFollower(targetId) || isUserBlocked(targetId)) {
+          alert('Cannot send Reel to this user.');
+          return;
+        }
+        const threadId = getDmThreadId(currentUser.uid, targetId);
         await addDoc(collection(db, 'rimuru_dms', threadId, 'messages'), payload);
+        closeSendReelSheet();
+        openDmWithUser(targetId);
       } else {
-        if (!activeGroupId) return;
-        await updateDoc(doc(db, 'rimuru_groups', activeGroupId), {
+        await updateDoc(doc(db, 'rimuru_groups', targetId), {
           members: arrayUnion(currentUser.uid)
         });
-        await addDoc(collection(db, 'rimuru_groups', activeGroupId, 'messages'), payload);
+        await addDoc(collection(db, 'rimuru_groups', targetId, 'messages'), payload);
+        closeSendReelSheet();
+        switchTab('chats');
+        setChatMode('group');
+        selectGroup(targetId);
       }
+    };
 
-      closeSendReelModal();
+    window.shareReelToFeed = async function () {
+      if (!currentUser || !myProfile) return;
+      const reel = allReels.find(r => r.id === sheetSelectedReelId) || allReels[0];
+      if (!reel) return;
+      await addDoc(collection(db, 'rimuru_posts'), {
+        authorId: currentUser.uid,
+        authorName: myProfile.name || 'User',
+        authorUsername: myProfile.username || 'user',
+        authorPfp: myProfile.pfp || '',
+        text: `🎬 Shared Anime Edit: ${reel.title || 'Anime Edit'}`,
+        imageUrl: reel.mediaUrl && !reel.mediaUrl.startsWith('data:video/') ? reel.mediaUrl : '',
+        likes: [],
+        createdAt: serverTimestamp()
+      });
+      closeSendReelSheet();
+      switchTab('feed');
+    };
+
+    window.copyReelShareText = function () {
+      const reel = allReels.find(r => r.id === sheetSelectedReelId) || allReels[0];
+      const txt = `${reel?.title || 'Anime Edit'} — ${window.location.href}`;
+      navigator.clipboard?.writeText(txt).catch(() => {});
+      alert('Reel link/title copied!');
+    };
+
+    window.nativeShareReel = function () {
+      const reel = allReels.find(r => r.id === sheetSelectedReelId) || allReels[0];
+      const text = `${reel?.title || 'Anime Edit'} on Rimurugram`;
+      if (navigator.share) {
+        navigator.share({ title: 'Rimurugram Reel', text, url: window.location.href }).catch(() => {});
+      } else {
+        copyReelShareText();
+      }
     };
 
     document.getElementById('upload-reel-form').addEventListener('submit', async (e) => {
@@ -1473,12 +1665,17 @@
               <div class="text-xs font-bold truncate max-w-[65%]">${escapeHtml(r.title || 'Anime Edit')}</div>
             </div>
             ${renderReelMediaHtml(r)}
-            <div class="flex items-center gap-5 pt-1">
-              <button type="button" onclick="toggleLikeReel('${r.id}', ${JSON.stringify(likes).replace(/"/g, '&quot;')}, '${r.authorId || ''}')" class="text-xs font-semibold ${isLiked ? 'text-rose-500' : 'text-neutral-500'}">
-                ${isLiked ? '❤️' : '🤍'} ${likes.length}
-              </button>
-              <button type="button" onclick="openReelCommentsModal('${r.id}')" class="text-xs font-semibold text-neutral-500">
-                💬 ${comments.length}
+            <div class="flex items-center justify-between pt-1">
+              <div class="flex items-center gap-5">
+                <button type="button" onclick="toggleLikeReel('${r.id}', ${JSON.stringify(likes).replace(/"/g, '&quot;')}, '${r.authorId || ''}')" class="text-xs font-semibold ${isLiked ? 'text-rose-500' : 'text-neutral-500'}">
+                  ${isLiked ? '❤️' : '🤍'} ${likes.length}
+                </button>
+                <button type="button" onclick="openReelCommentsModal('${r.id}')" class="text-xs font-semibold text-neutral-500">
+                  💬 ${comments.length}
+                </button>
+              </div>
+              <button type="button" onclick="openSendReelSheet('${r.id}')" class="px-3 py-1 rounded-lg text-xs font-semibold bg-sky-500/15 text-sky-500 border border-sky-500/30">
+                ➤ Send Reel
               </button>
             </div>
           </article>
@@ -1608,6 +1805,7 @@
         unsubDmMessages = null;
       }
       document.getElementById('active-dm-panel').classList.add('hidden');
+      clearDirectPhoto('dm');
       clearReply('dm');
       renderMutualContacts();
     };
@@ -1691,8 +1889,10 @@
         return;
       }
       const text = document.getElementById('dm-input').value.trim();
+      const directPhoto = directPhotoDraft.dm || '';
       const replyPhoto = replyDraft.dm?.replyPhoto || '';
-      if (!text && !replyPhoto) return;
+      const photoToSend = directPhoto || replyPhoto;
+      if (!text && !photoToSend) return;
 
       const threadId = getDmThreadId(currentUser.uid, activeDmPeerId);
       await addDoc(collection(db, 'rimuru_dms', threadId, 'messages'), {
@@ -1701,7 +1901,7 @@
         senderUsername: myProfile.username || 'user',
         text,
         stickerUrl: '',
-        replyPhoto,
+        replyPhoto: photoToSend,
         sharedReel: null,
         reactions: {},
         replyTo: replyDraft.dm ? {
@@ -1713,6 +1913,7 @@
         createdAt: serverTimestamp()
       });
       document.getElementById('dm-input').value = '';
+      clearDirectPhoto('dm');
       clearReply('dm');
     });
 
@@ -1774,6 +1975,7 @@
 
     window.selectGroup = function (groupId) {
       activeGroupId = groupId;
+      clearDirectPhoto('group');
       clearReply('group');
       renderGroupsChips();
       subscribeGroupMessages(groupId);
@@ -1799,8 +2001,10 @@
       e.preventDefault();
       if (!currentUser || !myProfile || !activeGroupId) return;
       const text = document.getElementById('msg-input').value.trim();
+      const directPhoto = directPhotoDraft.group || '';
       const replyPhoto = replyDraft.group?.replyPhoto || '';
-      if (!text && !replyPhoto) return;
+      const photoToSend = directPhoto || replyPhoto;
+      if (!text && !photoToSend) return;
 
       await updateDoc(doc(db, 'rimuru_groups', activeGroupId), {
         members: arrayUnion(currentUser.uid)
@@ -1811,7 +2015,7 @@
         senderUsername: myProfile.username || 'user',
         text,
         stickerUrl: '',
-        replyPhoto,
+        replyPhoto: photoToSend,
         sharedReel: null,
         reactions: {},
         replyTo: replyDraft.group ? {
@@ -1823,10 +2027,42 @@
         createdAt: serverTimestamp()
       });
       document.getElementById('msg-input').value = '';
+      clearDirectPhoto('group');
       clearReply('group');
     });
 
-    // PHOTO TO STICKER & PHOTO REPLY HELPERS
+    // DIRECT PHOTO SEND + PHOTO TO STICKER + PHOTO REPLY HELPERS
+    window.triggerDirectPhotoPicker = function (scope) {
+      directPhotoTargetScope = scope;
+      const input = document.getElementById('direct-photo-file-input');
+      input.value = '';
+      input.click();
+    };
+
+    window.handleDirectPhotoFile = function (e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        compressSquareImage(reader.result, 360, 0.75, (photoData) => {
+          directPhotoDraft[directPhotoTargetScope] = photoData;
+          const bar = document.getElementById(`${directPhotoTargetScope}-attach-preview`);
+          const thumb = document.getElementById(`${directPhotoTargetScope}-attach-thumb`);
+          if (thumb) thumb.src = photoData;
+          if (bar) bar.classList.remove('hidden');
+        });
+      };
+      reader.readAsDataURL(file);
+    };
+
+    window.clearDirectPhoto = function (scope) {
+      directPhotoDraft[scope] = '';
+      const bar = document.getElementById(`${scope}-attach-preview`);
+      const thumb = document.getElementById(`${scope}-attach-thumb`);
+      if (thumb) thumb.src = '';
+      if (bar) bar.classList.add('hidden');
+    };
+
     window.openPhotoToStickerModal = function (scope) {
       stickerTargetScope = scope;
       document.getElementById('sticker-file-input').value = '';
@@ -1977,7 +2213,7 @@
               ${m.forwardedFrom ? `<div class="text-[10px] italic opacity-80">↪ Forwarded from @${escapeHtml(m.forwardedFrom)}</div>` : ''}
               ${m.replyTo ? `<div class="px-2 py-1 rounded-lg text-[10px] ${mine ? 'bg-black/20 text-white/90' : 'bg-black/10 dark:bg-white/10 opacity-85'} border-l-2 border-current">↩ ${escapeHtml(m.replyTo.senderUsername || 'user')}: ${escapeHtml(m.replyTo.text || '')}</div>` : ''}
               ${m.stickerUrl ? `<img src="${escapeHtml(m.stickerUrl)}" alt="sticker" class="sticker-img" />` : ''}
-              ${m.replyPhoto ? `<img src="${escapeHtml(m.replyPhoto)}" alt="reply photo" class="w-40 h-40 object-cover rounded-xl border border-white/20" />` : ''}
+              ${m.replyPhoto ? `<img src="${escapeHtml(m.replyPhoto)}" alt="photo" class="w-44 h-44 object-cover rounded-xl border border-white/20" />` : ''}
               ${reelCardHtml}
               ${m.text && !m.sharedReel ? `<div class="whitespace-pre-line">${escapeHtml(m.text)}</div>` : ''}
             </div>
