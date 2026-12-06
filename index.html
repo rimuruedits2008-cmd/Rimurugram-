@@ -1,38 +1,59 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="midnight">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Rimurugram</title>
   <style>
-    :root, [data-theme="dark"] {
+    :root, [data-theme="midnight"] {
       --bg: #05070a;
-      --surface: #0d1117;
-      --card: #131922;
-      --border: #1f2836;
+      --surface: #0b0e11;
+      --card: #12171f;
+      --border: #1e2633;
       --text: #f3f6fa;
-      --muted: #8b98a8;
+      --muted: #8492a6;
       --accent: #1d9bf0;
       --accent-soft: rgba(29, 155, 240, 0.16);
       --bubble-in: #151b24;
       --bubble-out: #0b4a66;
+      --badge-bg: #103b2b;
+      --badge-text: #4ade80;
       --danger-bg: #2a1116;
       --danger-text: #fb7185;
     }
 
-    [data-theme="light"] {
-      --bg: #f5f7fa;
-      --surface: #ffffff;
-      --card: #eef2f6;
-      --border: #dce3ec;
-      --text: #0f172a;
-      --muted: #5b6878;
-      --accent: #0284c7;
-      --accent-soft: rgba(2, 132, 199, 0.12);
-      --bubble-in: #e9eff5;
-      --bubble-out: #0284c7;
-      --danger-bg: #fee2e2;
-      --danger-text: #dc2626;
+    [data-theme="crimson"] {
+      --bg: #090507;
+      --surface: #12090d;
+      --card: #1a0d13;
+      --border: #2e1721;
+      --text: #fff1f2;
+      --muted: #9f7a84;
+      --accent: #f43f5e;
+      --accent-soft: rgba(244, 63, 94, 0.16);
+      --bubble-in: #1f1118;
+      --bubble-out: #5b182c;
+      --badge-bg: #3b1020;
+      --badge-text: #fda4af;
+      --danger-bg: #3b0d16;
+      --danger-text: #fb7185;
+    }
+
+    [data-theme="emerald"] {
+      --bg: #040a08;
+      --surface: #091410;
+      --card: #0e1f19;
+      --border: #19362c;
+      --text: #ecfdf5;
+      --muted: #76998c;
+      --accent: #10b981;
+      --accent-soft: rgba(16, 185, 129, 0.16);
+      --bubble-in: #12261f;
+      --bubble-out: #115e46;
+      --badge-bg: #0f3d2e;
+      --badge-text: #6ee7b7;
+      --danger-bg: #2e1114;
+      --danger-text: #f87171;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
@@ -51,178 +72,70 @@
       border-right: 1px solid var(--border);
     }
 
-    /* AUTH SCREEN */
-    .auth-screen {
-      flex: 1;
-      overflow-y: auto;
-      padding: 20px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
+    /* AUTH */
+    .auth-screen { flex: 1; overflow-y: auto; padding: 18px 16px; display: flex; flex-direction: column; gap: 13px; }
     .brand { display: flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 700; font-style: italic; }
     .brand-drop { color: var(--accent); font-style: normal; }
 
     .auth-switch {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 4px;
-      gap: 4px;
+      display: grid; grid-template-columns: 1fr 1fr; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 12px; padding: 4px; gap: 4px;
     }
-
-    .auth-switch button {
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      padding: 9px;
-      border-radius: 9px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
+    .auth-switch button { background: transparent; border: none; color: var(--muted); padding: 9px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer; }
     .auth-switch button.active { background: var(--accent); color: #fff; }
 
     .form-box, .saved-accounts {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 15px;
-      display: flex;
-      flex-direction: column;
-      gap: 11px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 14px; display: flex; flex-direction: column; gap: 10px;
     }
-
     .field-group { display: flex; flex-direction: column; gap: 5px; }
     .field-group label { font-size: 12px; color: var(--muted); font-weight: 600; }
-
     .field-group input {
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 10px 12px;
-      border-radius: 10px;
-      font-size: 14px;
-      outline: none;
+      background: var(--card); border: 1px solid var(--border); color: var(--text);
+      padding: 10px 12px; border-radius: 10px; font-size: 14px; outline: none;
     }
-
     .field-group input:focus { border-color: var(--accent); }
 
     .gender-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-
-    .gender-chip {
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 8px;
-      border-radius: 10px;
-      font-size: 13px;
-      cursor: pointer;
-    }
-
-    .gender-chip.selected {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-      color: var(--accent);
-      font-weight: 600;
-    }
+    .gender-chip { background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 8px; border-radius: 10px; font-size: 13px; cursor: pointer; }
+    .gender-chip.selected { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
 
     .acc-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: var(--card);
-      border: 1px solid var(--border);
-      padding: 10px 12px;
-      border-radius: 12px;
-      cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--card); border: 1px solid var(--border); padding: 10px 12px; border-radius: 12px; cursor: pointer;
     }
-
     .acc-item strong { display: block; font-size: 14px; }
     .acc-item span { font-size: 12px; color: var(--muted); }
-
     .error-msg { color: var(--danger-text); font-size: 12px; min-height: 14px; }
 
-    /* TOP BAR */
+    /* TOPBAR */
     .topbar {
-      height: 54px;
-      padding: 0 14px;
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-shrink: 0;
+      height: 54px; padding: 0 14px; background: var(--surface); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
     }
-
-    .topbar-actions { display: flex; align-items: center; gap: 10px; }
-
-    .theme-pill {
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 5px 11px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
+    .topbar-actions { display: flex; align-items: center; gap: 8px; }
+    .pill-btn {
+      background: var(--card); border: 1px solid var(--border); color: var(--text);
+      padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer;
     }
+    .icon-btn { background: transparent; border: none; color: var(--text); font-size: 18px; cursor: pointer; padding: 6px; border-radius: 50%; }
 
-    .icon-btn {
-      background: transparent;
-      border: none;
-      color: var(--text);
-      font-size: 18px;
-      cursor: pointer;
-      padding: 6px;
-      border-radius: 50%;
-    }
-
-    /* MAIN CONTENT */
     .main-content { flex: 1; overflow-y: auto; padding-bottom: 70px; }
 
-    /* PROFILE VIEW */
-    .profile-wrap { padding: 18px 16px; display: flex; flex-direction: column; gap: 16px; }
+    /* PROFILE */
+    .profile-wrap { padding: 18px 16px; display: flex; flex-direction: column; gap: 15px; }
     .profile-top { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
     .pfp-circle-wrap { position: relative; width: 78px; height: 78px; flex-shrink: 0; }
-
     .pfp-circle {
-      width: 78px;
-      height: 78px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #2563eb, #06b6d4);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 30px;
-      font-weight: 700;
-      color: #fff;
-      overflow: hidden;
-      border: 2px solid var(--accent);
+      width: 78px; height: 78px; border-radius: 50%; background: linear-gradient(135deg, #2563eb, #06b6d4);
+      display: flex; align-items: center; justify-content: center; font-size: 30px; font-weight: 700; color: #fff;
+      overflow: hidden; border: 2px solid var(--accent);
     }
-
     .pfp-circle img { width: 100%; height: 100%; object-fit: cover; }
-
     .cam-badge {
-      position: absolute;
-      right: -2px;
-      bottom: -2px;
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 12px;
-      cursor: pointer;
+      position: absolute; right: -2px; bottom: -2px; width: 26px; height: 26px; border-radius: 50%;
+      background: var(--surface); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 12px; cursor: pointer;
     }
-
     .stats-row { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; gap: 6px; }
     .stat-box strong { display: block; font-size: 16px; }
     .stat-box span { font-size: 12px; color: var(--muted); }
@@ -231,369 +144,152 @@
     .bio-name { font-size: 15px; font-weight: 700; }
     .bio-handle { color: var(--muted); font-weight: 400; font-size: 13px; margin-left: 4px; }
     .bio-text { font-size: 13px; color: var(--muted); }
-
-    .meta-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
-    .meta-chip {
-      background: var(--card);
-      border: 1px solid var(--border);
-      padding: 4px 10px;
-      border-radius: 8px;
-      font-size: 12px;
-      color: var(--muted);
-    }
+    .meta-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .meta-chip { background: var(--card); border: 1px solid var(--border); padding: 4px 10px; border-radius: 8px; font-size: 12px; color: var(--muted); }
 
     .profile-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .btn-edit { background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 10px; border-radius: 10px; font-weight: 600; font-size: 13px; cursor: pointer; }
+    .btn-logout { background: var(--danger-bg); border: 1px solid rgba(251, 113, 133, 0.35); color: var(--danger-text); padding: 10px; border-radius: 10px; font-weight: 600; font-size: 13px; cursor: pointer; }
 
-    .btn-edit {
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 10px;
-      border-radius: 10px;
-      font-weight: 600;
-      font-size: 13px;
-      cursor: pointer;
-    }
-
-    .btn-logout {
-      background: var(--danger-bg);
-      border: 1px solid rgba(251, 113, 133, 0.35);
-      color: var(--danger-text);
-      padding: 10px;
-      border-radius: 10px;
-      font-weight: 600;
-      font-size: 13px;
-      cursor: pointer;
-    }
-
-    .reels-section-header {
-      border-top: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
-      padding: 10px;
-      text-align: center;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.6px;
-      color: var(--muted);
-    }
-
-    .reels-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 8px 16px; }
-    .reel-tile {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px;
-      min-height: 92px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      font-size: 12px;
-    }
-
-    /* INBOX / DM & GROUPS LIST */
-    .inbox-wrap { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+    /* INBOX / PEOPLE */
+    .inbox-wrap { padding: 14px; display: flex; flex-direction: column; gap: 11px; }
     .inbox-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .inbox-top h2 { font-size: 17px; }
-
-    .action-pill-btn {
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      padding: 8px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .secondary-pill-btn {
-      background: var(--card);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 8px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
+    .action-pill-btn { background: var(--accent); color: #fff; border: none; padding: 8px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .secondary-pill-btn { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 8px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer; }
 
     .chat-row-item {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      cursor: pointer;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer;
     }
-
     .chat-row-left { display: flex; align-items: center; gap: 11px; min-width: 0; }
     .row-avatar {
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      background: var(--card);
-      border: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 700;
-      color: var(--accent);
-      flex-shrink: 0;
+      width: 44px; height: 44px; border-radius: 50%; background: var(--card); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--accent); flex-shrink: 0;
     }
-
     .row-title { font-size: 14px; font-weight: 600; }
-    .row-sub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 230px; }
+    .row-sub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 220px; }
 
-    .empty-state {
-      background: var(--surface);
-      border: 1px dashed var(--border);
-      border-radius: 14px;
-      padding: 20px;
-      text-align: center;
-      color: var(--muted);
-      font-size: 13px;
-    }
+    .mutual-badge { background: var(--badge-bg); color: var(--badge-text); font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px; }
+    .not-mutual-badge { background: var(--card); color: var(--muted); border: 1px solid var(--border); font-size: 11px; padding: 3px 9px; border-radius: 999px; }
 
-    /* FULL-SCREEN CHAT OVERLAY */
+    /* FULL SCREEN CHAT */
     .fullscreen-chat {
-      position: absolute;
-      inset: 0;
-      background: var(--bg);
-      z-index: 25;
-      display: none;
-      flex-direction: column;
-      height: 100dvh;
+      position: absolute; inset: 0; background: var(--bg); z-index: 25;
+      display: none; flex-direction: column; height: 100dvh;
     }
-
     .fullscreen-chat.open { display: flex; }
 
     .chat-header {
-      height: 56px;
-      padding: 0 12px;
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
+      min-height: 56px; padding: 8px 10px; background: var(--surface); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;
     }
-
     .chat-header-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
 
     .chat-messages {
-      flex: 1;
-      overflow-y: auto;
-      padding: 14px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+      flex: 1; overflow-y: auto; padding: 14px 12px; display: flex; flex-direction: column; gap: 12px;
     }
-
     .msg-row { max-width: 84%; display: flex; flex-direction: column; gap: 3px; }
     .msg-row.me { align-self: flex-end; align-items: flex-end; }
     .msg-row.other { align-self: flex-start; align-items: flex-start; }
-
     .msg-sender { font-size: 11px; color: var(--accent); font-weight: 600; }
 
     .bubble {
-      padding: 9px 13px;
-      border-radius: 16px;
-      font-size: 14px;
-      line-height: 1.4;
-      cursor: pointer;
-      word-break: break-word;
+      padding: 9px 13px; border-radius: 16px; font-size: 14px; line-height: 1.4; cursor: pointer; word-break: break-word;
     }
-
     .msg-row.other .bubble { background: var(--bubble-in); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
     .msg-row.me .bubble { background: var(--bubble-out); color: #fff; border-bottom-right-radius: 4px; }
 
+    .msg-photo { max-width: 210px; max-height: 220px; border-radius: 10px; display: block; object-fit: cover; }
+    .msg-sticker {
+      width: 118px; height: 118px; object-fit: contain; border-radius: 14px;
+      background: rgba(255,255,255,0.06); border: 2px dashed var(--accent); padding: 6px; display: block;
+    }
+
+    .reaction-chip {
+      background: var(--card); border: 1px solid var(--border); border-radius: 999px;
+      padding: 2px 7px; font-size: 12px; margin-top: 2px;
+    }
+
     .quote-box {
-      background: rgba(0,0,0,0.25);
-      border-left: 3px solid var(--accent);
-      padding: 5px 8px;
-      border-radius: 6px;
-      margin-bottom: 5px;
-      font-size: 12px;
+      background: rgba(0,0,0,0.25); border-left: 3px solid var(--accent);
+      padding: 5px 8px; border-radius: 6px; margin-bottom: 5px; font-size: 12px;
     }
 
     .poll-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-      min-width: 240px;
-      color: var(--text);
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px; min-width: 240px; color: var(--text);
     }
-
     .poll-opt {
-      position: relative;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 10px;
-      margin-top: 7px;
-      cursor: pointer;
-      overflow: hidden;
-      display: flex;
-      justify-content: space-between;
-      font-size: 13px;
+      position: relative; background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 8px 10px; margin-top: 7px; cursor: pointer; overflow: hidden; display: flex; justify-content: space-between; font-size: 13px;
     }
-
     .poll-opt.voted { border-color: var(--accent); }
     .poll-bar { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent-soft); }
     .poll-opt span { position: relative; z-index: 1; }
 
-    .reply-strip {
-      display: none;
-      padding: 8px 12px;
-      background: var(--surface);
-      border-top: 1px solid var(--border);
-      justify-content: space-between;
-      align-items: center;
-      font-size: 12px;
+    .media-draft-bar, .reply-strip, .mutual-lock-bar {
+      display: none; padding: 8px 12px; background: var(--surface); border-top: 1px solid var(--border);
+      justify-content: space-between; align-items: center; font-size: 12px; gap: 8px;
     }
-
-    .reply-strip.show { display: flex; }
+    .media-draft-bar.show, .reply-strip.show, .mutual-lock-bar.show { display: flex; }
 
     .composer {
-      padding: 10px;
-      background: var(--surface);
-      border-top: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      gap: 8px;
+      padding: 8px 10px; background: var(--surface); border-top: 1px solid var(--border);
+      display: flex; align-items: center; gap: 6px;
     }
-
+    .tool-btn {
+      width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border);
+      background: var(--card); color: var(--accent); font-size: 15px; cursor: pointer; flex-shrink: 0;
+    }
     .composer input {
-      flex: 1;
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 9px 14px;
-      border-radius: 999px;
-      font-size: 14px;
-      outline: none;
+      flex: 1; min-width: 0; background: var(--card); border: 1px solid var(--border); color: var(--text);
+      padding: 9px 12px; border-radius: 999px; font-size: 14px; outline: none;
     }
-
     .send-btn {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      border: none;
-      background: var(--accent);
-      color: #fff;
-      font-size: 15px;
-      cursor: pointer;
+      width: 38px; height: 38px; border-radius: 50%; border: none; background: var(--accent);
+      color: #fff; font-size: 15px; cursor: pointer; flex-shrink: 0;
     }
 
-    /* BOTTOM NAV BAR */
+    /* BOTTOM NAV */
     .bottom-nav {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      height: 56px;
-      background: var(--surface);
-      border-top: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      align-items: center;
-      z-index: 15;
+      position: absolute; left: 0; right: 0; bottom: 0; height: 56px;
+      background: var(--surface); border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; z-index: 15;
     }
-
-    .nav-btn {
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      font-size: 19px;
-      cursor: pointer;
-      height: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
+    .nav-btn { background: transparent; border: none; color: var(--muted); font-size: 19px; cursor: pointer; height: 100%; display: flex; align-items: center; justify-content: center; }
     .nav-btn.active { color: var(--text); }
-
     .plus-pill {
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--text);
-      width: 38px;
-      height: 30px;
-      border-radius: 9px;
-      font-size: 18px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      background: var(--card); border: 1px solid var(--border); color: var(--text);
+      width: 38px; height: 30px; border-radius: 9px; font-size: 18px; display: flex; align-items: center; justify-content: center;
     }
 
     /* MODALS */
     .modal-bg {
-      position: absolute;
-      inset: 0;
-      background: rgba(0,0,0,0.72);
-      display: none;
-      align-items: flex-end;
-      z-index: 40;
+      position: absolute; inset: 0; background: rgba(0,0,0,0.72); display: none; align-items: flex-end; z-index: 40;
     }
-
     .modal-bg.show { display: flex; }
-
     .modal-sheet {
-      width: 100%;
-      background: var(--surface);
-      border-top: 1px solid var(--border);
-      border-top-left-radius: 18px;
-      border-top-right-radius: 18px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      max-height: 85dvh;
-      overflow-y: auto;
+      width: 100%; background: var(--surface); border-top: 1px solid var(--border);
+      border-top-left-radius: 18px; border-top-right-radius: 18px; padding: 16px;
+      display: flex; flex-direction: column; gap: 10px; max-height: 85dvh; overflow-y: auto;
     }
-
     .modal-sheet input {
-      width: 100%;
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 10px 12px;
-      border-radius: 10px;
-      font-size: 14px;
-      outline: none;
+      width: 100%; background: var(--card); border: 1px solid var(--border); color: var(--text);
+      padding: 10px 12px; border-radius: 10px; font-size: 14px; outline: none;
     }
-
-    .primary-btn {
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      padding: 11px;
-      border-radius: 10px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
+    .primary-btn { background: var(--accent); color: #fff; border: none; padding: 11px; border-radius: 10px; font-weight: 600; cursor: pointer; }
+    .emoji-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+    .emoji-btn { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 8px; font-size: 18px; cursor: pointer; }
     .member-check {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: var(--card);
-      border: 1px solid var(--border);
-      padding: 9px 12px;
-      border-radius: 10px;
-      cursor: pointer;
-      font-size: 13px;
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--card); border: 1px solid var(--border); padding: 9px 12px; border-radius: 10px; cursor: pointer; font-size: 13px;
     }
   </style>
 </head>
 <body>
   <div class="app">
-    <!-- AUTH SCREEN (OLD SIGN UP + LOGIN SETUP) -->
+    <!-- AUTH SCREEN -->
     <div class="auth-screen" id="authScreen" style="display:none;">
       <div class="brand"><span class="brand-drop">💧</span> Rimurugram</div>
 
@@ -616,6 +312,10 @@
           <input type="email" id="suGmail" placeholder="yourname@gmail.com" required />
         </div>
         <div class="field-group">
+          <label for="suPassword">Password *</label>
+          <input type="password" id="suPassword" placeholder="At least 6 characters" minlength="6" required />
+        </div>
+        <div class="field-group">
           <label>Gender *</label>
           <div class="gender-row">
             <button type="button" class="gender-chip selected" data-g="Male" onclick="selectGender('Male')">Male</button>
@@ -633,8 +333,12 @@
 
       <form class="form-box" id="loginForm" style="display:none;" onsubmit="loginAccount(event)">
         <div class="field-group">
-          <label for="loginUser">Username ya Gmail ID</label>
+          <label for="loginUser">Username ya Gmail ID *</label>
           <input type="text" id="loginUser" placeholder="@username ya name@gmail.com" required />
+        </div>
+        <div class="field-group">
+          <label for="loginPassword">Password *</label>
+          <input type="password" id="loginPassword" placeholder="Enter your password" required />
         </div>
         <div class="error-msg" id="loginError"></div>
         <button type="submit" class="primary-btn">Login</button>
@@ -648,9 +352,9 @@
       <div class="topbar">
         <div class="brand"><span class="brand-drop">💧</span> Rimurugram</div>
         <div class="topbar-actions">
-          <button class="theme-pill" id="themeToggleBtn" onclick="toggleLightDark()">☀️ Light</button>
-          <button class="icon-btn" title="Notifications" onclick="showToast('No new notifications')">🔔</button>
-          <button class="icon-btn" title="Messages & Groups" onclick="switchTab('chats')">✈️</button>
+          <button class="pill-btn" onclick="openThemeModal()">🎨 Theme</button>
+          <button class="icon-btn" title="Notifications" onclick="alert('No new notifications')">🔔</button>
+          <button class="icon-btn" title="Messages" onclick="switchTab('chats')">✈️</button>
         </div>
       </div>
 
@@ -665,7 +369,7 @@
       </div>
     </div>
 
-    <!-- FULL SCREEN CHAT VIEW -->
+    <!-- FULL SCREEN CHAT -->
     <div class="fullscreen-chat" id="fullChatView">
       <div class="chat-header">
         <div class="chat-header-left">
@@ -675,37 +379,82 @@
             <div style="font-size:11px;color:var(--muted);" id="fcSub">Chat</div>
           </div>
         </div>
-        <div style="display:flex;gap:6px;">
-          <button class="theme-pill" id="fcPollBtn" onclick="openPollModal()">📊 Poll</button>
-          <button class="theme-pill" id="fcBlockBtn" onclick="toggleBlockCurrentPeer()">🚫 Block</button>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <span id="fcMutualBadge" class="mutual-badge" style="display:none;">Mutual</span>
+          <button class="pill-btn" onclick="openThemeModal()">🎨 Theme</button>
+          <button class="pill-btn" id="fcPollBtn" onclick="openPollModal()">📊 Poll</button>
+          <button class="pill-btn" id="fcBlockBtn" onclick="toggleBlockCurrentPeer()">🚫 Block</button>
         </div>
       </div>
 
       <div class="chat-messages" id="fcMessages"></div>
+
+      <div class="mutual-lock-bar" id="mutualLockBar">
+        <span id="mutualLockText">Sirf mutual followers ko message ja sakta hai.</span>
+        <button class="action-pill-btn" id="mutualFollowBtn" onclick="toggleFollowPeerFromChat()">Follow</button>
+      </div>
+
+      <div class="media-draft-bar" id="mediaDraftBar">
+        <span id="mediaDraftLabel">Photo selected</span>
+        <div style="display:flex;gap:6px;">
+          <button class="pill-btn" onclick="convertDraftToSticker()">✨ Photo → Sticker</button>
+          <button class="icon-btn" onclick="clearMediaDraft()">✕</button>
+        </div>
+      </div>
 
       <div class="reply-strip" id="replyStrip">
         <span id="replyStripText">Replying...</span>
         <button class="icon-btn" onclick="clearReply()">✕</button>
       </div>
 
-      <div class="composer">
+      <div class="composer" id="chatComposer">
+        <input type="file" id="chatPhotoInput" accept="image/*" style="display:none;" onchange="onChatPhotoPick(event)" />
+        <button class="tool-btn" title="Send Photo" onclick="document.getElementById('chatPhotoInput').click()">🖼️</button>
+        <button class="tool-btn" title="Photo to Sticker" onclick="triggerPhotoToSticker()">✨</button>
         <input type="text" id="fcInput" placeholder="Message..." onkeydown="if(event.key==='Enter') sendChatMsg()" />
         <button class="send-btn" onclick="sendChatMsg()">➤</button>
       </div>
     </div>
 
-    <!-- CREATE GROUP + ADD MEMBERS MODAL -->
+    <!-- THEME MODAL -->
+    <div class="modal-bg" id="themeModal" onclick="closeModal(event)">
+      <div class="modal-sheet" onclick="event.stopPropagation()">
+        <h3>Choose Theme</h3>
+        <button class="btn-edit" onclick="selectAppTheme('midnight')">🌌 Midnight Dark</button>
+        <button class="btn-edit" onclick="selectAppTheme('crimson')">🌹 Crimson Dark</button>
+        <button class="btn-edit" onclick="selectAppTheme('emerald')">🌿 Emerald Dark</button>
+      </div>
+    </div>
+
+    <!-- MESSAGE ACTION MODAL (REACTION / REPLY / FORWARD / UNSEND) -->
+    <div class="modal-bg" id="msgActionModal" onclick="closeModal(event)">
+      <div class="modal-sheet" onclick="event.stopPropagation()">
+        <h3>React</h3>
+        <div class="emoji-row">
+          <button class="emoji-btn" onclick="reactToSelected('👍')">👍</button>
+          <button class="emoji-btn" onclick="reactToSelected('❤️')">❤️</button>
+          <button class="emoji-btn" onclick="reactToSelected('😂')">😂</button>
+          <button class="emoji-btn" onclick="reactToSelected('🔥')">🔥</button>
+          <button class="emoji-btn" onclick="reactToSelected('🥀')">🥀</button>
+        </div>
+        <h3>Options</h3>
+        <button class="btn-edit" onclick="setReplyToSelected()">↩️ Reply</button>
+        <button class="btn-logout" id="unsendMsgBtn" onclick="unsendSelectedMsg()">🗑️ Unsend Message</button>
+        <div id="forwardTargets" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+    </div>
+
+    <!-- CREATE GROUP + ADD MEMBERS -->
     <div class="modal-bg" id="createGroupModal" onclick="closeModal(event)">
       <div class="modal-sheet" onclick="event.stopPropagation()">
         <h3>Create Group & Add Members</h3>
         <input type="text" id="newGroupName" placeholder="Group Name" />
-        <div style="font-size:12px;color:var(--muted);">Select members to add:</div>
         <div id="groupMemberList" style="display:flex;flex-direction:column;gap:8px;"></div>
         <button class="primary-btn" onclick="createGroupWithMembers()">Create Group</button>
       </div>
     </div>
 
-    <!-- NEW DM MODAL -->
+    <!-- NEW DM -->
     <div class="modal-bg" id="newDmModal" onclick="closeModal(event)">
       <div class="modal-sheet" onclick="event.stopPropagation()">
         <h3>Start Direct Message</h3>
@@ -713,7 +462,7 @@
       </div>
     </div>
 
-    <!-- EDIT PROFILE & PFP MODAL -->
+    <!-- EDIT PROFILE & PFP -->
     <div class="modal-bg" id="editProfileModal" onclick="closeModal(event)">
       <div class="modal-sheet" onclick="event.stopPropagation()">
         <h3>Edit Profile & PFP</h3>
@@ -725,7 +474,7 @@
       </div>
     </div>
 
-    <!-- CREATE POLL MODAL -->
+    <!-- CREATE POLL -->
     <div class="modal-bg" id="pollModal" onclick="closeModal(event)">
       <div class="modal-sheet" onclick="event.stopPropagation()">
         <h3>Create Group Poll</h3>
@@ -734,16 +483,6 @@
         <input type="text" class="p-opt" placeholder="Option 2" />
         <input type="text" class="p-opt" placeholder="Option 3 (optional)" />
         <button class="primary-btn" onclick="postPoll()">Create Poll</button>
-      </div>
-    </div>
-
-    <!-- MESSAGE ACTION MODAL (REPLY / FORWARD / UNSEND) -->
-    <div class="modal-bg" id="msgActionModal" onclick="closeModal(event)">
-      <div class="modal-sheet" onclick="event.stopPropagation()">
-        <h3>Message Options</h3>
-        <button class="btn-edit" onclick="setReplyToSelected()">↩️ Reply</button>
-        <button class="btn-logout" id="unsendMsgBtn" onclick="unsendSelectedMsg()">🗑️ Unsend Message</button>
-        <div id="forwardTargets" style="display:flex;flex-direction:column;gap:8px;"></div>
       </div>
     </div>
   </div>
@@ -763,10 +502,10 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
-    const docRef = doc(db, "rimurugram", "state_clean_v4");
+    const docRef = doc(db, "rimurugram", "state_full_v6");
 
     const INIT_STATE = {
-      theme: "dark",
+      theme: "midnight",
       activeTab: "profile",
       activeChatId: null,
       currentUserId: null,
@@ -776,15 +515,16 @@
       chats: []
     };
 
-    let state = JSON.parse(localStorage.getItem("rimurugram_clean_v4")) || structuredClone(INIT_STATE);
+    let state = JSON.parse(localStorage.getItem("rimurugram_full_v6")) || structuredClone(INIT_STATE);
     let selectedGender = "Male";
     let tempPfp = "";
+    let mediaDraft = null; // { type: 'photo' | 'sticker', src: string }
     let selectedMemberIds = new Set();
     let replyDraft = null;
     let selectedMsgId = null;
 
     async function save() {
-      localStorage.setItem("rimurugram_clean_v4", JSON.stringify(state));
+      localStorage.setItem("rimurugram_full_v6", JSON.stringify(state));
       try { await setDoc(docRef, state, { merge: true }); } catch {}
     }
 
@@ -792,13 +532,23 @@
       if (snap.exists()) {
         const keepChat = state.activeChatId;
         state = { ...structuredClone(INIT_STATE), ...snap.data(), activeChatId: keepChat };
-        localStorage.setItem("rimurugram_clean_v4", JSON.stringify(state));
+        localStorage.setItem("rimurugram_full_v6", JSON.stringify(state));
         render();
+        if (state.activeChatId) renderFullChat();
       }
     });
 
     function me() { return state.users.find(u => u.id === state.currentUserId) || null; }
     function currentChat() { return state.chats.find(c => c.id === state.activeChatId) || null; }
+
+    function isMutual(userA, userBId) {
+      if (!userA || !userBId) return false;
+      const other = state.users.find(u => u.id === userBId);
+      if (!other) return false;
+      const aFollowsB = (userA.followingList || []).includes(userBId);
+      const bFollowsA = (other.followingList || []).includes(userA.id);
+      return aFollowsB && bFollowsA;
+    }
 
     function getAge(dob) {
       if (!dob) return "";
@@ -806,6 +556,7 @@
       return Math.max(1, Math.floor(diff / (1000 * 60 * 60 * 24 * 365.25)));
     }
 
+    /* AUTH */
     window.switchAuthTab = (tab) => {
       const isSignup = tab === "signup";
       document.getElementById("tabSignup").classList.toggle("active", isSignup);
@@ -825,6 +576,7 @@
       const name = document.getElementById("suName").value.trim();
       const username = document.getElementById("suUsername").value.trim().toLowerCase().replace(/^@+/, "");
       const gmail = document.getElementById("suGmail").value.trim().toLowerCase();
+      const password = document.getElementById("suPassword").value;
       const dob = document.getElementById("suDob").value;
 
       if (!/^[a-z0-9_]{3,20}$/.test(username)) {
@@ -835,26 +587,23 @@
         errEl.textContent = "Valid @gmail.com ID daalein.";
         return;
       }
+      if (password.length < 6) {
+        errEl.textContent = "Password kam se kam 6 characters ka ho.";
+        return;
+      }
       if (state.users.some(u => u.username === username || u.gmail === gmail)) {
         errEl.textContent = "Yeh username ya Gmail pehle se registered hai.";
         return;
       }
 
       const u = {
-        id: "u_" + Date.now(),
-        name,
-        username,
-        gmail,
-        gender: selectedGender,
-        dob,
-        bio: "",
-        pfp: "",
-        followers: 0,
-        following: 0
+        id: "u_" + Date.now(), name, username, gmail, password, gender: selectedGender, dob,
+        bio: "", pfp: "", followingList: [], followersList: []
       };
       state.users.push(u);
       state.currentUserId = u.id;
       errEl.textContent = "";
+      document.getElementById("signupForm").reset();
       await save();
       render();
     };
@@ -863,21 +612,23 @@
       e.preventDefault();
       const errEl = document.getElementById("loginError");
       const raw = document.getElementById("loginUser").value.trim().toLowerCase().replace(/^@+/, "");
+      const password = document.getElementById("loginPassword").value;
       const found = state.users.find(u => u.username === raw || u.gmail === raw);
-      if (!found) {
-        errEl.textContent = "Account nahi mila. Pehle Sign Up karein.";
+      if (!found || found.password !== password) {
+        errEl.textContent = "Username/Gmail ya password galat hai.";
         return;
       }
       state.currentUserId = found.id;
       errEl.textContent = "";
+      document.getElementById("loginForm").reset();
       await save();
       render();
     };
 
-    window.quickLogin = async (uid) => {
-      state.currentUserId = uid;
-      await save();
-      render();
+    window.prefillLogin = (username) => {
+      switchAuthTab("login");
+      document.getElementById("loginUser").value = username;
+      document.getElementById("loginPassword").focus();
     };
 
     window.logoutAccount = async () => {
@@ -887,14 +638,42 @@
       render();
     };
 
-    window.toggleLightDark = async () => {
-      state.theme = state.theme === "dark" ? "light" : "dark";
+    /* FOLLOW & MUTUAL */
+    window.toggleFollowUser = async (targetId) => {
+      const user = me();
+      const target = state.users.find(u => u.id === targetId);
+      if (!user || !target || user.id === target.id) return;
+
+      user.followingList = user.followingList || [];
+      target.followersList = target.followersList || [];
+
+      const already = user.followingList.includes(targetId);
+      if (already) {
+        user.followingList = user.followingList.filter(id => id !== targetId);
+        target.followersList = target.followersList.filter(id => id !== user.id);
+      } else {
+        user.followingList.push(targetId);
+        if (!target.followersList.includes(user.id)) target.followersList.push(user.id);
+      }
+
       await save();
       render();
+      if (state.activeChatId) renderFullChat();
     };
 
-    window.switchTab = async (tab) => {
-      state.activeTab = tab;
+    window.toggleFollowPeerFromChat = async () => {
+      const user = me();
+      const chat = currentChat();
+      if (!user || !chat) return;
+      const peerId = chat.members.find(id => id !== user.id);
+      if (peerId) await toggleFollowUser(peerId);
+    };
+
+    /* THEME */
+    window.openThemeModal = () => document.getElementById("themeModal").classList.add("show");
+    window.selectAppTheme = async (t) => {
+      state.theme = t;
+      closeModal();
       await save();
       render();
     };
@@ -903,6 +682,7 @@
     window.openFullChat = (chatId) => {
       state.activeChatId = chatId;
       clearReply();
+      clearMediaDraft();
       document.getElementById("fullChatView").classList.add("open");
       renderFullChat();
     };
@@ -916,18 +696,51 @@
       const chat = currentChat();
       const user = me();
       if (!chat || !user) return;
+
       document.getElementById("fcTitle").textContent = chat.title;
       const memberNames = chat.members.map(id => state.users.find(u => u.id === id)?.name || "").filter(Boolean).join(", ");
       document.getElementById("fcSub").textContent = chat.type === "group" ? `Group • ${memberNames}` : "Direct Message";
       document.getElementById("fcPollBtn").style.display = chat.type === "group" ? "inline-block" : "none";
 
-      const peerId = chat.members.find(id => id !== user.id);
+      const peerId = chat.type === "dm" ? chat.members.find(id => id !== user.id) : null;
+      const badge = document.getElementById("fcMutualBadge");
+      const lockBar = document.getElementById("mutualLockBar");
+      const composer = document.getElementById("chatComposer");
       const blockBtn = document.getElementById("fcBlockBtn");
+
       if (chat.type === "dm" && peerId) {
+        const mutual = isMutual(user, peerId);
+        const iFollow = (user.followingList || []).includes(peerId);
+        const isBlocked = state.blockedUsers.includes(peerId);
+
+        badge.style.display = "inline-block";
+        badge.textContent = mutual ? "Mutual" : "Not Mutual";
+        badge.className = mutual ? "mutual-badge" : "not-mutual-badge";
+
         blockBtn.style.display = "inline-block";
-        blockBtn.textContent = state.blockedUsers.includes(peerId) ? "✅ Unblock" : "🚫 Block";
+        blockBtn.textContent = isBlocked ? "✅ Unblock" : "🚫 Block";
+
+        if (isBlocked) {
+          lockBar.classList.add("show");
+          document.getElementById("mutualLockText").textContent = "Aapne is user ko block kiya hai.";
+          document.getElementById("mutualFollowBtn").style.display = "none";
+          composer.style.display = "none";
+        } else if (!mutual) {
+          lockBar.classList.add("show");
+          document.getElementById("mutualLockText").textContent = "Message bhejne ke liye dono ka mutual follow hona zaroori hai.";
+          const fBtn = document.getElementById("mutualFollowBtn");
+          fBtn.style.display = "inline-block";
+          fBtn.textContent = iFollow ? "Following (Waiting)" : "Follow Back";
+          composer.style.display = "none";
+        } else {
+          lockBar.classList.remove("show");
+          composer.style.display = "flex";
+        }
       } else {
+        badge.style.display = "none";
         blockBtn.style.display = "none";
+        lockBar.classList.remove("show");
+        composer.style.display = "flex";
       }
 
       const box = document.getElementById("fcMessages");
@@ -940,7 +753,12 @@
         if (m.forwarded) body += `<div style="font-size:11px;opacity:.75;">↪ Forwarded</div>`;
         if (m.replyTo) body += `<div class="quote-box"><strong>${esc(m.replyTo.senderName)}</strong>: ${esc(m.replyTo.text)}</div>`;
 
-        if (m.type === "poll") {
+        if (m.type === "photo" && m.mediaSrc) {
+          body += `<img class="msg-photo" src="${escAttr(m.mediaSrc)}" alt="photo" />`;
+          if (m.text) body += `<div style="margin-top:5px;">${esc(m.text)}</div>`;
+        } else if (m.type === "sticker" && m.mediaSrc) {
+          body += `<img class="msg-sticker" src="${escAttr(m.mediaSrc)}" alt="sticker" />`;
+        } else if (m.type === "poll") {
           const total = m.poll.options.reduce((s, o) => s + o.votes.length, 0);
           body += `
             <div class="poll-box">
@@ -961,140 +779,117 @@
           body += `<div>${esc(m.text)}</div>`;
         }
 
+        const reactionsHtml = m.reaction ? `<div class="reaction-chip">${esc(m.reaction)}</div>` : "";
+
         return `
           <div class="msg-row ${isMe ? "me" : "other"}">
             ${chat.type === "group" && !isMe ? `<div class="msg-sender">${esc(m.senderName)}</div>` : ""}
             <div class="bubble" onclick="openMsgMenu('${m.id}')">${body}</div>
+            ${reactionsHtml}
           </div>
         `;
       }).join("");
       box.scrollTop = box.scrollHeight;
     }
 
+    /* PHOTO & PHOTO-TO-STICKER */
+    window.onChatPhotoPick = (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = () => {
+        mediaDraft = { type: "photo", src: String(r.result || "") };
+        updateMediaDraftBar();
+      };
+      r.readAsDataURL(file);
+    };
+
+    window.triggerPhotoToSticker = () => {
+      if (mediaDraft?.src) {
+        convertDraftToSticker();
+      } else {
+        const inp = document.getElementById("chatPhotoInput");
+        inp.dataset.autoSticker = "1";
+        inp.click();
+      }
+    };
+
+    function makeStickerDataUrl(imgSrc) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          const size = 256;
+          const canvas = document.createElement("canvas");
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext("2d");
+          ctx.clearRect(0, 0, size, size);
+          const pad = 20;
+          const drawSize = size - pad * 2;
+          const scale = Math.min(drawSize / img.width, drawSize / img.height);
+          const w = img.width * scale;
+          const h = img.height * scale;
+          const x = (size - w) / 2;
+          const y = (size - h) / 2;
+          ctx.drawImage(img, x, y, w, h);
+          resolve(canvas.toDataURL("image/png"));
+        };
+        img.src = imgSrc;
+      });
+    }
+
+    window.convertDraftToSticker = async () => {
+      if (!mediaDraft?.src) return;
+      const stickerUrl = await makeStickerDataUrl(mediaDraft.src);
+      mediaDraft = { type: "sticker", src: stickerUrl };
+      updateMediaDraftBar();
+    };
+
+    function updateMediaDraftBar() {
+      const bar = document.getElementById("mediaDraftBar");
+      if (!mediaDraft) { bar.classList.remove("show"); return; }
+      bar.classList.add("show");
+      document.getElementById("mediaDraftLabel").textContent = mediaDraft.type === "sticker"
+        ? "✨ Sticker ready to send"
+        : "🖼️ Photo ready to send";
+    }
+
+    window.clearMediaDraft = () => {
+      mediaDraft = null;
+      document.getElementById("chatPhotoInput").value = "";
+      updateMediaDraftBar();
+    };
+
     window.sendChatMsg = async () => {
       const chat = currentChat();
       const user = me();
       const inp = document.getElementById("fcInput");
       const text = inp.value.trim();
-      if (!chat || !user || !text) return;
-      chat.messages.push({ id: "m_" + Date.now(), senderId: user.id, senderName: user.name, text, replyTo: replyDraft });
-      inp.value = "";
-      clearReply();
-      await save();
-      renderFullChat();
-    };
+      if (!chat || !user || (!text && !mediaDraft)) return;
 
-    window.toggleBlockCurrentPeer = async () => {
-      const chat = currentChat();
-      const user = me();
-      if (!chat || !user) return;
-      const peerId = chat.members.find(id => id !== user.id);
-      if (!peerId) return;
-      state.blockedUsers = state.blockedUsers.includes(peerId)
-        ? state.blockedUsers.filter(x => x !== peerId)
-        : [...state.blockedUsers, peerId];
-      await save();
-      renderFullChat();
-    };
-
-    /* NEW DM */
-    window.openNewDmModal = () => {
-      const user = me();
-      if (!user) return;
-      const others = state.users.filter(u => u.id !== user.id);
-      document.getElementById("dmUserList").innerHTML = others.length
-        ? others.map(u => `<button class="btn-edit" onclick="startDmWith('${u.id}')">💬 ${esc(u.name)} (@${esc(u.username)})</button>`).join("")
-        : `<div class="empty-state">Koi aur account registered nahi hai.</div>`;
-      document.getElementById("newDmModal").classList.add("show");
-    };
-
-    window.startDmWith = async (peerId) => {
-      const user = me();
-      const peer = state.users.find(u => u.id === peerId);
-      if (!user || !peer) return;
-      let existing = state.chats.find(c => c.type === "dm" && c.members.includes(user.id) && c.members.includes(peer.id));
-      if (!existing) {
-        existing = { id: "dm_" + Date.now(), type: "dm", title: peer.name, members: [user.id, peer.id], messages: [] };
-        state.chats.unshift(existing);
-        await save();
-      }
-      closeModal();
-      openFullChat(existing.id);
-    };
-
-    /* CREATE GROUP + ADD MEMBERS */
-    window.openCreateGroupModal = () => {
-      const user = me();
-      if (!user) return;
-      selectedMemberIds = new Set();
-      document.getElementById("newGroupName").value = "";
-      const others = state.users.filter(u => u.id !== user.id);
-      document.getElementById("groupMemberList").innerHTML = others.length
-        ? others.map(u => `
-          <label class="member-check">
-            <span><strong>${esc(u.name)}</strong> <span style="color:var(--muted);">@${esc(u.username)}</span></span>
-            <input type="checkbox" onchange="toggleGroupMember('${u.id}')" />
-          </label>
-        `).join("")
-        : `<div class="empty-state">Add karne ke liye aur users sign up kar sakte hain; aap apna group bana sakte hain.</div>`;
-      document.getElementById("createGroupModal").classList.add("show");
-    };
-
-    window.toggleGroupMember = (uid) => {
-      if (selectedMemberIds.has(uid)) selectedMemberIds.delete(uid);
-      else selectedMemberIds.add(uid);
-    };
-
-    window.createGroupWithMembers = async () => {
-      const user = me();
-      const title = document.getElementById("newGroupName").value.trim();
-      if (!user || !title) { alert("Group name likhein"); return; }
-      const members = [user.id, ...Array.from(selectedMemberIds)];
-      const newGc = { id: "gc_" + Date.now(), type: "group", title, members, messages: [] };
-      state.chats.unshift(newGc);
-      state.activeTab = "chats";
-      closeModal();
-      await save();
-      render();
-      openFullChat(newGc.id);
-    };
-
-    /* POLLS, REPLY, FORWARD & UNSEND */
-    window.openPollModal = () => {
-      document.getElementById("pollQ").value = "";
-      document.querySelectorAll(".p-opt").forEach(i => i.value = "");
-      document.getElementById("pollModal").classList.add("show");
-    };
-
-    window.postPoll = async () => {
-      const chat = currentChat();
-      const user = me();
-      const q = document.getElementById("pollQ").value.trim();
-      const opts = Array.from(document.querySelectorAll(".p-opt")).map(i => i.value.trim()).filter(Boolean);
-      if (!chat || !user || !q || opts.length < 2) { alert("Question + 2 options daalein"); return; }
-      chat.messages.push({
-        id: "poll_" + Date.now(),
+      const msgObj = {
+        id: "m_" + Date.now(),
         senderId: user.id,
         senderName: user.name,
-        type: "poll",
-        poll: { q, options: opts.map(text => ({ text, votes: [] })) }
-      });
-      closeModal();
+        text,
+        replyTo: replyDraft,
+        reaction: ""
+      };
+
+      if (mediaDraft) {
+        msgObj.type = mediaDraft.type;
+        msgObj.mediaSrc = mediaDraft.src;
+      }
+
+      chat.messages.push(msgObj);
+      inp.value = "";
+      clearReply();
+      clearMediaDraft();
       await save();
       renderFullChat();
     };
 
-    window.votePoll = async (msgId, idx) => {
-      const chat = currentChat();
-      const user = me();
-      const msg = chat?.messages.find(m => m.id === msgId);
-      if (!msg?.poll || !user) return;
-      msg.poll.options.forEach(o => { o.votes = o.votes.filter(id => id !== user.id); });
-      msg.poll.options[idx].votes.push(user.id);
-      await save();
-      renderFullChat();
-    };
-
+    /* REACTION, REPLY, FORWARD, UNSEND */
     window.openMsgMenu = (msgId) => {
       const user = me();
       const msg = currentChat()?.messages.find(m => m.id === msgId);
@@ -1107,11 +902,10 @@
       document.getElementById("msgActionModal").classList.add("show");
     };
 
-    window.unsendSelectedMsg = async () => {
-      const chat = currentChat();
-      if (!chat || !selectedMsgId) return;
-      chat.messages = chat.messages.filter(m => m.id !== selectedMsgId);
-      selectedMsgId = null;
+    window.reactToSelected = async (emoji) => {
+      const msg = currentChat()?.messages.find(m => m.id === selectedMsgId);
+      if (!msg) return;
+      msg.reaction = msg.reaction === emoji ? "" : emoji;
       closeModal();
       await save();
       renderFullChat();
@@ -1120,7 +914,10 @@
     window.setReplyToSelected = () => {
       const msg = currentChat()?.messages.find(m => m.id === selectedMsgId);
       if (!msg) return;
-      replyDraft = { senderName: msg.senderName, text: msg.text || msg.poll?.q || "Poll" };
+      replyDraft = {
+        senderName: msg.senderName,
+        text: msg.text || (msg.type === "sticker" ? "Sticker" : msg.type === "photo" ? "Photo" : msg.poll?.q || "Message")
+      };
       document.getElementById("replyStripText").textContent = `Replying to ${replyDraft.senderName}: ${replyDraft.text}`;
       document.getElementById("replyStrip").classList.add("show");
       closeModal();
@@ -1129,6 +926,16 @@
     window.clearReply = () => {
       replyDraft = null;
       document.getElementById("replyStrip").classList.remove("show");
+    };
+
+    window.unsendSelectedMsg = async () => {
+      const chat = currentChat();
+      if (!chat || !selectedMsgId) return;
+      chat.messages = chat.messages.filter(m => m.id !== selectedMsgId);
+      selectedMsgId = null;
+      closeModal();
+      await save();
+      renderFullChat();
     };
 
     window.forwardMsg = async (targetChatId) => {
@@ -1148,7 +955,114 @@
       openFullChat(targetChatId);
     };
 
-    /* PROFILE & PFP EDIT */
+    window.toggleBlockCurrentPeer = async () => {
+      const chat = currentChat();
+      const user = me();
+      if (!chat || !user) return;
+      const peerId = chat.members.find(id => id !== user.id);
+      if (!peerId) return;
+      state.blockedUsers = state.blockedUsers.includes(peerId)
+        ? state.blockedUsers.filter(x => x !== peerId)
+        : [...state.blockedUsers, peerId];
+      await save();
+      renderFullChat();
+    };
+
+    /* NEW DM & GROUP */
+    window.openNewDmModal = () => {
+      const user = me();
+      if (!user) return;
+      const others = state.users.filter(u => u.id !== user.id);
+      document.getElementById("dmUserList").innerHTML = others.length
+        ? others.map(u => {
+          const mut = isMutual(user, u.id);
+          return `<button class="btn-edit" onclick="startDmWith('${u.id}')">💬 ${esc(u.name)} (@${esc(u.username)}) ${mut ? "• Mutual" : "• Not Mutual"}</button>`;
+        }).join("")
+        : `<div style="color:var(--muted);font-size:13px;">Koi aur user nahi hai.</div>`;
+      document.getElementById("newDmModal").classList.add("show");
+    };
+
+    window.startDmWith = async (peerId) => {
+      const user = me();
+      const peer = state.users.find(u => u.id === peerId);
+      if (!user || !peer) return;
+      let existing = state.chats.find(c => c.type === "dm" && c.members.includes(user.id) && c.members.includes(peer.id));
+      if (!existing) {
+        existing = { id: "dm_" + Date.now(), type: "dm", title: peer.name, members: [user.id, peer.id], messages: [] };
+        state.chats.unshift(existing);
+        await save();
+      }
+      closeModal();
+      openFullChat(existing.id);
+    };
+
+    window.openCreateGroupModal = () => {
+      const user = me();
+      if (!user) return;
+      selectedMemberIds = new Set();
+      document.getElementById("newGroupName").value = "";
+      const others = state.users.filter(u => u.id !== user.id);
+      document.getElementById("groupMemberList").innerHTML = others.length
+        ? others.map(u => `
+          <label class="member-check">
+            <span><strong>${esc(u.name)}</strong> <span style="color:var(--muted);">@${esc(u.username)}</span></span>
+            <input type="checkbox" onchange="toggleGroupMember('${u.id}')" />
+          </label>
+        `).join("")
+        : `<div style="color:var(--muted);font-size:13px;">Aur users sign up karke group mein add kiye ja sakte hain.</div>`;
+      document.getElementById("createGroupModal").classList.add("show");
+    };
+
+    window.toggleGroupMember = (uid) => {
+      if (selectedMemberIds.has(uid)) selectedMemberIds.delete(uid);
+      else selectedMemberIds.add(uid);
+    };
+
+    window.createGroupWithMembers = async () => {
+      const user = me();
+      const title = document.getElementById("newGroupName").value.trim();
+      if (!user || !title) { alert("Group name likhein"); return; }
+      const gc = { id: "gc_" + Date.now(), type: "group", title, members: [user.id, ...Array.from(selectedMemberIds)], messages: [] };
+      state.chats.unshift(gc);
+      state.activeTab = "chats";
+      closeModal();
+      await save();
+      render();
+      openFullChat(gc.id);
+    };
+
+    window.openPollModal = () => {
+      document.getElementById("pollQ").value = "";
+      document.querySelectorAll(".p-opt").forEach(i => i.value = "");
+      document.getElementById("pollModal").classList.add("show");
+    };
+
+    window.postPoll = async () => {
+      const chat = currentChat();
+      const user = me();
+      const q = document.getElementById("pollQ").value.trim();
+      const opts = Array.from(document.querySelectorAll(".p-opt")).map(i => i.value.trim()).filter(Boolean);
+      if (!chat || !user || !q || opts.length < 2) { alert("Question + 2 options daalein"); return; }
+      chat.messages.push({
+        id: "poll_" + Date.now(), senderId: user.id, senderName: user.name, type: "poll",
+        poll: { q, options: opts.map(text => ({ text, votes: [] })) }
+      });
+      closeModal();
+      await save();
+      renderFullChat();
+    };
+
+    window.votePoll = async (msgId, idx) => {
+      const chat = currentChat();
+      const user = me();
+      const msg = chat?.messages.find(m => m.id === msgId);
+      if (!msg?.poll || !user) return;
+      msg.poll.options.forEach(o => { o.votes = o.votes.filter(id => id !== user.id); });
+      msg.poll.options[idx].votes.push(user.id);
+      await save();
+      renderFullChat();
+    };
+
     window.openEditProfile = () => {
       const user = me();
       if (!user) return;
@@ -1180,34 +1094,26 @@
       render();
     };
 
+    window.switchTab = async (tab) => { state.activeTab = tab; await save(); render(); };
     window.closeModal = (e) => {
       if (!e || e.target.classList.contains("modal-bg")) {
         document.querySelectorAll(".modal-bg").forEach(m => m.classList.remove("show"));
       }
     };
 
-    window.showToast = (msg) => alert(msg);
-
-    function esc(s) {
-      return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
-    }
+    function esc(s) { return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+    function escAttr(s) { return String(s).replace(/"/g,"&quot;"); }
 
     function renderSavedAccounts() {
       const box = document.getElementById("savedAccountsBox");
-      if (!state.users.length) {
-        box.style.display = "none";
-        return;
-      }
+      if (!state.users.length) { box.style.display = "none"; return; }
       box.style.display = "flex";
       box.innerHTML = `
-        <div style="font-size:12px;color:var(--muted);font-weight:600;">Saved Accounts</div>
+        <div style="font-size:12px;color:var(--muted);font-weight:600;">Saved Accounts (Tap username & enter password)</div>
         ${state.users.map(u => `
-          <div class="acc-item" onclick="quickLogin('${u.id}')">
-            <div>
-              <strong>${esc(u.name)} (@${esc(u.username)})</strong>
-              <span>${esc(u.gmail)} • ${esc(u.gender)} • DOB: ${esc(u.dob)}</span>
-            </div>
-            <span style="color:var(--accent);font-weight:600;">Login →</span>
+          <div class="acc-item" onclick="prefillLogin('${esc(u.username)}')">
+            <div><strong>${esc(u.name)} (@${esc(u.username)})</strong><span>${esc(u.gmail)} • ${esc(u.gender)}</span></div>
+            <span style="color:var(--accent);font-weight:600;">Select →</span>
           </div>
         `).join("")}
       `;
@@ -1215,15 +1121,10 @@
 
     function render() {
       document.documentElement.setAttribute("data-theme", state.theme);
-      document.getElementById("themeToggleBtn").textContent = state.theme === "dark" ? "☀️ Light" : "🌙 Dark";
-
       const user = me();
       document.getElementById("authScreen").style.display = user ? "none" : "flex";
       document.getElementById("mainShell").style.display = user ? "flex" : "none";
-      if (!user) {
-        renderSavedAccounts();
-        return;
-      }
+      if (!user) { renderSavedAccounts(); return; }
 
       ["navReels","navSearch","navChats","navProfile"].forEach(id => {
         document.getElementById(id).classList.toggle("active", id === "nav" + state.activeTab[0].toUpperCase() + state.activeTab.slice(1));
@@ -1231,20 +1132,21 @@
 
       const content = document.getElementById("mainContent");
       if (state.activeTab === "profile") {
+        const followingCount = (user.followingList || []).length;
+        const followersCount = (user.followersList || []).length;
         content.innerHTML = `
           <div class="profile-wrap">
             <div class="profile-top">
               <div class="pfp-circle-wrap">
-                <div class="pfp-circle">${user.pfp ? `<img src="${esc(user.pfp)}" />` : esc(user.name[0]?.toUpperCase() || "U")}</div>
+                <div class="pfp-circle">${user.pfp ? `<img src="${escAttr(user.pfp)}" />` : esc(user.name[0]?.toUpperCase() || "U")}</div>
                 <div class="cam-badge" onclick="openEditProfile()">📷</div>
               </div>
               <div class="stats-row">
                 <div class="stat-box"><strong>${state.reels.length}</strong><span>Reels</span></div>
-                <div class="stat-box"><strong>${user.followers ?? 0}</strong><span>Followers</span></div>
-                <div class="stat-box"><strong>${user.following ?? 0}</strong><span>Following</span></div>
+                <div class="stat-box"><strong>${followersCount}</strong><span>Followers</span></div>
+                <div class="stat-box"><strong>${followingCount}</strong><span>Following</span></div>
               </div>
             </div>
-
             <div class="bio-block">
               <div class="bio-name">${esc(user.name)} <span class="bio-handle">@${esc(user.username)}</span></div>
               <div class="bio-text">${esc(user.bio || "")}</div>
@@ -1254,19 +1156,10 @@
                 <span class="meta-chip">📅 ${esc(user.dob)}</span>
               </div>
             </div>
-
             <div class="profile-btns">
               <button class="btn-edit" onclick="openEditProfile()">Edit Profile & PFP</button>
               <button class="btn-logout" onclick="logoutAccount()">↪ Log Out</button>
             </div>
-          </div>
-
-          <div class="reels-section-header">⊞ YOUR REELS</div>
-          <div class="reels-grid">
-            ${state.reels.length
-              ? state.reels.map(r => `<div class="reel-tile"><span>🎬</span><strong>${esc(r.title)}</strong></div>`).join("")
-              : `<div class="empty-state" style="grid-column:1/-1;">Abhi koi reel nahi hai.</div>`
-            }
           </div>
         `;
       } else if (state.activeTab === "chats") {
@@ -1279,52 +1172,49 @@
                 <button class="action-pill-btn" onclick="openCreateGroupModal()">+ New Group</button>
               </div>
             </div>
-            ${state.chats.length
-              ? state.chats.map(c => {
-                const last = c.messages[c.messages.length - 1];
-                return `
-                  <div class="chat-row-item" onclick="openFullChat('${c.id}')">
-                    <div class="chat-row-left">
-                      <div class="row-avatar">${c.type === "group" ? "👥" : esc(c.title.slice(0,2).toUpperCase())}</div>
-                      <div>
-                        <div class="row-title">${esc(c.title)}</div>
-                        <div class="row-sub">${esc(last?.text || last?.poll?.q || "Tap to open chat")}</div>
-                      </div>
+            ${state.chats.length ? state.chats.map(c => {
+              const peerId = c.type === "dm" ? c.members.find(id => id !== user.id) : null;
+              const mut = peerId ? isMutual(user, peerId) : false;
+              const last = c.messages[c.messages.length - 1];
+              return `
+                <div class="chat-row-item" onclick="openFullChat('${c.id}')">
+                  <div class="chat-row-left">
+                    <div class="row-avatar">${c.type === "group" ? "👥" : esc(c.title.slice(0,2).toUpperCase())}</div>
+                    <div>
+                      <div class="row-title">${esc(c.title)}</div>
+                      <div class="row-sub">${esc(last?.text || (last?.type === "sticker" ? "Sticker" : last?.type === "photo" ? "Photo" : "Tap to open"))}</div>
                     </div>
-                    <span style="color:var(--accent);font-size:13px;">Open →</span>
                   </div>
-                `;
-              }).join("")
-              : `<div class="empty-state">Abhi koi DM ya Group nahi hai. + New DM ya + New Group se start karein.</div>`
-            }
+                  ${c.type === "dm" ? `<span class="${mut ? "mutual-badge" : "not-mutual-badge"}">${mut ? "Mutual" : "Not Mutual"}</span>` : `<span class="mutual-badge">Group</span>`}
+                </div>
+              `;
+            }).join("") : `<div style="color:var(--muted);font-size:13px;">Koi chat nahi hai. + New DM ya + New Group dabayein.</div>`}
           </div>
         `;
-      } else if (state.activeTab === "reels") {
-        content.innerHTML = `
-          <div class="inbox-wrap">
-            <h2>Reels</h2>
-            ${state.reels.length
-              ? state.reels.map(r => `<div class="chat-row-item"><div><strong>${esc(r.author)}</strong><div class="row-sub">${esc(r.title)}</div></div></div>`).join("")
-              : `<div class="empty-state">Abhi koi reel available nahi hai.</div>`
-            }
-          </div>
-        `;
-      } else {
+      } else if (state.activeTab === "search") {
         const others = state.users.filter(u => u.id !== user.id);
         content.innerHTML = `
           <div class="inbox-wrap">
-            <h2>People</h2>
-            ${others.length
-              ? others.map(u => `
-                <div class="chat-row-item" onclick="startDmWith('${u.id}')">
-                  <div><strong>${esc(u.name)}</strong> <span style="color:var(--muted);">@${esc(u.username)}</span><div class="row-sub">${esc(u.bio || "Tap to message")}</div></div>
-                  <span style="color:var(--accent);font-size:12px;">DM →</span>
+            <h2>People & Follow</h2>
+            ${others.length ? others.map(u => {
+              const iFollow = (user.followingList || []).includes(u.id);
+              const mut = isMutual(user, u.id);
+              return `
+                <div class="chat-row-item">
+                  <div onclick="startDmWith('${u.id}')">
+                    <strong>${esc(u.name)}</strong> <span style="color:var(--muted);">@${esc(u.username)}</span>
+                    <div class="row-sub">${mut ? "Mutual Follow • DM unlocked" : "Follow dono taraf ho tab DM open hoga"}</div>
+                  </div>
+                  <button class="${iFollow ? "secondary-pill-btn" : "action-pill-btn"}" onclick="toggleFollowUser('${u.id}')">
+                    ${iFollow ? "Following" : "Follow"}
+                  </button>
                 </div>
-              `).join("")
-              : `<div class="empty-state">Abhi sirf aapka account registered hai.</div>`
-            }
+              `;
+            }).join("") : `<div style="color:var(--muted);font-size:13px;">Abhi sirf aapka account hai. Dusra account bana kar follow test karein.</div>`}
           </div>
         `;
+      } else {
+        content.innerHTML = `<div class="inbox-wrap"><h2>Reels</h2><div style="color:var(--muted);font-size:13px;">Abhi koi reel nahi hai.</div></div>`;
       }
     }
 
