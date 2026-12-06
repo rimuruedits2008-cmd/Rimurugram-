@@ -5,733 +5,159 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Rimurugram</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Grand+Hotel&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            logo: ['"Grand Hotel"', 'cursive'],
-          },
-          colors: {
-            rimuru: {
-              400: '#38bdf8',
-              500: '#0ea5e9',
-              600: '#0284c7',
-            }
-          }
-        }
-      }
-    }
+    tailwind.config = { darkMode: 'class' };
   </script>
-  <style>
-    * {
-      -webkit-tap-highlight-color: transparent;
-      box-sizing: border-box;
-    }
-    body {
-      font-family: 'Inter', sans-serif;
-      overscroll-behavior-y: none;
-    }
-    /* Custom scrollbar hiding */
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
-    /* Reels vertical snap */
-    .reels-snap {
-      scroll-snap-type: y mandatory;
-    }
-    .reel-item {
-      scroll-snap-align: start;
-      scroll-snap-stop: always;
-    }
-    /* Gradient ring like Instagram */
-    .story-ring {
-      background: linear-gradient(45deg, #06b6d4, #3b82f6, #8b5cf6, #ec4899);
-      padding: 2.5px;
-    }
-    @keyframes pop {
-      0% { transform: scale(0.8); opacity: 0; }
-      50% { transform: scale(1.15); opacity: 1; }
-      100% { transform: scale(1); opacity: 1; }
-    }
-    .animate-pop {
-      animation: pop 0.25s ease-out forwards;
-    }
-  </style>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 </head>
-<body class="bg-zinc-100 dark:bg-black text-zinc-900 dark:text-zinc-100 transition-colors duration-200 flex justify-center min-h-screen">
+<body class="bg-zinc-100 dark:bg-black text-zinc-900 dark:text-zinc-100 min-h-screen flex justify-center">
+  <div id="app-shell" class="w-full max-w-[460px] min-h-screen bg-white dark:bg-zinc-950 border-x border-zinc-200 dark:border-zinc-800 flex flex-col">
 
-  <!-- Main Mobile App Container -->
-  <div id="app-shell" class="w-full max-w-[460px] h-[100dvh] bg-white dark:bg-zinc-950 border-x border-zinc-200 dark:border-zinc-800/80 flex flex-col relative overflow-hidden shadow-2xl">
-
-    <!-- Toast Notification Banner -->
-    <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] w-[90%] max-w-[400px] pointer-events-none flex flex-col gap-2"></div>
-
-    <!-- Loading Splash Screen -->
-    <div id="splash-screen" class="absolute inset-0 z-50 bg-white dark:bg-zinc-950 flex flex-col items-center justify-center p-6">
-      <div class="w-20 h-20 rounded-3xl bg-gradient-to-tr from-cyan-500 via-blue-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-cyan-500/30 mb-4">
-        <i class="fa-solid fa-droplet text-white text-4xl"></i>
-      </div>
-      <h1 class="font-logo text-5xl tracking-wide bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">Rimurugram</h1>
-      <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-2">Connecting your circle...</p>
-    </div>
-
-    <!-- AUTH SCREEN (Login & Sign Up) -->
-    <div id="auth-screen" class="hidden absolute inset-0 z-40 bg-white dark:bg-zinc-950 overflow-y-auto no-scrollbar flex flex-col justify-between p-6">
+    <!-- AUTH SCREEN -->
+    <div id="auth-screen" class="flex-1 flex flex-col justify-between p-6">
       <div class="flex justify-end">
-        <button onclick="toggleTheme()" class="p-2.5 rounded-full bg-zinc-100 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:scale-105 transition" title="Toggle Theme">
+        <button type="button" onclick="toggleTheme()" class="p-2.5 rounded-full bg-zinc-200 dark:bg-zinc-800 text-sm">
+          <i class="fa-solid fa-moon dark:hidden"></i>
           <i class="fa-solid fa-sun hidden dark:inline text-amber-400"></i>
-          <i class="fa-solid fa-moon inline dark:hidden text-indigo-600"></i>
         </button>
       </div>
 
-      <div class="my-auto py-4">
-        <div class="text-center mb-7">
-          <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-tr from-cyan-500 via-blue-500 to-indigo-600 flex items-center justify-center shadow-md shadow-cyan-500/20 mb-3">
-            <i class="fa-solid fa-droplet text-white text-3xl"></i>
-          </div>
-          <h1 class="font-logo text-5xl bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">Rimurugram</h1>
-          <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">Your private squad space. Zero bans, pure vibes.</p>
+      <div class="my-auto space-y-6">
+        <div class="text-center space-y-1">
+          <h1 class="text-3xl font-extrabold tracking-tight bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">Rimurugram</h1>
+          <p class="text-xs text-zinc-500 dark:text-zinc-400">Squad space • Feed & Group Chats</p>
         </div>
 
-        <!-- Login Form -->
-        <form id="login-form" class="space-y-3.5">
+        <p id="auth-error" class="hidden text-xs text-rose-500 bg-rose-500/10 border border-rose-500/30 rounded-xl p-3"></p>
+
+        <!-- LOGIN FORM -->
+        <form id="login-form" class="space-y-3">
           <div>
-            <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Email Address</label>
-            <input type="email" id="login-email" required placeholder="you@example.com" class="w-full px-4 py-3 rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-sm focus:outline-none focus:border-cyan-500" />
+            <label class="block text-xs text-zinc-500 dark:text-zinc-400 mb-1">Email</label>
+            <input id="login-email" type="email" required placeholder="you@example.com"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800 text-sm outline-none focus:border-cyan-500" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Password</label>
-            <input type="password" id="login-password" required placeholder="••••••••" class="w-full px-4 py-3 rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-sm focus:outline-none focus:border-cyan-500" />
+            <label class="block text-xs text-zinc-500 dark:text-zinc-400 mb-1">Password</label>
+            <input id="login-password" type="password" required minlength="6" placeholder="••••••••"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800 text-sm outline-none focus:border-cyan-500" />
           </div>
-          <button type="submit" id="login-btn" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-semibold text-sm shadow-lg shadow-cyan-500/25 transition active:scale-[0.99]">
+          <button type="submit" id="login-btn"
+            class="w-full py-3 rounded-xl font-semibold text-sm text-white bg-gradient-to-r from-cyan-500 to-blue-600 active:scale-[0.99]">
             Log In
           </button>
-          <p class="text-center text-xs text-zinc-500 dark:text-zinc-400 pt-2">
-            Don't have an account?
-            <button type="button" onclick="switchAuthMode('signup')" class="text-cyan-500 font-semibold hover:underline ml-1">Sign Up</button>
+          <p class="text-center text-xs text-zinc-500 dark:text-zinc-400 pt-1">
+            New here?
+            <button type="button" onclick="switchAuthMode('signup')" class="text-cyan-500 font-semibold underline">Sign Up</button>
           </p>
         </form>
 
-        <!-- Sign Up Form -->
+        <!-- SIGN UP FORM -->
         <form id="signup-form" class="hidden space-y-3">
-          <div class="grid grid-cols-2 gap-2.5">
-            <div>
-              <label class="block text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mb-1">Full Name</label>
-              <input type="text" id="signup-name" required placeholder="Sota Ken" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-sm focus:outline-none focus:border-cyan-500" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mb-1">Username</label>
-              <input type="text" id="signup-username" required placeholder="sota_ken" pattern="[a-zA-Z0-9._]+" title="Letters, numbers, dots, underscores only" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-sm lowercase focus:outline-none focus:border-cyan-500" />
-            </div>
-          </div>
-
           <div>
-            <label class="block text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mb-1">Email ID</label>
-            <input type="email" id="signup-email" required placeholder="friend@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-sm focus:outline-none focus:border-cyan-500" />
+            <label class="block text-xs text-zinc-500 dark:text-zinc-400 mb-1">Name</label>
+            <input id="signup-name" type="text" required placeholder="Your name"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800 text-sm outline-none focus:border-cyan-500" />
           </div>
-
           <div>
-            <label class="block text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mb-1">Password (min 6 chars)</label>
-            <input type="password" id="signup-password" required minlength="6" placeholder="Create password" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-sm focus:outline-none focus:border-cyan-500" />
+            <label class="block text-xs text-zinc-500 dark:text-zinc-400 mb-1">Email</label>
+            <input id="signup-email" type="email" required placeholder="you@example.com"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800 text-sm outline-none focus:border-cyan-500" />
           </div>
-
-          <div class="grid grid-cols-3 gap-2">
-            <div>
-              <label class="block text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mb-1">Gender</label>
-              <select id="signup-gender" required class="w-full px-2.5 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs focus:outline-none focus:border-cyan-500">
-                <option value="Male">Male</option>
-                <option value="Female">Female</option>
-                <option value="Other">Other</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mb-1">Date of Birth</label>
-              <input type="date" id="signup-dob" required onchange="calculateAgeFromDob()" class="w-full px-2 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs focus:outline-none focus:border-cyan-500" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mb-1">Age</label>
-              <input type="number" id="signup-age" required min="10" max="100" placeholder="18" class="w-full px-3 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs focus:outline-none focus:border-cyan-500" />
-            </div>
+          <div>
+            <label class="block text-xs text-zinc-500 dark:text-zinc-400 mb-1">Password (min 6 chars)</label>
+            <input id="signup-password" type="password" required minlength="6" placeholder="••••••••"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800 text-sm outline-none focus:border-cyan-500" />
           </div>
-
-          <button type="submit" id="signup-btn" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-semibold text-sm shadow-lg shadow-cyan-500/25 transition active:scale-[0.99] mt-2">
-            Create Rimurugram Account
+          <button type="submit" id="signup-btn"
+            class="w-full py-3 rounded-xl font-semibold text-sm text-white bg-gradient-to-r from-cyan-500 to-blue-600 active:scale-[0.99]">
+            Create Account
           </button>
-
           <p class="text-center text-xs text-zinc-500 dark:text-zinc-400 pt-1">
             Already have an account?
-            <button type="button" onclick="switchAuthMode('login')" class="text-cyan-500 font-semibold hover:underline ml-1">Log In</button>
+            <button type="button" onclick="switchAuthMode('login')" class="text-cyan-500 font-semibold underline">Log In</button>
           </p>
         </form>
       </div>
 
-      <p class="text-center text-[11px] text-zinc-400 dark:text-zinc-600">Rimurugram • Built for real friends</p>
+      <div class="text-center text-[11px] text-zinc-400">Rimurugram v2</div>
     </div>
 
-    <!-- MAIN AUTHENTICATED APP -->
-    <div id="main-app" class="hidden flex-1 flex flex-col h-full overflow-hidden">
-
-      <!-- Top Header -->
-      <header id="top-header" class="h-14 px-4 border-b border-zinc-200 dark:border-zinc-800/80 flex items-center justify-between shrink-0 bg-white/90 dark:bg-zinc-950/90 backdrop-blur-md z-20">
-        <div class="flex items-center gap-2">
-          <div class="w-7 h-7 rounded-lg bg-gradient-to-tr from-cyan-500 to-blue-600 flex items-center justify-center">
-            <i class="fa-solid fa-droplet text-white text-xs"></i>
-          </div>
-          <span class="font-logo text-3xl tracking-wide bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">Rimurugram</span>
+    <!-- MAIN APP -->
+    <div id="main-app" class="hidden flex-1 flex flex-col h-screen">
+      <!-- Top Bar -->
+      <header class="px-4 py-3 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
+        <div>
+          <span class="font-extrabold text-lg bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">Rimurugram</span>
+          <span id="me-badge" class="ml-2 text-xs text-zinc-500 dark:text-zinc-400"></span>
         </div>
-
         <div class="flex items-center gap-2">
-          <!-- Theme Toggle Button -->
-          <button onclick="toggleTheme()" class="px-3 py-1.5 rounded-full bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs font-medium flex items-center gap-1.5 hover:bg-zinc-200 dark:hover:bg-zinc-800 transition" title="Switch Dark / Light Theme">
+          <button type="button" onclick="toggleTheme()" class="p-2 rounded-lg bg-zinc-100 dark:bg-zinc-900 text-xs">
+            <i class="fa-solid fa-moon dark:hidden"></i>
             <i class="fa-solid fa-sun hidden dark:inline text-amber-400"></i>
-            <span class="hidden dark:inline text-zinc-300">Light</span>
-            <i class="fa-solid fa-moon inline dark:hidden text-indigo-600"></i>
-            <span class="inline dark:hidden text-zinc-700">Dark</span>
           </button>
-
-          <!-- Quick DM shortcut -->
-          <button onclick="switchTab('chats')" class="relative p-2 rounded-full hover:bg-zinc-100 dark:hover:bg-zinc-900 transition">
-            <i class="fa-regular fa-paper-plane text-lg"></i>
+          <button type="button" onclick="logoutApp()" class="px-2.5 py-1.5 rounded-lg bg-rose-500/15 text-rose-500 text-xs font-semibold">
+            Log Out
           </button>
         </div>
       </header>
 
-      <!-- CONTENT TABS CONTAINER -->
-      <main class="flex-1 overflow-hidden relative">
-
-        <!-- 1. REELS TAB -->
-        <section id="tab-reels" class="h-full w-full bg-black text-white relative overflow-y-auto reels-snap no-scrollbar">
-          <div id="reels-feed-container" class="h-full w-full">
-            <!-- Reels injected dynamically -->
-          </div>
+      <!-- Content Area -->
+      <main class="flex-1 overflow-y-auto p-4 space-y-4">
+        <!-- FEED TAB -->
+        <section id="tab-feed" class="space-y-4">
+          <form id="post-form" class="p-3 rounded-2xl bg-zinc-100 dark:bg-zinc-900 space-y-2">
+            <input id="post-input" type="text" required placeholder="Share something with your squad..."
+              class="w-full px-3 py-2 rounded-xl bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-sm outline-none" />
+            <button type="submit" class="w-full py-2 rounded-xl bg-cyan-500 text-white text-xs font-semibold">Post</button>
+          </form>
+          <div id="feed-list" class="space-y-2.5"></div>
         </section>
 
-        <!-- 2. SEARCH / DISCOVER FRIENDS TAB -->
-        <section id="tab-search" class="hidden h-full w-full overflow-y-auto no-scrollbar p-4 space-y-4">
-          <div class="relative">
-            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400 text-sm"></i>
-            <input type="text" id="user-search-input" oninput="renderUsersList()" placeholder="Search friends by username or name..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-sm focus:outline-none focus:border-cyan-500" />
-          </div>
-
-          <div class="flex items-center justify-between">
-            <h2 class="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">People on Rimurugram</h2>
-            <span id="total-users-badge" class="text-[11px] px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-500 font-medium">0 users</span>
-          </div>
-
-          <div id="users-list-container" class="space-y-2.5 pb-6">
-            <!-- User cards injected dynamically -->
-          </div>
-        </section>
-
-        <!-- 3. UPLOAD REEL TAB -->
-        <section id="tab-upload" class="hidden h-full w-full overflow-y-auto no-scrollbar p-4">
-          <div class="max-w-sm mx-auto space-y-4 pt-2">
-            <div class="text-center">
-              <h2 class="text-lg font-bold">Post a New Reel</h2>
-              <p class="text-xs text-zinc-500 dark:text-zinc-400">Share short videos with your Rimurugram squad</p>
-            </div>
-
-            <div id="reel-upload-dropzone" onclick="document.getElementById('reel-video-input').click()" class="border-2 border-dashed border-zinc-300 dark:border-zinc-700 hover:border-cyan-500 rounded-2xl p-6 text-center cursor-pointer transition bg-zinc-50 dark:bg-zinc-900/50">
-              <input type="file" id="reel-video-input" accept="video/*" class="hidden" onchange="handleReelVideoSelect(event)" />
-              <div id="reel-upload-placeholder" class="space-y-2 py-6">
-                <div class="w-14 h-14 mx-auto rounded-full bg-cyan-500/10 text-cyan-500 flex items-center justify-center text-2xl">
-                  <i class="fa-solid fa-clapperboard"></i>
-                </div>
-                <p class="text-sm font-semibold">Tap to select a video</p>
-                <p class="text-[11px] text-zinc-500">MP4, WebM, MOV (Keep under 950KB for instant sync)</p>
-              </div>
-              <video id="reel-preview-video" class="hidden w-full max-h-64 rounded-xl object-cover mx-auto" controls muted playsinline></video>
-            </div>
-
-            <div>
-              <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Caption</label>
-              <textarea id="reel-caption-input" rows="2" placeholder="Write something cool..." class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-sm focus:outline-none focus:border-cyan-500"></textarea>
-            </div>
-
-            <button onclick="publishReel()" id="publish-reel-btn" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-semibold text-sm shadow-lg shadow-cyan-500/25 transition active:scale-[0.99]">
-              <i class="fa-solid fa-cloud-arrow-up mr-1.5"></i> Share Reel
+        <!-- GROUPS TAB -->
+        <section id="tab-groups" class="hidden space-y-4">
+          <form id="create-group-form" class="flex gap-2">
+            <input id="new-group-name" type="text" required placeholder="New group chat name..."
+              class="flex-1 px-3 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-sm outline-none" />
+            <button type="submit" class="px-4 py-2 rounded-xl bg-cyan-500 text-white text-xs font-semibold whitespace-nowrap">
+              + Create
             </button>
-          </div>
-        </section>
+          </form>
 
-        <!-- 4. CHATS TAB (Mutual DMs & Group Chats) -->
-        <section id="tab-chats" class="hidden h-full w-full flex flex-col overflow-hidden">
-          <!-- Sub-tabs: DMs vs Groups -->
-          <div class="p-3 border-b border-zinc-200 dark:border-zinc-800 flex items-center gap-2 shrink-0">
-            <button onclick="switchChatSubTab('dms')" id="subtab-dms-btn" class="flex-1 py-2 rounded-xl text-xs font-semibold bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 transition">
-              Direct Messages
-            </button>
-            <button onclick="switchChatSubTab('groups')" id="subtab-groups-btn" class="flex-1 py-2 rounded-xl text-xs font-semibold bg-zinc-100 text-zinc-600 dark:bg-zinc-900 dark:text-zinc-400 transition">
-              Group Chats
-            </button>
-            <button onclick="openCreateGroupModal()" class="p-2 rounded-xl bg-cyan-500/15 text-cyan-500 hover:bg-cyan-500/25 transition" title="Create Group">
-              <i class="fa-solid fa-users-medical"></i>
-            </button>
-          </div>
+          <div id="groups-list" class="flex flex-wrap gap-2"></div>
 
-          <!-- Mutual Follow Rule Banner -->
-          <div id="mutual-rule-banner" class="mx-3 mt-2.5 px-3 py-2 rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex items-center gap-2 text-[11px] text-cyan-600 dark:text-cyan-400 shrink-0">
-            <i class="fa-solid fa-shield-halved"></i>
-            <span>Privacy Rule: Only <b>mutual followers</b> can send Direct Messages.</span>
-          </div>
-
-          <!-- DMs List -->
-          <div id="dms-list-container" class="flex-1 overflow-y-auto no-scrollbar p-3 space-y-2">
-            <!-- DMs injected dynamically -->
-          </div>
-
-          <!-- Groups List -->
-          <div id="groups-list-container" class="hidden flex-1 overflow-y-auto no-scrollbar p-3 space-y-2">
-            <!-- Groups injected dynamically -->
-          </div>
-        </section>
-
-        <!-- 5. PROFILE TAB -->
-        <section id="tab-profile" class="hidden h-full w-full overflow-y-auto no-scrollbar p-4 space-y-5">
-          <!-- Profile Top Info -->
-          <div class="flex items-center gap-4">
-            <div class="relative shrink-0">
-              <div class="story-ring rounded-full">
-                <img id="profile-pfp-img" src="https://placehold.co/150x150/0ea5e9/ffffff?text=R" alt="Profile" class="w-20 h-20 rounded-full object-cover bg-zinc-200 dark:bg-zinc-800 border-2 border-white dark:border-zinc-950" />
-              </div>
-              <button onclick="document.getElementById('pfp-file-input').click()" class="absolute bottom-0 right-0 w-7 h-7 rounded-full bg-cyan-500 text-white flex items-center justify-center shadow-md border-2 border-white dark:border-zinc-950 hover:scale-105 transition" title="Change Profile Picture">
-                <i class="fa-solid fa-camera text-xs"></i>
+          <div id="active-group-box" class="hidden rounded-2xl border border-zinc-200 dark:border-zinc-800 overflow-hidden flex flex-col h-[380px]">
+            <div class="px-3 py-2 bg-zinc-100 dark:bg-zinc-900 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
+              <span id="active-group-title" class="font-semibold text-sm"></span>
+              <button type="button" onclick="joinActiveGroup()" class="text-[11px] px-2.5 py-1 rounded-lg bg-cyan-500/15 text-cyan-500 font-semibold">
+                Join Group
               </button>
-              <input type="file" id="pfp-file-input" accept="image/*" class="hidden" onchange="handlePfpUpload(event)" />
             </div>
-
-            <div class="flex-1 grid grid-cols-3 text-center">
-              <div>
-                <div id="profile-reels-count" class="font-bold text-base">0</div>
-                <div class="text-[11px] text-zinc-500">Reels</div>
-              </div>
-              <div class="cursor-pointer" onclick="openFollowListModal('followers')">
-                <div id="profile-followers-count" class="font-bold text-base">0</div>
-                <div class="text-[11px] text-zinc-500">Followers</div>
-              </div>
-              <div class="cursor-pointer" onclick="openFollowListModal('following')">
-                <div id="profile-following-count" class="font-bold text-base">0</div>
-                <div class="text-[11px] text-zinc-500">Following</div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Name, Bio & Personal Info Pills -->
-          <div class="space-y-1.5">
-            <div class="flex items-center gap-2">
-              <h2 id="profile-fullname" class="font-bold text-base">User</h2>
-              <span id="profile-username-badge" class="text-xs text-zinc-500">@username</span>
-            </div>
-            <p id="profile-bio" class="text-xs text-zinc-700 dark:text-zinc-300 whitespace-pre-line">Hey there! I'm on Rimurugram.</p>
-
-            <div class="flex flex-wrap gap-1.5 pt-1">
-              <span id="profile-gender-pill" class="text-[11px] px-2.5 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400">
-                <i class="fa-solid fa-venus-mars mr-1 text-cyan-500"></i>Male
-              </span>
-              <span id="profile-age-pill" class="text-[11px] px-2.5 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400">
-                <i class="fa-solid fa-cake-candles mr-1 text-pink-500"></i>18 yrs
-              </span>
-              <span id="profile-dob-pill" class="text-[11px] px-2.5 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400">
-                <i class="fa-regular fa-calendar mr-1 text-indigo-500"></i>2006-01-01
-              </span>
-            </div>
-          </div>
-
-          <!-- Action Buttons -->
-          <div class="grid grid-cols-2 gap-2">
-            <button onclick="openEditProfileModal()" class="py-2 rounded-xl bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 font-semibold text-xs transition">
-              Edit Profile & PFP
-            </button>
-            <button onclick="logoutUser()" class="py-2 rounded-xl bg-rose-500/10 text-rose-500 hover:bg-rose-500/20 font-semibold text-xs transition">
-              <i class="fa-solid fa-right-from-bracket mr-1"></i> Log Out
-            </button>
-          </div>
-
-          <!-- User's Own Reels Grid -->
-          <div class="border-t border-zinc-200 dark:border-zinc-800 pt-3">
-            <div class="flex items-center justify-center gap-2 text-xs font-semibold uppercase tracking-wider text-zinc-500 mb-3">
-              <i class="fa-solid fa-film text-cyan-500"></i> Your Reels
-            </div>
-            <div id="profile-reels-grid" class="grid grid-cols-3 gap-1.5 pb-6">
-              <!-- User reels thumbnails -->
-            </div>
+            <div id="group-messages" class="flex-1 overflow-y-auto p-3 space-y-2 text-sm"></div>
+            <form id="group-msg-form" class="p-2 border-t border-zinc-200 dark:border-zinc-800 flex gap-2">
+              <input id="group-msg-input" type="text" required placeholder="Type a message..."
+                class="flex-1 px-3 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-900 text-sm outline-none" />
+              <button type="submit" class="px-3.5 py-2 rounded-xl bg-cyan-500 text-white text-xs font-semibold">Send</button>
+            </form>
           </div>
         </section>
-
       </main>
 
-      <!-- Bottom Navigation Bar -->
-      <nav class="h-14 border-t border-zinc-200 dark:border-zinc-800/80 bg-white dark:bg-zinc-950 flex items-center justify-around shrink-0 z-20">
-        <button onclick="switchTab('reels')" id="nav-reels" class="nav-btn p-2.5 text-cyan-500 flex flex-col items-center">
-          <i class="fa-solid fa-clapperboard text-xl"></i>
+      <!-- Bottom Nav -->
+      <nav class="grid grid-cols-2 border-t border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950">
+        <button type="button" onclick="switchTab('feed')" id="nav-feed" class="py-3 text-xs font-semibold text-cyan-500">
+          <i class="fa-solid fa-house block text-base mb-0.5"></i>Feed
         </button>
-        <button onclick="switchTab('search')" id="nav-search" class="nav-btn p-2.5 text-zinc-500 dark:text-zinc-400 flex flex-col items-center">
-          <i class="fa-solid fa-magnifying-glass text-xl"></i>
-        </button>
-        <button onclick="switchTab('upload')" id="nav-upload" class="nav-btn p-2 text-zinc-500 dark:text-zinc-400 flex flex-col items-center">
-          <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-cyan-500 to-blue-600 text-white flex items-center justify-center shadow-md">
-            <i class="fa-solid fa-plus text-sm"></i>
-          </div>
-        </button>
-        <button onclick="switchTab('chats')" id="nav-chats" class="nav-btn p-2.5 text-zinc-500 dark:text-zinc-400 flex flex-col items-center relative">
-          <i class="fa-regular fa-comment-dots text-xl"></i>
-        </button>
-        <button onclick="switchTab('profile')" id="nav-profile" class="nav-btn p-2.5 text-zinc-500 dark:text-zinc-400 flex flex-col items-center">
-          <img id="nav-pfp-thumb" src="https://placehold.co/60x60/0ea5e9/ffffff?text=R" alt="Me" class="w-6 h-6 rounded-full object-cover border border-zinc-400" />
+        <button type="button" onclick="switchTab('groups')" id="nav-groups" class="py-3 text-xs font-semibold text-zinc-500">
+          <i class="fa-solid fa-users block text-base mb-0.5"></i>Group Chats
         </button>
       </nav>
     </div>
-
-    <!-- ========================================================= -->
-    <!-- MODALS & DRAWERS (Chat Room, User Profile, Edit, Comments) -->
-    <!-- ========================================================= -->
-
-    <!-- ACTIVE CHAT ROOM OVERLAY (DM or Group) -->
-    <div id="chat-room-modal" class="hidden absolute inset-0 z-40 bg-white dark:bg-zinc-950 flex flex-col">
-      <!-- Chat Header -->
-      <div class="h-14 px-3 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between shrink-0">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <button onclick="closeChatRoom()" class="p-2 rounded-full hover:bg-zinc-100 dark:hover:bg-zinc-900">
-            <i class="fa-solid fa-arrow-left"></i>
-          </button>
-          <img id="chat-room-avatar" src="https://placehold.co/80x80/0ea5e9/ffffff?text=C" class="w-9 h-9 rounded-full object-cover shrink-0" />
-          <div class="min-w-0">
-            <h3 id="chat-room-title" class="font-semibold text-sm truncate">Chat Name</h3>
-            <p id="chat-room-subtitle" class="text-[11px] text-zinc-500 truncate">Active now</p>
-          </div>
-        </div>
-        <div id="chat-room-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 font-semibold shrink-0">
-          Mutual
-        </div>
-      </div>
-
-      <!-- Messages Stream -->
-      <div id="chat-messages-stream" class="flex-1 overflow-y-auto no-scrollbar p-3.5 space-y-3 bg-zinc-50 dark:bg-zinc-950">
-        <!-- Messages injected here -->
-      </div>
-
-      <!-- Mutual Lock Warning (if not mutual in DM) -->
-      <div id="chat-locked-bar" class="hidden p-4 border-t border-zinc-200 dark:border-zinc-800 bg-zinc-100 dark:bg-zinc-900 text-center space-y-2">
-        <p class="text-xs text-zinc-600 dark:text-zinc-300">
-          <i class="fa-solid fa-lock text-amber-500 mr-1"></i>
-          You and <b id="locked-target-name">this user</b> must follow each other to send messages.
-        </p>
-        <button id="locked-follow-btn" onclick="" class="px-4 py-1.5 rounded-full bg-cyan-500 text-white text-xs font-semibold">
-          Follow Back
-        </button>
-      </div>
-
-      <!-- Message Input Bar -->
-      <div id="chat-input-bar" class="p-2.5 border-t border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 flex items-center gap-2 shrink-0">
-        <button onclick="document.getElementById('chat-media-input').click()" class="p-2.5 rounded-full bg-zinc-100 dark:bg-zinc-900 text-cyan-500 hover:bg-zinc-200 dark:hover:bg-zinc-800 transition" title="Send Photo or Video">
-          <i class="fa-solid fa-image"></i>
-        </button>
-        <input type="file" id="chat-media-input" accept="image/*,video/*" class="hidden" onchange="handleChatMediaUpload(event)" />
-
-        <input type="text" id="chat-message-input" onkeypress="if(event.key==='Enter') sendChatMessage()" placeholder="Message..." class="flex-1 px-4 py-2.5 rounded-full bg-zinc-100 dark:bg-zinc-900 text-sm focus:outline-none focus:ring-1 focus:ring-cyan-500" />
-
-        <button onclick="sendChatMessage()" class="p-2.5 px-4 rounded-full bg-cyan-500 hover:bg-cyan-400 text-white font-semibold text-xs transition">
-          <i class="fa-solid fa-paper-plane"></i>
-        </button>
-      </div>
-    </div>
-
-    <!-- OTHER USER PROFILE MODAL -->
-    <div id="user-profile-modal" class="hidden absolute inset-0 z-40 bg-white dark:bg-zinc-950 flex flex-col overflow-y-auto no-scrollbar">
-      <div class="h-14 px-3 border-b border-zinc-200 dark:border-zinc-800 flex items-center gap-3 shrink-0">
-        <button onclick="closeUserProfileModal()" class="p-2 rounded-full hover:bg-zinc-100 dark:hover:bg-zinc-900">
-          <i class="fa-solid fa-arrow-left"></i>
-        </button>
-        <h3 id="other-profile-header-username" class="font-bold text-sm">@user</h3>
-      </div>
-
-      <div class="p-4 space-y-5">
-        <div class="flex items-center gap-4">
-          <div class="story-ring rounded-full shrink-0">
-            <img id="other-profile-pfp" src="https://placehold.co/150x150/0ea5e9/ffffff?text=U" class="w-20 h-20 rounded-full object-cover border-2 border-white dark:border-zinc-950" />
-          </div>
-          <div class="flex-1 grid grid-cols-3 text-center">
-            <div>
-              <div id="other-reels-count" class="font-bold text-base">0</div>
-              <div class="text-[11px] text-zinc-500">Reels</div>
-            </div>
-            <div>
-              <div id="other-followers-count" class="font-bold text-base">0</div>
-              <div class="text-[11px] text-zinc-500">Followers</div>
-            </div>
-            <div>
-              <div id="other-following-count" class="font-bold text-base">0</div>
-              <div class="text-[11px] text-zinc-500">Following</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="space-y-1">
-          <h4 id="other-profile-name" class="font-bold text-base">Full Name</h4>
-          <p id="other-profile-bio" class="text-xs text-zinc-600 dark:text-zinc-300">Bio goes here</p>
-          <div class="flex flex-wrap gap-1.5 pt-1">
-            <span id="other-profile-gender" class="text-[11px] px-2.5 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-900 text-zinc-500">Male</span>
-            <span id="other-profile-age" class="text-[11px] px-2.5 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-900 text-zinc-500">18 yrs</span>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2.5">
-          <button id="other-follow-action-btn" class="py-2.5 rounded-xl font-semibold text-xs transition">
-            Follow
-          </button>
-          <button id="other-message-action-btn" class="py-2.5 rounded-xl font-semibold text-xs bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 transition">
-            Message
-          </button>
-        </div>
-
-        <div class="border-t border-zinc-200 dark:border-zinc-800 pt-3">
-          <h5 class="text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-2.5 text-center">Reels</h5>
-          <div id="other-profile-reels-grid" class="grid grid-cols-3 gap-1.5"></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- EDIT PROFILE MODAL -->
-    <div id="edit-profile-modal" class="hidden absolute inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
-      <div class="w-full bg-white dark:bg-zinc-900 rounded-3xl p-5 space-y-4 border border-zinc-200 dark:border-zinc-800 animate-pop">
-        <div class="flex items-center justify-between">
-          <h3 class="font-bold text-base">Edit Profile</h3>
-          <button onclick="closeEditProfileModal()" class="p-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-500">
-            <i class="fa-solid fa-xmark"></i>
-          </button>
-        </div>
-
-        <div class="flex flex-col items-center gap-2">
-          <img id="edit-pfp-preview" src="https://placehold.co/150x150/0ea5e9/ffffff?text=R" class="w-20 h-20 rounded-full object-cover border-2 border-cyan-500" />
-          <button onclick="document.getElementById('pfp-file-input').click()" class="text-xs font-semibold text-cyan-500 hover:underline">
-            Change Profile Photo
-          </button>
-        </div>
-
-        <div class="space-y-3">
-          <div>
-            <label class="block text-xs text-zinc-500 mb-1">Full Name</label>
-            <input type="text" id="edit-name-input" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-sm focus:outline-none focus:border-cyan-500" />
-          </div>
-          <div>
-            <label class="block text-xs text-zinc-500 mb-1">Bio</label>
-            <textarea id="edit-bio-input" rows="2" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-sm focus:outline-none focus:border-cyan-500"></textarea>
-          </div>
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label class="block text-xs text-zinc-500 mb-1">Gender</label>
-              <select id="edit-gender-input" class="w-full px-3 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-xs">
-                <option value="Male">Male</option>
-                <option value="Female">Female</option>
-                <option value="Other">Other</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs text-zinc-500 mb-1">Age</label>
-              <input type="number" id="edit-age-input" class="w-full px-3 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-xs" />
-            </div>
-          </div>
-        </div>
-
-        <button onclick="saveProfileChanges()" class="w-full py-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-white font-semibold text-sm">
-          Save Changes
-        </button>
-      </div>
-    </div>
-
-    <!-- CREATE GROUP MODAL -->
-    <div id="create-group-modal" class="hidden absolute inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
-      <div class="w-full bg-white dark:bg-zinc-900 rounded-3xl p-5 space-y-4 border border-zinc-200 dark:border-zinc-800 max-h-[85dvh] flex flex-col animate-pop">
-        <div class="flex items-center justify-between shrink-0">
-          <h3 class="font-bold text-base">Create Squad Group</h3>
-          <button onclick="closeCreateGroupModal()" class="p-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-500">
-            <i class="fa-solid fa-xmark"></i>
-          </button>
-        </div>
-
-        <div class="shrink-0">
-          <label class="block text-xs text-zinc-500 mb-1">Group Name</label>
-          <input type="text" id="new-group-name" placeholder="e.g. Tempest Squad 🔥" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-sm focus:outline-none focus:border-cyan-500" />
-        </div>
-
-        <div class="flex-1 overflow-y-auto no-scrollbar space-y-2">
-          <label class="block text-xs text-zinc-500">Select Mutual Friends to Add</label>
-          <div id="group-members-checklist" class="space-y-2">
-            <!-- Mutual friends checkboxes -->
-          </div>
-        </div>
-
-        <button onclick="createNewGroup()" class="w-full py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-semibold text-sm shrink-0">
-          Create Group Chat
-        </button>
-      </div>
-    </div>
-
-    <!-- REEL COMMENTS DRAWER -->
-    <div id="comments-drawer" class="hidden absolute inset-0 z-50 bg-black/60 backdrop-blur-xs flex flex-col justify-end">
-      <div class="bg-white dark:bg-zinc-900 rounded-t-3xl h-[65dvh] flex flex-col border-t border-zinc-200 dark:border-zinc-800 animate-pop">
-        <div class="p-3.5 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
-          <span class="font-bold text-sm">Comments</span>
-          <button onclick="closeCommentsDrawer()" class="p-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-500">
-            <i class="fa-solid fa-xmark"></i>
-          </button>
-        </div>
-        <div id="comments-list-container" class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-3"></div>
-        <div class="p-3 border-t border-zinc-200 dark:border-zinc-800 flex gap-2">
-          <input type="text" id="new-comment-input" onkeypress="if(event.key==='Enter') submitReelComment()" placeholder="Add a comment..." class="flex-1 px-4 py-2 rounded-full bg-zinc-100 dark:bg-zinc-800 text-sm focus:outline-none" />
-          <button onclick="submitReelComment()" class="px-4 py-2 rounded-full bg-cyan-500 text-white text-xs font-semibold">Post</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- FOLLOWERS / FOLLOWING LIST MODAL -->
-    <div id="follow-list-modal" class="hidden absolute inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
-      <div class="w-full bg-white dark:bg-zinc-900 rounded-3xl p-4 space-y-3 border border-zinc-200 dark:border-zinc-800 max-h-[75dvh] flex flex-col animate-pop">
-        <div class="flex items-center justify-between">
-          <h3 id="follow-list-title" class="font-bold text-sm">Followers</h3>
-          <button onclick="document.getElementById('follow-list-modal').classList.add('hidden')" class="p-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-500">
-            <i class="fa-solid fa-xmark"></i>
-          </button>
-        </div>
-        <div id="follow-list-items" class="flex-1 overflow-y-auto no-scrollbar space-y-2"></div>
-      </div>
-    </div>
-
   </div>
 
-  <!-- Firebase SDKs & App Logic -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import {
-      getAuth,
-      import {
-  getAuth,
-  signInWithEmailAndPassword,
-  createUserWithEmailAndPassword,
-  signInWithCustomToken,
-  signInAnonymously,
-  onAuthStateChanged
-} from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-
-      signInWithCustomToken,
-      signInAnonymously,
-      onAuthStateChanged
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import {
-      getFirestore,
-      doc,
-      setDoc,
-      getDoc,
-      getDocs,
-      updateDoc,
-      addDoc,
-      collection,
-      onSnapshot,
-      arrayUnion,
-      arrayRemove
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-    // ==========================================
-    // 1. FIREBASE CONFIGURATION & INITIALIZATION
-    // ==========================================
-    const rimurugramFirebaseConfig = {
-      apiKey: "AIzaSyDEhuHLSnGIbHdhYs-_vgyhN3ZiYpgGwN8",
-      authDomain: "rimurugram.firebaseapp.com",
-      projectId: "rimurugram",
-      storageBucket: "rimurugram.firebasestorage.app",
-      messagingSenderId: "53467852099",
-      appId: "1:53467852099:web:6da7d339255e618e6a53f6",
-      measurementId: "G-5WM4PT44HL"
-    };
-
-    const appId = typeof __app_id !== 'undefined' && __app_id ? __app_id : 'rimurugram-app';
-    let firebaseConfig = rimurugramFirebaseConfig;
-    try {
-      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-        const parsed = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
-        if (parsed && parsed.apiKey) {
-          firebaseConfig = parsed;
-        }
-      }
-    } catch (e) {
-      console.error("Config parse fallback to Rimurugram config:", e);
-    }
-
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
-
-    // Public Firestore Collection Helpers
-    const usersCol = () => collection(db, 'artifacts', appId, 'public', 'data', 'users');
-    const userDoc = (uid) => doc(db, 'artifacts', appId, 'public', 'data', 'users', uid);
-    const reelsCol = () => collection(db, 'artifacts', appId, 'public', 'data', 'reels');
-    const reelDoc = (id) => doc(db, 'artifacts', appId, 'public', 'data', 'reels', id);
-    const chatsCol = () => collection(db, 'artifacts', appId, 'public', 'data', 'chats');
-    const chatDoc = (id) => doc(db, 'artifacts', appId, 'public', 'data', 'chats', id);
-    const messagesCol = (chatId) => collection(db, 'artifacts', appId, 'public', 'data', `messages_${chatId}`);
-
-    // ==========================================
-    // 2. APPLICATION STATE
-    // ==========================================
-    let firebaseSessionReady = false;
-    let currentUser = null;
-    let currentUserProfile = null;
-    let allUsers = [];
-    let allReels = [];
-    let allChats = [];
-    let activeChat = null;
-    let unsubscribeMessages = null;
-    let activeReelForComments = null;
-    let selectedReelVideoData = null;
-
-    const SESSION_STORAGE_KEY = 'rimurugram_active_uid';
-
-    // ==========================================
-    // 3. THEME & UI HELPERS
-    // ==========================================
-    function initTheme() {
-      const savedTheme = localStorage.getItem('rimurugram-theme') || 'dark';
-      if (savedTheme === 'dark') {
-        document.documentElement.classList.add('dark');
-      } else {
-        document.documentElement.classList.remove('dark');
-      }
-    }
-    initTheme();
-
-    window.toggleTheme = function () {
-      const isDark = document.documentElement.classList.toggle('dark');
-      localStorage.setItem('rimurugram-theme', isDark ? 'dark' : 'light');
-      showToast(isDark ? 'Dark Mode enabled 🌙' : 'Light Mode enabled ☀️');
-    };
-
-    window.showToast = function (msg, isError = false) {
-      const container = document.getElementById('toast-container');
-      const el = document.createElement('div');
-      el.className = `px-4 py-2.5 rounded-2xl text-xs font-semibold shadow-xl flex items-center gap-2 animate-pop ${
-        isError
-          ? 'bg-rose-600 text-white'
-          : 'bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 border border-zinc-700 dark:border-zinc-200'
-      }`;
-      el.innerHTML = `<i class="fa-solid ${isError ? 'fa-circle-exclamation' : 'fa-circle-check text-cyan-400'}"></i><span>${msg}</span>`;
-      container.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = '0';
-        el.style.transition = 'opacity 0.3s';
-        setTimeout(() => el.remove(), 300);
-      }, 2800);
-    };
-
+  <script>
     window.switchAuthMode = function (mode) {
+      document.getElementById('auth-error').classList.add('hidden');
       const loginForm = document.getElementById('login-form');
       const signupForm = document.getElementById('signup-form');
       if (mode === 'signup') {
@@ -743,2000 +169,236 @@
       }
     };
 
-    window.calculateAgeFromDob = function () {
-      const dobVal = document.getElementById('signup-dob').value;
-      if (!dobVal) return;
-      const dob = new Date(dobVal);
-      const diffMs = Date.now() - dob.getTime();
-      const ageDt = new Date(diffMs);
-      const age = Math.abs(ageDt.getUTCFullYear() - 1970);
-      document.getElementById('signup-age').value = age;
+    window.toggleTheme = function () {
+      document.documentElement.classList.toggle('dark');
     };
 
-    function compressImageToDataUrl(file, maxSize = 320, quality = 0.78) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          const img = new Image();
-          img.onload = () => {
-            const canvas = document.createElement('canvas');
-            let w = img.width;
-            let h = img.height;
-            if (w > h && w > maxSize) {
-              h = Math.round((h * maxSize) / w);
-              w = maxSize;
-            } else if (h > maxSize) {
-              w = Math.round((w * maxSize) / h);
-              h = maxSize;
-            }
-            canvas.width = w;
-            canvas.height = h;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, w, h);
-            resolve(canvas.toDataURL('image/jpeg', quality));
-          };
-          img.onerror = reject;
-          img.src = e.target.result;
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
+    window.switchTab = function (tab) {
+      const isFeed = tab === 'feed';
+      document.getElementById('tab-feed').classList.toggle('hidden', !isFeed);
+      document.getElementById('tab-groups').classList.toggle('hidden', isFeed);
+      document.getElementById('nav-feed').className = 'py-3 text-xs font-semibold ' + (isFeed ? 'text-cyan-500' : 'text-zinc-500');
+      document.getElementById('nav-groups').className = 'py-3 text-xs font-semibold ' + (!isFeed ? 'text-cyan-500' : 'text-zinc-500');
+    };
+  </script>
 
-    function readMediaAsDataUrl(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = (e) => resolve(e.target.result);
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      doc,
+      setDoc,
+      updateDoc,
+      arrayUnion,
+      query,
+      orderBy,
+      onSnapshot,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-    // ==========================================
-    // 4. AUTHENTICATION FLOW
-    // ==========================================
-    async function ensureFirebaseSession() {
-      if (auth.currentUser) {
-        firebaseSessionReady = true;
-        return;
-      }
-      if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-        await signInWithCustomToken(auth, __initial_auth_token);
-      } else {
-        await signInAnonymously(auth);
-      }
-      firebaseSessionReady = true;
-    }
+    const firebaseConfig = {
+      apiKey: "AIzaSyDehuHLSnGibHdhYs-_vgyhN3ZiYpgGwN8",
+      authDomain: "rimurugram.firebaseapp.com",
+      projectId: "rimurugram",
+      storageBucket: "rimurugram.firebasestorage.app",
+      messagingSenderId: "53467852099",
+      appId: "1:53467852099:web:6da7d339255e618e6a53f6",
+      measurementId: "G-5WM4PT44HL"
+    };
 
-    async function bootstrapAuth() {
-      const splash = document.getElementById('splash-screen');
-      const authScreen = document.getElementById('auth-screen');
-      const mainApp = document.getElementById('main-app');
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
 
-      try {
-        await ensureFirebaseSession();
-      } catch (err) {
-        console.error("Session init error:", err);
-      }
+    let me = null;
+    let activeGroupId = null;
+    let unsubFeed = null;
+    let unsubGroups = null;
+    let unsubMessages = null;
 
-      onAuthStateChanged(auth, async (fbUser) => {
-        if (!fbUser) return;
-        firebaseSessionReady = true;
-
-        const savedUid = localStorage.getItem(SESSION_STORAGE_KEY);
-        if (savedUid) {
-          try {
-            const snap = await getDoc(userDoc(savedUid));
-            if (snap.exists()) {
-              currentUserProfile = { id: snap.id, ...snap.data() };
-              currentUser = { uid: snap.id };
-              splash.classList.add('hidden');
-              authScreen.classList.add('hidden');
-              mainApp.classList.remove('hidden');
-              startRealtimeListeners();
-              updateMyProfileUI();
-              return;
-            } else {
-              localStorage.removeItem(SESSION_STORAGE_KEY);
-            }
-          } catch (e) {
-            console.error("Session restore error:", e);
-          }
-        }
-
-        splash.classList.add('hidden');
-        mainApp.classList.add('hidden');
-        authScreen.classList.remove('hidden');
-      });
-    }
-    bootstrapAuth();
-
-    document.getElementById('signup-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const btn = document.getElementById('signup-btn');
-      const fullName = document.getElementById('signup-name').value.trim();
-      const username = document.getElementById('signup-username').value.trim().toLowerCase().replace(/[^a-z0-9._]/g, '');
-      const email = document.getElementById('signup-email').value.trim().toLowerCase();
-      const password = document.getElementById('signup-password').value;
-      const gender = document.getElementById('signup-gender').value;
-      const dob = document.getElementById('signup-dob').value;
-      const age = parseInt(document.getElementById('signup-age').value, 10) || 18;
-
-      if (!username || username.length < 3) {
-        showToast('Username must be at least 3 characters', true);
-        return;
-      }
-
-      btn.disabled = true;
-      btn.textContent = 'Creating account...';
-
-      try {
-        await ensureFirebaseSession();
-
-        const existingSnap = await getDocs(usersCol());
-        const existingUsers = existingSnap.docs.map((d) => d.data());
-
-        if (existingUsers.some((u) => (u.email || '').toLowerCase() === email)) {
-          showToast('This email is already registered! Please Log In.', true);
-          btn.disabled = false;
-          btn.textContent = 'Create Rimurugram Account';
-          return;
-        }
-        if (existingUsers.some((u) => (u.username || '').toLowerCase() === username)) {
-          showToast('Username already taken! Try another one.', true);
-          btn.disabled = false;
-          btn.textContent = 'Create Rimurugram Account';
-          return;
-        }
-
-        const uid = 'rg_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7);
-        const defaultAvatar = `https://placehold.co/200x200/0ea5e9/ffffff?text=${encodeURIComponent(username[0].toUpperCase())}`;
-
-        const profileData = {
-          uid,
-          fullName,
-          username,
-          email,
-          password,
-          gender,
-          dob,
-          age,
-          bio: `Hey! I'm ${fullName} on Rimurugram 💧`,
-          pfp: defaultAvatar,
-          followers: [],
-          following: [],
-          createdAt: Date.now()
-        };
-
-        await setDoc(userDoc(uid), profileData);
-        localStorage.setItem(SESSION_STORAGE_KEY, uid);
-
-        currentUser = { uid };
-        currentUserProfile = { id: uid, ...profileData };
-
-        document.getElementById('auth-screen').classList.add('hidden');
-        document.getElementById('main-app').classList.remove('hidden');
-        startRealtimeListeners();
-        updateMyProfileUI();
-        showToast(`Welcome to Rimurugram, @${username}!`);
-      } catch (err) {
-        console.error(err);
-        showToast('Could not create account. Check Firestore rules/connection.', true);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Create Rimurugram Account';
-      }
-    });
+    const showErr = (msg) => {
+      const el = document.getElementById('auth-error');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    };
 
     document.getElementById('login-form').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const btn = document.getElementById('login-btn');
-      const email = document.getElementById('login-email').value.trim().toLowerCase();
-      const password = document.getElementById('login-password').value;
-
-      btn.disabled = true;
-      btn.textContent = 'Logging in...';
-
+      document.getElementById('auth-error').classList.add('hidden');
+      const email = document.getElementById('login-email').value.trim();
+      const pass = document.getElementById('login-password').value;
       try {
-        await ensureFirebaseSession();
-
-        const snap = await getDocs(usersCol());
-        const matchedDoc = snap.docs.find((d) => {
-          const data = d.data();
-          return (data.email || '').toLowerCase() === email && data.password === password;
-        });
-
-        if (!matchedDoc) {
-          showToast('Wrong email or password! Check again.', true);
-          btn.disabled = false;
-          btn.textContent = 'Log In';
-          return;
-        }
-
-        const profile = { id: matchedDoc.id, ...matchedDoc.data() };
-        localStorage.setItem(SESSION_STORAGE_KEY, profile.uid);
-
-        currentUser = { uid: profile.uid };
-        currentUserProfile = profile;
-
-        document.getElementById('auth-screen').classList.add('hidden');
-        document.getElementById('main-app').classList.remove('hidden');
-        startRealtimeListeners();
-        updateMyProfileUI();
-        showToast(`Welcome back, @${currentUserProfile.username}!`);
+        await signInWithEmailAndPassword(auth, email, pass);
       } catch (err) {
-        console.error(err);
-        showToast('Login failed. Please try again.', true);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Log In';
+        showErr(err.message);
       }
     });
 
-    window.logoutUser = async function () {
-      localStorage.removeItem(SESSION_STORAGE_KEY);
-      currentUser = null;
-      currentUserProfile = null;
-      document.getElementById('main-app').classList.add('hidden');
-      document.getElementById('auth-screen').classList.remove('hidden');
-      showToast('Logged out');
-    };
-
-    // ==========================================
-    // 5. REAL-TIME FIRESTORE SYNC
-    // ==========================================
-    function startRealtimeListeners() {
-      if (!currentUser || !firebaseSessionReady) return;
-
-      onSnapshot(
-        usersCol(),
-        (snapshot) => {
-          allUsers = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
-          const me = allUsers.find((u) => u.uid === currentUser.uid);
-          if (me) {
-            currentUserProfile = me;
-            updateMyProfileUI();
-          }
-          renderUsersList();
-          renderChatsList();
-          if (activeChat && activeChat.type === 'dm') {
-            const otherId = activeChat.participants.find((id) => id !== currentUser.uid);
-            if (otherId) updateChatRoomLockState(otherId);
-          }
-        },
-        (err) => console.error("Users listener error:", err)
-      );
-
-      onSnapshot(
-        reelsCol(),
-        (snapshot) => {
-          allReels = snapshot.docs
-            .map((d) => ({ id: d.id, ...d.data() }))
-            .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-          renderReelsFeed();
-          updateMyProfileUI();
-          if (activeReelForComments) {
-            const updatedReel = allReels.find((r) => r.id === activeReelForComments.id);
-            if (updatedReel) renderCommentsList(updatedReel);
-          }
-        },
-        (err) => console.error("Reels listener error:", err)
-      );
-
-      onSnapshot(
-        chatsCol(),
-        (snapshot) => {
-          allChats = snapshot.docs
-            .map((d) => ({ id: d.id, ...d.data() }))
-            .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
-          renderChatsList();
-        },
-        (err) => console.error("Chats listener error:", err)
-      );
-    }
-
-    // ==========================================
-    // 6. NAVIGATION TABS
-    // ==========================================
-    window.switchTab = function (tabName) {
-      const tabs = ['reels', 'search', 'upload', 'chats', 'profile'];
-      tabs.forEach((t) => {
-        document.getElementById(`tab-${t}`).classList.add('hidden');
-        const navBtn = document.getElementById(`nav-${t}`);
-        if (navBtn && t !== 'upload') {
-          navBtn.classList.remove('text-cyan-500');
-          navBtn.classList.add('text-zinc-500', 'dark:text-zinc-400');
-        }
-      });
-
-      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
-      const activeNav = document.getElementById(`nav-${tabName}`);
-      if (activeNav && tabName !== 'upload') {
-        activeNav.classList.remove('text-zinc-500', 'dark:text-zinc-400');
-        activeNav.classList.add('text-cyan-500');
-      }
-
-      if (tabName !== 'reels') {
-        document.querySelectorAll('#reels-feed-container video').forEach((v) => v.pause());
-      }
-    };
-
-    // ==========================================
-    // 7. FOLLOW / UNFOLLOW SYSTEM & MUTUAL CHECK
-    // ==========================================
-    function isFollowing(targetUid) {
-      return (currentUserProfile?.following || []).includes(targetUid);
-    }
-
-    function isFollower(targetUid) {
-      return (currentUserProfile?.followers || []).includes(targetUid);
-    }
-
-    function isMutualFollow(targetUid) {
-      return isFollowing(targetUid) && isFollower(targetUid);
-    }
-
-    window.toggleFollowUser = async function (targetUid, event) {
-      if (event) event.stopPropagation();
-      if (!currentUser || !currentUserProfile || targetUid === currentUser.uid) return;
-
-      const currentlyFollowing = isFollowing(targetUid);
+    document.getElementById('signup-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      document.getElementById('auth-error').classList.add('hidden');
+      const name = document.getElementById('signup-name').value.trim();
+      const email = document.getElementById('signup-email').value.trim();
+      const pass = document.getElementById('signup-password').value;
       try {
-        if (currentlyFollowing) {
-          await updateDoc(userDoc(currentUser.uid), {
-            following: arrayRemove(targetUid)
-          });
-          await updateDoc(userDoc(targetUid), {
-            followers: arrayRemove(currentUser.uid)
-          });
-          showToast('Unfollowed user');
-        } else {
-          await updateDoc(userDoc(currentUser.uid), {
-            following: arrayUnion(targetUid)
-          });
-          await updateDoc(userDoc(targetUid), {
-            followers: arrayUnion(currentUser.uid)
-          });
-          showToast('Following! 🎉');
-        }
-      } catch (err) {
-        console.error(err);
-        showToast('Could not update follow status', true);
-      }
-    };
-
-    window.renderUsersList = function () {
-      const container = document.getElementById('users-list-container');
-      const query = (document.getElementById('user-search-input').value || '').toLowerCase().trim();
-      const otherUsers = allUsers.filter((u) => u.uid !== currentUser?.uid);
-
-      document.getElementById('total-users-badge').textContent = `${otherUsers.length} ${otherUsers.length === 1 ? 'friend' : 'friends'}`;
-
-      const filtered = otherUsers.filter(
-        (u) =>
-          (u.username || '').toLowerCase().includes(query) ||
-          (u.fullName || '').toLowerCase().includes(query)
-      );
-
-      if (filtered.length === 0) {
-        container.innerHTML = `
-          <div class="text-center py-12 text-zinc-500">
-            <i class="fa-solid fa-user-astronaut text-3xl mb-2 opacity-50"></i>
-            <p class="text-sm font-medium">No friends found</p>
-            <p class="text-xs mt-1">Invite your friends to sign up on Rimurugram!</p>
-          </div>
-        `;
-        return;
-      }
-
-      container.innerHTML = filtered
-        .map((user) => {
-          const following = isFollowing(user.uid);
-          const follower = isFollower(user.uid);
-          const mutual = following && follower;
-
-          let statusTag = '';
-          if (mutual) {
-            statusTag = `<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 font-medium">Mutual • DM Unlocked</span>`;
-          } else if (follower) {
-            statusTag = `<span class="text-[10px] px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-500 font-medium">Follows you</span>`;
-          }
-
-          return `
-            <div onclick="openOtherUserProfile('${user.uid}')" class="p-3 rounded-2xl bg-zinc-50 dark:bg-zinc-900/80 border border-zinc-200/70 dark:border-zinc-800 flex items-center justify-between gap-3 cursor-pointer hover:border-cyan-500/40 transition">
-              <div class="flex items-center gap-3 min-w-0">
-                <img src="${user.pfp}" alt="${user.username}" class="w-12 h-12 rounded-full object-cover shrink-0 border border-zinc-300 dark:border-zinc-700" />
-                <div class="min-w-0">
-                  <div class="flex items-center gap-1.5">
-                    <h4 class="font-semibold text-sm truncate">${user.fullName}</h4>
-                  </div>
-                  <p class="text-xs text-zinc-500 truncate">@${user.username}</p>
-                  <div class="mt-1">${statusTag}</div>
-                </div>
-              </div>
-
-              <div class="flex items-center gap-1.5 shrink-0">
-                <button onclick="toggleFollowUser('${user.uid}', event)" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition ${
-                  following
-                    ? 'bg-zinc-200 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200'
-                    : 'bg-cyan-500 text-white shadow-sm shadow-cyan-500/20'
-                }">
-                  ${following ? 'Following' : follower ? 'Follow Back' : 'Follow'}
-                </button>
-              </div>
-            </div>
-          `;
-        })
-        .join('');
-    };
-
-    window.openOtherUserProfile = function (targetUid) {
-      const user = allUsers.find((u) => u.uid === targetUid);
-      if (!user) return;
-
-      document.getElementById('other-profile-header-username').textContent = `@${user.username}`;
-      document.getElementById('other-profile-pfp').src = user.pfp;
-      document.getElementById('other-profile-name').textContent = user.fullName;
-      document.getElementById('other-profile-bio').textContent = user.bio || 'No bio yet.';
-      document.getElementById('other-profile-gender').textContent = user.gender || 'Member';
-      document.getElementById('other-profile-age').textContent = `${user.age || 18} yrs`;
-      document.getElementById('other-followers-count').textContent = (user.followers || []).length;
-      document.getElementById('other-following-count').textContent = (user.following || []).length;
-
-      const userReels = allReels.filter((r) => r.authorId === targetUid);
-      document.getElementById('other-reels-count').textContent = userReels.length;
-
-      const following = isFollowing(targetUid);
-      const mutual = isMutualFollow(targetUid);
-
-      const followBtn = document.getElementById('other-follow-action-btn');
-      followBtn.textContent = following ? 'Following' : 'Follow';
-      followBtn.className = `py-2.5 rounded-xl font-semibold text-xs transition ${
-        following
-          ? 'bg-zinc-200 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200'
-          : 'bg-cyan-500 text-white'
-      }`;
-      followBtn.onclick = async () => {
-        await toggleFollowUser(targetUid);
-        openOtherUserProfile(targetUid);
-      };
-
-      const msgBtn = document.getElementById('other-message-action-btn');
-      msgBtn.innerHTML = mutual
-        ? `<i class="fa-regular fa-paper-plane mr-1 text-cyan-500"></i> Message`
-        : `<i class="fa-solid fa-lock mr-1 text-amber-500"></i> Mutuals Only`;
-      msgBtn.onclick = () => {
-        closeUserProfileModal();
-        openDirectMessage(targetUid);
-      };
-
-      const grid = document.getElementById('other-profile-reels-grid');
-      grid.innerHTML =
-        userReels.length === 0
-          ? `<p class="col-span-3 text-center text-xs text-zinc-500 py-6">No reels posted yet</p>`
-          : userReels
-              .map(
-                (r) => `
-              <div class="aspect-[9/16] rounded-xl overflow-hidden bg-zinc-900 relative">
-                <video src="${r.videoUrl}" class="w-full h-full object-cover" muted></video>
-                <div class="absolute bottom-1 left-1.5 text-[10px] text-white font-semibold drop-shadow">
-                  <i class="fa-solid fa-heart text-rose-500"></i> ${(r.likes || []).length}
-                </div>
-              </div>`
-              )
-              .join('');
-
-      document.getElementById('user-profile-modal').classList.remove('hidden');
-    };
-
-    window.closeUserProfileModal = function () {
-      document.getElementById('user-profile-modal').classList.add('hidden');
-    };
-
-    // ==========================================
-    // 8. PROFILE & PFP MANAGEMENT
-    // ==========================================
-    function updateMyProfileUI() {
-      if (!currentUserProfile) return;
-      const p = currentUserProfile;
-      document.getElementById('profile-pfp-img').src = p.pfp;
-      document.getElementById('nav-pfp-thumb').src = p.pfp;
-      document.getElementById('edit-pfp-preview').src = p.pfp;
-
-      document.getElementById('profile-fullname').textContent = p.fullName;
-      document.getElementById('profile-username-badge').textContent = `@${p.username}`;
-      document.getElementById('profile-bio').textContent = p.bio || '';
-      document.getElementById('profile-gender-pill').innerHTML = `<i class="fa-solid fa-venus-mars mr-1 text-cyan-500"></i>${p.gender || 'Member'}`;
-      document.getElementById('profile-age-pill').innerHTML = `<i class="fa-solid fa-cake-candles mr-1 text-pink-500"></i>${p.age || 18} yrs`;
-      document.getElementById('profile-dob-pill').innerHTML = `<i class="fa-regular fa-calendar mr-1 text-indigo-500"></i>${p.dob || 'Not set'}`;
-
-      document.getElementById('profile-followers-count').textContent = (p.followers || []).length;
-      document.getElementById('profile-following-count').textContent = (p.following || []).length;
-
-      const myReels = allReels.filter((r) => r.authorId === p.uid);
-      document.getElementById('profile-reels-count').textContent = myReels.length;
-
-      const grid = document.getElementById('profile-reels-grid');
-      if (myReels.length === 0) {
-        grid.innerHTML = `<p class="col-span-3 text-center text-xs text-zinc-500 py-8">Tap + below to post your first Reel!</p>`;
-      } else {
-        grid.innerHTML = myReels
-          .map(
-            (r) => `
-            <div onclick="switchTab('reels')" class="aspect-[9/16] rounded-xl overflow-hidden bg-zinc-900 relative cursor-pointer">
-              <video src="${r.videoUrl}" class="w-full h-full object-cover" muted></video>
-              <div class="absolute bottom-1.5 left-1.5 text-[10px] text-white font-semibold drop-shadow">
-                <i class="fa-solid fa-heart text-rose-500"></i> ${(r.likes || []).length}
-              </div>
-            </div>`
-          )
-          .join('');
-      }
-    }
-
-    window.handlePfpUpload = async function (event) {
-      const file = event.target.files[0];
-      if (!file || !currentUser) return;
-      try {
-        showToast('Updating profile picture...');
-        const compressedDataUrl = await compressImageToDataUrl(file, 300, 0.8);
-        await updateDoc(userDoc(currentUser.uid), { pfp: compressedDataUrl });
-        showToast('Profile picture updated! ✨');
-      } catch (err) {
-        console.error(err);
-        showToast('Failed to update PFP', true);
-      }
-    };
-
-    window.openEditProfileModal = function () {
-      if (!currentUserProfile) return;
-      document.getElementById('edit-name-input').value = currentUserProfile.fullName || '';
-      document.getElementById('edit-bio-input').value = currentUserProfile.bio || '';
-      document.getElementById('edit-gender-input').value = currentUserProfile.gender || 'Male';
-      document.getElementById('edit-age-input').value = currentUserProfile.age || 18;
-      document.getElementById('edit-profile-modal').classList.remove('hidden');
-    };
-
-    window.closeEditProfileModal = function () {
-      document.getElementById('edit-profile-modal').classList.add('hidden');
-    };
-
-    window.saveProfileChanges = async function () {
-      if (!currentUser) return;
-      const fullName = document.getElementById('edit-name-input').value.trim();
-      const bio = document.getElementById('edit-bio-input').value.trim();
-      const gender = document.getElementById('edit-gender-input').value;
-      const age = parseInt(document.getElementById('edit-age-input').value, 10) || 18;
-
-      if (!fullName) {
-        showToast('Name cannot be empty', true);
-        return;
-      }
-
-      try {
-        await updateDoc(userDoc(currentUser.uid), { fullName, bio, gender, age });
-        closeEditProfileModal();
-        showToast('Profile saved!');
-      } catch (err) {
-        showToast('Error saving profile', true);
-      }
-    };
-
-    window.openFollowListModal = function (type) {
-      if (!currentUserProfile) return;
-      const ids = type === 'followers' ? currentUserProfile.followers || [] : currentUserProfile.following || [];
-      document.getElementById('follow-list-title').textContent = type === 'followers' ? 'Followers' : 'Following';
-      const container = document.getElementById('follow-list-items');
-
-      if (ids.length === 0) {
-        container.innerHTML = `<p class="text-center text-xs text-zinc-500 py-6">No users here yet.</p>`;
-      } else {
-        container.innerHTML = ids
-          .map((uid) => {
-            const u = allUsers.find((user) => user.uid === uid);
-            if (!u) return '';
-            return `
-              <div onclick="document.getElementById('follow-list-modal').classList.add('hidden'); openOtherUserProfile('${u.uid}')" class="flex items-center justify-between p-2 rounded-xl hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer">
-                <div class="flex items-center gap-2.5">
-                  <img src="${u.pfp}" class="w-10 h-10 rounded-full object-cover" />
-                  <div>
-                    <div class="text-xs font-semibold">${u.fullName}</div>
-                    <div class="text-[11px] text-zinc-500">@${u.username}</div>
-                  </div>
-                </div>
-                <i class="fa-solid fa-chevron-right text-xs text-zinc-400"></i>
-              </div>`;
-          })
-          .join('');
-      }
-      document.getElementById('follow-list-modal').classList.remove('hidden');
-    };
-
-    // ==========================================
-    // 9. MUTUAL-ONLY PERSONAL DMs & GROUP CHATS
-    // ==========================================
-    let currentChatSubTab = 'dms';
-
-    window.switchChatSubTab = function (sub) {
-      currentChatSubTab = sub;
-      const 
-         const dmsBtn = document.getElementById('subtab-dms-btn');
-      const groupsBtn = document.getElementById('subtab-groups-btn');
-      const dmsList = document.getElementById('dms-list-container');
-      const groupsList = document.getElementById('groups-list-container');
-      const banner = document.getElementById('mutual-rule-banner');
-
-      if (sub === 'dms') {
-        dmsBtn.className = 'flex-1 py-2 rounded-xl text-xs font-semibold bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 transition';
-        groupsBtn.className = 'flex-1 py-2 rounded-xl text-xs font-semibold bg-zinc-100 text-zinc-600 dark:bg-zinc-900 dark:text-zinc-400 transition';
-        dmsList.classList.remove('hidden');
-        groupsList.classList.add('hidden');
-        if (banner) banner.classList.remove('hidden');
-      } else {
-        groupsBtn.className = 'flex-1 py-2 rounded-xl text-xs font-semibold bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 transition';
-        dmsBtn.className = 'flex-1 py-2 rounded-xl text-xs font-semibold bg-zinc-100 text-zinc-600 dark:bg-zinc-900 dark:text-zinc-400 transition';
-        groupsList.classList.remove('hidden');
-        dmsList.classList.add('hidden');
-        if (banner) banner.classList.add('hidden');
-      }
-      renderChatsList();
-    };
-
-    // --- Presence & "Last Seen" Helpers ---
-    function formatLastSeen(ts) {
-      if (!ts) return 'Offline';
-      const diffSec = Math.floor((Date.now() - Number(ts)) / 1000);
-      if (diffSec < 45) return 'Active just now';
-      const diffMin = Math.floor(diffSec / 60);
-      if (diffMin < 60) return `Active ${diffMin}m ago`;
-      const diffHr = Math.floor(diffMin / 60);
-      if (diffHr < 24) return `Active ${diffHr}h ago`;
-      const diffDays = Math.floor(diffHr / 24);
-      if (diffDays === 1) return 'Active yesterday';
-      return `Active ${diffDays}d ago`;
-    }
-
-    function isUserOnline(user) {
-      if (!user) return false;
-      const lastActive = Number(user.lastActive || user.lastSeen || 0);
-      return Boolean(user.isOnline) && (Date.now() - lastActive < 90000);
-    }
-
-    function getUserPresenceText(user) {
-      if (!user) return 'Offline';
-      if (isUserOnline(user)) return 'Active now';
-      const ts = user.lastActive || user.lastSeen;
-      return ts ? formatLastSeen(ts) : 'Offline';
-    }
-
-    let presenceHeartbeatTimer = null;
-    async function touchMyPresence(online = true) {
-      if (!currentUser || !firebaseSessionReady) return;
-      try {
-        await updateDoc(userDoc(currentUser.uid), {
-          isOnline: online,
-          lastActive: Date.now()
-        });
-      } catch (e) {
-        // Ignore transient presence write errors
-      }
-    }
-
-    function startPresenceHeartbeat() {
-      if (presenceHeartbeatTimer) clearInterval(presenceHeartbeatTimer);
-      touchMyPresence(true);
-      presenceHeartbeatTimer = setInterval(() => {
-        if (currentUser && !document.hidden) {
-          touchMyPresence(true);
-        }
-      }, 30000);
-
-      document.addEventListener('visibilitychange', () => {
-        if (!currentUser) return;
-        touchMyPresence(!document.hidden);
-      });
-    }
-
-    // --- Block & Nickname Helpers ---
-    function getBlockedList() {
-      return currentUserProfile?.blockedUsers || [];
-    }
-
-    function hasBlockedUser(targetUid) {
-      return getBlockedList().includes(targetUid);
-    }
-
-    function isBlockedByUser(targetUid) {
-      const target = allUsers.find((u) => u.uid === targetUid);
-      return Boolean(target && (target.blockedUsers || []).includes(currentUser?.uid));
-    }
-
-    function getNicknameFor(targetUid, fallbackName = 'User') {
-      const nicks = currentUserProfile?.nicknames || {};
-      return (nicks[targetUid] && nicks[targetUid].trim()) || fallbackName;
-    }
-
-    window.toggleBlockUser = async function (targetUid) {
-      if (!currentUser || !currentUserProfile || targetUid === currentUser.uid) return;
-      const blocked = hasBlockedUser(targetUid);
-      try {
-        await updateDoc(userDoc(currentUser.uid), {
-          blockedUsers: blocked ? arrayRemove(targetUid) : arrayUnion(targetUid)
-        });
-        showToast(blocked ? 'User unblocked' : 'User blocked');
-        if (activeChat && activeChat.type === 'dm' && activeChat.participants.includes(targetUid)) {
-          updateChatRoomLockState(targetUid);
-        }
-      } catch (e) {
-        showToast('Could not update block status', true);
-      }
-    };
-
-    window.setNicknameForUser = async function (targetUid, currentDisplayName = '') {
-      if (!currentUser || !currentUserProfile || targetUid === currentUser.uid) return;
-      const existing = (currentUserProfile.nicknames && currentUserProfile.nicknames[targetUid]) || '';
-      const nextNick = prompt(`Set nickname for ${currentDisplayName || 'user'} (leave blank to reset):`, existing);
-      if (nextNick === null) return;
-
-      const updatedNicks = { ...(currentUserProfile.nicknames || {}) };
-      const clean = nextNick.trim();
-      if (clean) {
-        updatedNicks[targetUid] = clean;
-      } else {
-        delete updatedNicks[targetUid];
-      }
-
-      try {
-        await updateDoc(userDoc(currentUser.uid), { nicknames: updatedNicks });
-        showToast(clean ? `Nickname set to "${clean}"` : 'Nickname reset');
-        if (activeChat && activeChat.type === 'dm' && activeChat.participants.includes(targetUid)) {
-          const target = allUsers.find((u) => u.uid === targetUid);
-          if (target) {
-            document.getElementById('chat-room-title').textContent = getNicknameFor(targetUid, target.fullName);
-            document.getElementById('chat-room-subtitle').textContent = `@${target.username} • ${getUserPresenceText(target)}`;
-          }
-        }
-        renderChatsList();
-      } catch (e) {
-        showToast('Failed to update nickname', true);
-      }
-    };
-
-    // --- Chat Extras State (Reply, Forward, Chat Theme, GC Poll) ---
-    let replyingToMessage = null;
-    let forwardingPayload = null;
-    const CHAT_THEMES = {
-      default: { label: 'Rimuru Cyan', cls: 'bg-zinc-50 dark:bg-zinc-950' },
-      midnight: { label: 'Midnight Indigo', cls: 'bg-indigo-950/35 dark:bg-slate-950' },
-      emerald: { label: 'Tempest Forest', cls: 'bg-emerald-950/25 dark:bg-zinc-950' },
-      rose: { label: 'Velvet Rose', cls: 'bg-rose-950/25 dark:bg-zinc-950' }
-    };
-
-    function applyChatThemeToStream(themeKey) {
-      const stream = document.getElementById('chat-messages-stream');
-      if (!stream) return;
-      Object.values(CHAT_THEMES).forEach((t) => {
-        t.cls.split(' ').forEach((c) => stream.classList.remove(c));
-      });
-      const chosen = CHAT_THEMES[themeKey] || CHAT_THEMES.default;
-      chosen.cls.split(' ').forEach((c) => stream.classList.add(c));
-    }
-
-    window.cycleChatTheme = async function () {
-      if (!activeChat || !currentUser) return;
-      const keys = Object.keys(CHAT_THEMES);
-      const currentKey = (activeChat.chatThemes && activeChat.chatThemes[currentUser.uid]) || 'default';
-      const nextKey = keys[(keys.indexOf(currentKey) + 1) % keys.length];
-
-      try {
-        const nextThemes = { ...(activeChat.chatThemes || {}), [currentUser.uid]: nextKey };
-        await updateDoc(chatDoc(activeChat.id), { chatThemes: nextThemes });
-        activeChat.chatThemes = nextThemes;
-        applyChatThemeToStream(nextKey);
-        showToast(`Chat theme: ${CHAT_THEMES[nextKey].label}`);
-      } catch (e) {
-        showToast('Could not change chat theme', true);
-      }
-    };
-
-    function ensureChatExtrasUI() {
-      const inputBar = document.getElementById('chat-input-bar');
-      if (!inputBar) return;
-
-      // Add Poll button in input bar for Group Chats
-      if (!document.getElementById('chat-poll-btn')) {
-        const pollBtn = document.createElement('button');
-        pollBtn.id = 'chat-poll-btn';
-        pollBtn.type = 'button';
-        pollBtn.title = 'Create Group Poll';
-        pollBtn.onclick = openGroupPollPrompt;
-        pollBtn.className = 'hidden p-2.5 rounded-full bg-zinc-100 dark:bg-zinc-900 text-amber-500 hover:bg-zinc-200 dark:hover:bg-zinc-800 transition shrink-0';
-        pollBtn.innerHTML = '<i class="fa-solid fa-square-poll-vertical"></i>';
-        inputBar.insertBefore(pollBtn, inputBar.firstChild);
-      }
-
-      // Add Reply preview bar above input bar
-      if (!document.getElementById('chat-reply-preview-bar') && inputBar.parentNode) {
-        const replyBar = document.createElement('div');
-        replyBar.id = 'chat-reply-preview-bar';
-        replyBar.className = 'hidden px-3.5 py-2 border-t border-zinc-200 dark:border-zinc-800 bg-zinc-100/90 dark:bg-zinc-900/90 flex items-center justify-between gap-2 shrink-0';
-        replyBar.innerHTML = `
-          <div class="min-w-0 border-l-2 border-cyan-500 pl-2.5">
-            <div id="reply-preview-sender" class="text-[11px] font-semibold text-cyan-500 truncate">Replying to</div>
-            <div id="reply-preview-text" class="text-xs text-zinc-600 dark:text-zinc-300 truncate">Message preview</div>
-          </div>
-          <button type="button" onclick="clearReplyTarget()" class="p-1.5 rounded-full text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200">
-            <i class="fa-solid fa-xmark text-xs"></i>
-          </button>
-        `;
-        inputBar.parentNode.insertBefore(replyBar, inputBar);
-      }
-
-      // Add Chat Menu (Theme / Nickname / Block) in Chat Header
-      const header = document.querySelector('#chat-room-modal > div:first-child');
-      if (header && !document.getElementById('chat-extra-actions-wrap')) {
-        const wrap = document.createElement('div');
-        wrap.id = 'chat-extra-actions-wrap';
-        wrap.className = 'flex items-center gap-1 shrink-0';
-        wrap.innerHTML = `
-          <button type="button" onclick="cycleChatTheme()" title="Change Chat Theme" class="p-2 rounded-full hover:bg-zinc-100 dark:hover:bg-zinc-900 text-cyan-500 transition">
-            <i class="fa-solid fa-palette text-sm"></i>
-          </button>
-          <button type="button" id="chat-nickname-btn" title="Set Nickname" class="hidden p-2 rounded-full hover:bg-zinc-100 dark:hover:bg-zinc-900 text-zinc-600 dark:text-zinc-300 transition">
-            <i class="fa-solid fa-pen-to-square text-sm"></i>
-          </button>
-          <button type="button" id="chat-block-btn" title="Block User" class="hidden p-2 rounded-full hover:bg-zinc-100 dark:hover:bg-zinc-900 text-rose-500 transition">
-            <i class="fa-solid fa-ban text-sm"></i>
-          </button>
-        `;
-        header.appendChild(wrap);
-      }
-
-      // Forward Modal
-      const shell = document.getElementById('app-shell');
-      if (shell && !document.getElementById('forward-message-modal')) {
-        const fwdModal = document.createElement('div');
-        fwdModal.id = 'forward-message-modal';
-        fwdModal.className = 'hidden absolute inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-3';
-        fwdModal.innerHTML = `
-          <div class="w-full bg-white dark:bg-zinc-900 rounded-3xl p-4 space-y-3 border border-zinc-200 dark:border-zinc-800 max-h-[75dvh] flex flex-col animate-pop">
-            <div class="flex items-center justify-between">
-              <h3 class="font-bold text-sm">Forward Message To</h3>
-              <button type="button" onclick="closeForwardModal()" class="p-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-500">
-                <i class="fa-solid fa-xmark"></i>
-              </button>
-            </div>
-            <div id="forward-targets-list" class="flex-1 overflow-y-auto no-scrollbar space-y-2"></div>
-          </div>
-        `;
-        shell.appendChild(fwdModal);
-      }
-    }
-
-    window.setReplyTarget = function (msgId) {
-      const msg = (window._currentChatMessages || []).find((m) => m.id === msgId);
-      if (!msg) return;
-      replyingToMessage = {
-        id: msg.id,
-        senderName: msg.senderName || 'User',
-        text: msg.text || (msg.poll ? `Poll: ${msg.poll.question}` : msg.mediaUrl ? '[Media]' : '')
-      };
-      ensureChatExtrasUI();
-      document.getElementById('reply-preview-sender').textContent = `Replying to ${replyingToMessage.senderName}`;
-      document.getElementById('reply-preview-text').textContent = replyingToMessage.text;
-      document.getElementById('chat-reply-preview-bar').classList.remove('hidden');
-      document.getElementById('chat-message-input')?.focus();
-    };
-
-    window.clearReplyTarget = function () {
-      replyingToMessage = null;
-      const bar = document.getElementById('chat-reply-preview-bar');
-      if (bar) bar.classList.add('hidden');
-    };
-
-    window.prepareForwardMessage = function (msgId) {
-      const msg = (window._currentChatMessages || []).find((m) => m.id === msgId);
-      if (!msg || !currentUser) return;
-      forwardingPayload = {
-        text: msg.text || '',
-        mediaUrl: msg.mediaUrl || null,
-        mediaType: msg.mediaType || null,
-        fromName: msg.senderName || 'Friend'
-      };
-      ensureChatExtrasUI();
-      const listEl = document.getElementById('forward-targets-list');
-      const items = [];
-
-      // Mutual DM targets
-      const mutuals = allUsers.filter((u) => u.uid !== currentUser.uid && isMutualFollow(u.uid));
-      mutuals.forEach((u) => {
-        const dmId = ['dm', currentUser.uid, u.uid].sort().join('_');
-        items.push(`
-          <button type="button" onclick="executeForwardToChat('${dmId}', 'dm', ['${currentUser.uid}', '${u.uid}'], '${u.fullName.replace(/'/g, "\\'")}')" class="w-full flex items-center justify-between p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-800/80 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-left">
-            <div class="flex items-center gap-2.5">
-              <img src="${u.pfp}" class="w-9 h-9 rounded-full object-cover" />
-              <div>
-                <div class="text-xs font-semibold">${getNicknameFor(u.uid, u.fullName)}</div>
-                <div class="text-[10px] text-zinc-500">@${u.username} • DM</div>
-              </div>
-            </div>
-            <i class="fa-solid fa-share text-xs text-cyan-500"></i>
-          </button>
-        `);
-      });
-
-      // Group targets
-      const myGroups = allChats.filter((c) => c.type === 'group' && (c.members || []).includes(currentUser.uid));
-      myGroups.forEach((g) => {
-        items.push(`
-          <button type="button" onclick="executeForwardToChat('${g.id}', 'group', [], '${(g.name || 'Group').replace(/'/g, "\\'")}')" class="w-full flex items-center justify-between p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-800/80 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-left">
-            <div class="flex items-center gap-2.5">
-              <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-cyan-500 to-blue-600 text-white flex items-center justify-center text-xs font-bold">
-                <i class="fa-solid fa-users"></i>
-              </div>
-              <div>
-                <div class="text-xs font-semibold">${g.name || 'Squad Group'}</div>
-                <div class="text-[10px] text-zinc-500">Group Chat</div>
-              </div>
-            </div>
-            <i class="fa-solid fa-share text-xs text-cyan-500"></i>
-          </button>
-        `);
-      });
-
-      listEl.innerHTML = items.length ? items.join('') : `<p class="text-xs text-zinc-500 text-center py-6">No mutual chats or groups available.</p>`;
-      document.getElementById('forward-message-modal').classList.remove('hidden');
-    };
-
-    window.closeForwardModal = function () {
-      forwardingPayload = null;
-      const modal = document.getElementById('forward-message-modal');
-      if (modal) modal.classList.add('hidden');
-    };
-
-    window.executeForwardToChat = async function (targetChatId, type, participants, labelName) {
-      if (!forwardingPayload || !currentUser || !currentUserProfile) return;
-      try {
-        if (type === 'dm') {
-          const existing = allChats.find((c) => c.id === targetChatId);
-          if (!existing) {
-            await setDoc(chatDoc(targetChatId), {
-              type: 'dm',
-              participants,
-              createdAt: Date.now(),
-              updatedAt: Date.now(),
-              lastMessage: ''
-            }, { merge: true });
-          }
-        }
-        const payload = {
-          senderId: currentUser.uid,
-          senderName: currentUserProfile.fullName,
-          text: forwardingPayload.text,
-          mediaUrl: forwardingPayload.mediaUrl || null,
-          mediaType: forwardingPayload.mediaType || null,
-          forwardedFrom: forwardingPayload.fromName,
-          createdAt: Date.now()
-        };
-        await addDoc(messagesCol(targetChatId), payload);
-        await updateDoc(chatDoc(targetChatId), {
-          lastMessage: `Forwarded: ${payload.text || '[Media]'}`,
-          updatedAt: Date.now()
-        });
-        closeForwardModal();
-        showToast(`Forwarded to ${labelName}`);
-      } catch (e) {
-        showToast('Could not forward message', true);
-      }
-    };
-
-    // --- Group Poll Creation & Voting ---
-    window.openGroupPollPrompt = async function () {
-      if (!activeChat || activeChat.type !== 'group' || !currentUser || !currentUserProfile) return;
-      const question = prompt('Poll question:');
-      if (!question || !question.trim()) return;
-      const rawOpts = prompt('Enter options separated by commas (e.g. Anime Night, Gaming, Movie):');
-      if (!rawOpts) return;
-      const options = rawOpts.split(',').map((s) => s.trim()).filter(Boolean).slice(0, 6);
-      if (options.length < 2) {
-        showToast('Add at least 2 poll options', true);
-        return;
-      }
-
-      try {
-        const pollObj = {
-          question: question.trim(),
-          options: options.map((opt, idx) => ({ id: `opt_${idx}`, label: opt, votes: [] }))
-        };
-        await addDoc(messagesCol(activeChat.id), {
-          senderId: currentUser.uid,
-          senderName: currentUserProfile.fullName,
-          text: `📊 Poll: ${pollObj.question}`,
-          poll: pollObj,
-          createdAt: Date.now()
-        });
-        await updateDoc(chatDoc(activeChat.id), {
-          lastMessage: `📊 Poll: ${pollObj.question}`,
-          updatedAt: Date.now()
-        });
-        showToast('Group poll posted!');
-      } catch (e) {
-        showToast('Failed to create poll', true);
-      }
-    };
-
-    window.voteInChatPoll = async function (msgId, optionId) {
-      if (!activeChat || !currentUser) return;
-      const msg = (window._currentChatMessages || []).find((m) => m.id === msgId);
-      if (!msg || !msg.poll) return;
-
-      const updatedOptions = msg.poll.options.map((opt) => {
-        const withoutMe = (opt.votes || []).filter((uid) => uid !== currentUser.uid);
-        if (opt.id === optionId) {
-          withoutMe.push(currentUser.uid);
-        }
-        return { ...opt, votes: withoutMe };
-      });
-
-      try {
-        const { doc: fsDoc, updateDoc: fsUpdate } = await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js");
-        await fsUpdate(fsDoc(db, 'artifacts', appId, 'public', 'data', `messages_${activeChat.id}`, msgId), {
-          'poll.options': updatedOptions
-        });
-      } catch (e) {
-        showToast('Could not vote', true);
-      }
-    };
-
-    // --- Render DMs & Groups Lists ---
-    window.renderChatsList = function () {
-      if (!currentUser) return;
-      const dmsContainer = document.getElementById('dms-list-container');
-      const groupsContainer = document.getElementById('groups-list-container');
-
-      // Mutual friends for DMs
-      const mutualFriends = allUsers.filter((u) => u.uid !== currentUser.uid && isMutualFollow(u.uid));
-
-      if (!mutualFriends.length) {
-        dmsContainer.innerHTML = `
-          <div class="text-center py-10 text-zinc-500">
-            <i class="fa-regular fa-comments text-3xl mb-2 opacity-50"></i>
-            <p class="text-xs font-semibold">No mutual followers yet</p>
-            <p class="text-[11px] mt-1">Follow each other back in Search to unlock DMs.</p>
-          </div>
-        `;
-      } else {
-        dmsContainer.innerHTML = mutualFriends
-          .map((friend) => {
-            const dmId = ['dm', currentUser.uid, friend.uid].sort().join('_');
-            const chatMeta = allChats.find((c) => c.id === dmId);
-            const blockedByMe = hasBlockedUser(friend.uid);
-            const displayName = getNicknameFor(friend.uid, friend.fullName);
-            const presenceText = blockedByMe ? 'Blocked' : getUserPresenceText(friend);
-            const online = !blockedByMe && isUserOnline(friend);
-
-            return `
-              <div onclick="openDirectMessage('${friend.uid}')" class="p-3 rounded-2xl bg-zinc-50 dark:bg-zinc-900/80 border border-zinc-200/70 dark:border-zinc-800 flex items-center justify-between gap-3 cursor-pointer hover:border-cyan-500/40 transition">
-                <div class="flex items-center gap-3 min-w-0">
-                  <div class="relative shrink-0">
-                    <img src="${friend.pfp}" class="w-11 h-11 rounded-full object-cover" />
-                    <span class="absolute bottom-0 right-0 w-3 h-3 rounded-full border-2 border-white dark:border-zinc-900 ${online ? 'bg-emerald-500' : 'bg-zinc-400'}"></span>
-                  </div>
-                  <div class="min-w-0">
-                    <div class="flex items-center gap-1.5">
-                      <h4 class="font-semibold text-sm truncate">${displayName}</h4>
-                      <span class="text-[10px] text-zinc-400 truncate">@${friend.username}</span>
-                    </div>
-                    <p class="text-xs text-zinc-500 truncate">${chatMeta?.lastMessage || presenceText}</p>
-                  </div>
-                </div>
-                <span class="text-[10px] shrink-0 ${online ? 'text-emerald-500 font-semibold' : 'text-zinc-400'}">${presenceText}</span>
-              </div>
-            `;
-          })
-          .join('');
-      }
-
-      // Group chats
-      const myGroups = allChats.filter((c) => c.type === 'group' && (c.members || []).includes(currentUser.uid));
-      if (!myGroups.length) {
-        groupsContainer.innerHTML = `
-          <div class="text-center py-10 text-zinc-500">
-            <i class="fa-solid fa-users text-3xl mb-2 opacity-50"></i>
-            <p class="text-xs font-semibold">No group chats yet</p>
-            <p class="text-[11px] mt-1">Tap the group icon above to start a squad chat.</p>
-          </div>
-        `;
-      } else {
-        groupsContainer.innerHTML = myGroups
-          .map((grp) => {
-            const memberCount = (grp.members || []).length;
-            return `
-              <div onclick="openGroupChat('${grp.id}')" class="p-3 rounded-2xl bg-zinc-50 dark:bg-zinc-900/80 border border-zinc-200/70 dark:border-zinc-800 flex items-center justify-between gap-3 cursor-pointer hover:border-cyan-500/40 transition">
-                <div class="flex items-center gap-3 min-w-0">
-                  <div class="w-11 h-11 rounded-full bg-gradient-to-tr from-cyan-500 to-blue-600 text-white flex items-center justify-center shrink-0 font-bold">
-                    <i class="fa-solid fa-users text-sm"></i>
-                  </div>
-                  <div class="min-w-0">
-                    <h4 class="font-semibold text-sm truncate">${grp.name || 'Squad Group'}</h4>
-                    <p class="text-xs text-zinc-500 truncate">${grp.lastMessage || `${memberCount} members`}</p>
-                  </div>
-                </div>
-                <span class="text-[10px] text-zinc-400 shrink-0">${memberCount} members</span>
-              </div>
-            `;
-          })
-          .join('');
-      }
-    };
-
-    // --- Open DM / Group Room & Lock State ---
-    window.openDirectMessage = async function (targetUid) {
-      if (!currentUser || targetUid === currentUser.uid) return;
-      const targetUser = allUsers.find((u) => u.uid === targetUid);
-      if (!targetUser) return;
-
-      ensureChatExtrasUI();
-      clearReplyTarget();
-
-      const dmId = ['dm', currentUser.uid, targetUid].sort().join('_');
-      let chatObj = allChats.find((c) => c.id === dmId);
-      if (!chatObj) {
-        chatObj = {
-          id: dmId,
-          type: 'dm',
-          participants: [currentUser.uid, targetUid],
-          lastMessage: '',
-          updatedAt: Date.now(),
-          chatThemes: {}
-        };
-        await setDoc(chatDoc(dmId), chatObj, { merge: true });
-      }
-
-      activeChat = chatObj;
-      document.getElementById('chat-room-avatar').src = targetUser.pfp;
-      document.getElementById('chat-room-title').textContent = getNicknameFor(targetUid, targetUser.fullName);
-      document.getElementById('chat-room-subtitle').textContent = `@${targetUser.username} • ${getUserPresenceText(targetUser)}`;
-
-      const pollBtn = document.getElementById('chat-poll-btn');
-      if (pollBtn) pollBtn.classList.add('hidden');
-
-      const nickBtn = document.getElementById('chat-nickname-btn');
-      if (nickBtn) {
-        nickBtn.classList.remove('hidden');
-        nickBtn.onclick = () => setNicknameForUser(targetUid, targetUser.fullName);
-      }
-
-      const blockBtn = document.getElementById('chat-block-btn');
-      if (blockBtn) {
-        blockBtn.classList.remove('hidden');
-        blockBtn.innerHTML = hasBlockedUser(targetUid)
-          ? '<i class="fa-solid fa-unlock text-sm text-emerald-500"></i>'
-          : '<i class="fa-solid fa-ban text-sm text-rose-500"></i>';
-        blockBtn.title = hasBlockedUser(targetUid) ? 'Unblock User' : 'Block User';
-        blockBtn.onclick = async () => {
-          await toggleBlockUser(targetUid);
-          openDirectMessage(targetUid);
-        };
-      }
-
-      applyChatThemeToStream(chatObj.chatThemes?.[currentUser.uid] || 'default');
-      updateChatRoomLockState(targetUid);
-      subscribeToChatMessages(dmId);
-      document.getElementById('chat-room-modal').classList.remove('hidden');
-    };
-
-    window.openGroupChat = async function (groupId) {
-      if (!currentUser) return;
-      const grp = allChats.find((c) => c.id === groupId);
-      if (!grp) return;
-
-      ensureChatExtrasUI();
-      clearReplyTarget();
-      activeChat = grp;
-
-      document.getElementById('chat-room-avatar').src = `https://placehold.co/80x80/0ea5e9/ffffff?text=${encodeURIComponent((grp.name || 'G')[0].toUpperCase())}`;
-      document.getElementById('chat-room-title').textContent = grp.name || 'Squad Group';
-      const onlineMembers = (grp.members || [])
-        .map((id) => allUsers.find((u) => u.uid === id))
-        .filter((u) => u && isUserOnline(u)).length;
-      document.getElementById('chat-room-subtitle').textContent = `${(grp.members || []).length} members • ${onlineMembers} active now`;
-
-      const badge = document.getElementById('chat-room-badge');
-      badge.textContent = 'Group';
-      badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-500 font-semibold shrink-0';
-
-      const pollBtn = document.getElementById('chat-poll-btn');
-      if (pollBtn) pollBtn.classList.remove('hidden');
-
-      const nickBtn = document.getElementById('chat-nickname-btn');
-      if (nickBtn) nickBtn.classList.add('hidden');
-
-      const blockBtn = document.getElementById('chat-block-btn');
-      if (blockBtn) blockBtn.classList.add('hidden');
-
-      document.getElementById('chat-locked-bar').classList.add('hidden');
-      document.getElementById('chat-input-bar').classList.remove('hidden');
-
-      applyChatThemeToStream(grp.chatThemes?.[currentUser.uid] || 'default');
-      subscribeToChatMessages(groupId);
-      document.getElementById('chat-room-modal').classList.remove('hidden');
-    };
-
-    function updateChatRoomLockState(targetUid) {
-      const targetUser = allUsers.find((u) => u.uid === targetUid);
-      const mutual = isMutualFollow(targetUid);
-      const blockedByMe = hasBlockedUser(targetUid);
-      const blockedByThem = isBlockedByUser(targetUid);
-
-      const badge = document.getElementById('chat-room-badge');
-      const lockedBar = document.getElementById('chat-locked-bar');
-      const inputBar = document.getElementById('chat-input-bar');
-      const lockedText = lockedBar?.querySelector('p');
-      const followBackBtn = document.getElementById('locked-follow-btn');
-
-      if (blockedByMe || blockedByThem) {
-        badge.textContent = 'Blocked';
-        badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-500 font-semibold shrink-0';
-        if (lockedText) {
-          lockedText.innerHTML = blockedByMe
-            ? `You blocked <b>${getNicknameFor(targetUid, targetUser?.fullName || 'this user')}</b>. Unblock to send messages.`
-            : `Messaging is unavailable with <b>${targetUser?.fullName || 'this user'}</b>.`;
-        }
-        if (followBackBtn) {
-          followBackBtn.textContent = blockedByMe ? 'Unblock User' : 'Okay';
-          followBackBtn.className = blockedByMe
-            ? 'px-4 py-1.5 rounded-full bg-rose-500 text-white text-xs font-semibold'
-            : 'hidden';
-          followBackBtn.onclick = blockedByMe ? () => toggleBlockUser(targetUid) : null;
-        }
-        lockedBar.classList.remove('hidden');
-        inputBar.classList.add('hidden');
-        return;
-      }
-
-      if (!mutual) {
-        badge.textContent = 'Locked';
-        badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-500 font-semibold shrink-0';
-        document.getElementById('locked-target-name').textContent = targetUser?.fullName || 'this user';
-        if (followBackBtn) {
-          followBackBtn.textContent = isFollowing(targetUid) ? 'Waiting for Follow Back' : 'Follow Back';
-          followBackBtn.className = 'px-4 py-1.5 rounded-full bg-cyan-500 text-white text-xs font-semibold';
-          followBackBtn.onclick = () => toggleFollowUser(targetUid);
-        }
-        lockedBar.classList.remove('hidden');
-        inputBar.classList.add('hidden');
-      } else {
-        badge.textContent = isUserOnline(targetUser) ? 'Active now' : 'Mutual';
-        badge.className = isUserOnline(targetUser)
-          ? 'text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 font-semibold shrink-0'
-          : 'text-[10px] px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-500 font-semibold shrink-0';
-        lockedBar.classList.add('hidden');
-        inputBar.classList.remove('hidden');
-      }
-    }
-
-    window.closeChatRoom = function () {
-      if (unsubscribeMessages) {
-        unsubscribeMessages();
-        unsubscribeMessages = null;
-      }
-      activeChat = null;
-      window._currentChatMessages = [];
-      clearReplyTarget();
-      document.getElementById('chat-room-modal').classList.add('hidden');
-    };
-
-    // --- Subscribe & Render Messages (Reply, Forward, Poll) ---
-    function subscribeToChatMessages(chatId) {
-      if (unsubscribeMessages) unsubscribeMessages();
-      const stream = document.getElementById('chat-messages-stream');
-      stream.innerHTML = `<p class="text-center text-xs text-zinc-400 py-6">Loading messages...</p>`;
-
-      unsubscribeMessages = onSnapshot(messagesCol(chatId), (snapshot) => {
-        const msgs = snapshot.docs
-          .map((d) => ({ id: d.id, ...d.data() }))
-          .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
-        window._currentChatMessages = msgs;
-        renderMessagesStream(msgs);
-      });
-    }
-
-    function renderMessagesStream(msgs) {
-      const stream = document.getElementById('chat-messages-stream');
-      if (!msgs.length) {
-        stream.innerHTML = `<p class="text-center text-xs text-zinc-400 py-8">No messages yet. Say hi! 👋</p>`;
-        return;
-      }
-
-      stream.innerHTML = msgs
-        .map((m) => {
-          const mine = m.senderId === currentUser?.uid;
-          const timeStr = m.createdAt
-            ? new Date(m.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-            : '';
-
-          let replyHtml = '';
-          if (m.replyTo) {
-            replyHtml = `
-              <div class="mb-1.5 px-2.5 py-1.5 rounded-lg bg-black/15 dark:bg-white/10 border-l-2 border-cyan-300 text-[11px]">
-                <div class="font-semibold opacity-90">${m.replyTo.senderName || 'User'}</div>
-                <div class="truncate opacity-80">${m.replyTo.text || ''}</div>
-              </div>
-            `;
-          }
-
-          let fwdHtml = '';
-          if (m.forwardedFrom) {
-            fwdHtml = `<div class="text-[10px] italic opacity-75 mb-1"><i class="fa-solid fa-share mr-1"></i>Forwarded from ${m.forwardedFrom}</div>`;
-          }
-
-          let mediaHtml = '';
-          if (m.mediaUrl) {
-            mediaHtml =
-              m.mediaType && m.mediaType.startsWith('video')
-                ? `<video src="${m.mediaUrl}" controls class="rounded-xl max-h-52 mb-1.5"></video>`
-                : `<img src="${m.mediaUrl}" class="rounded-xl max-h-52 object-cover mb-1.5" />`;
-          }
-
-          let pollHtml = '';
-          if (m.poll && Array.isArray(m.poll.options)) {
-            const totalVotes = m.poll.options.reduce((acc, o) => acc + ((o.votes && o.votes.length) || 0), 0);
-            pollHtml = `
-              <div class="mt-1 p-2.5 rounded-xl bg-black/10 dark:bg-white/5 space-y-1.5 min-w-[210px]">
-                <div class="text-xs font-bold">📊 ${m.poll.question}</div>
-                ${m.poll.options
-                  .map((opt) => {
-                    const count = (opt.votes || []).length;
-                    const pct = totalVotes ? Math.round((count / totalVotes) * 100) : 0;
-                    const voted = (opt.votes || []).includes(currentUser?.uid);
-                    return `
-                      <button type="button" onclick="voteInChatPoll('${m.id}', '${opt.id}')" class="w-full text-left px-2.5 py-1.5 rounded-lg border ${
-                        voted ? 'border-cyan-400 bg-cyan-500/20 font-semibold' : 'border-zinc-400/30 bg-white/10'
-                      } text-[11px] flex items-center justify-between gap-2">
-                        <span class="truncate">${opt.label}</span>
-                        <span class="shrink-0 opacity-80">${count} (${pct}%)</span>
-                      </button>
-                    `;
-                  })
-                  .join('')}
-                <div class="text-[10px] opacity-70">${totalVotes} ${totalVotes === 1 ? 'vote' : 'votes'}</div>
-              </div>
-            `;
-          }
-
-          const senderLabel =
-            !mine && activeChat?.type === 'group'
-              ? `<div class="text-[10px] font-semibold text-cyan-500 mb-0.5">${m.senderName || 'Member'}</div>`
-              : '';
-
-          return `
-            <div class="flex flex-col ${mine ? 'items-end' : 'items-start'} group">
-              <div class="max-w-[78%] px-3.5 py-2 rounded-2xl text-sm shadow-xs ${
-                mine
-                  ? 'bg-gradient-to-r from-cyan-500 to-blue-600 text-white rounded-br-sm'
-                  : 'bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 rounded-bl-sm'
-              }">
-                ${senderLabel}
-                ${fwdHtml}
-                ${replyHtml}
-                ${mediaHtml}
-                ${m.text && !m.poll ? `<p class="whitespace-pre-wrap break-words">${m.text}</p>` : ''}
-                ${pollHtml}
-                <div class="flex items-center justify-end gap-2 mt-1 text-[10px] ${mine ? 'text-white/80' : 'text-zinc-400'}">
-                  <span>${timeStr}</span>
-                </div>
-              </div>
-              <div class="flex items-center gap-2 mt-0.5 px-1 text-[10px] text-zinc-400">
-                <button type="button" onclick="setReplyTarget('${m.id}')" class="hover:text-cyan-500">Reply</button>
-                <button type="button" onclick="prepareForwardMessage('${m.id}')" class="hover:text-cyan-500">Forward</button>
-              </div>
-            </div>
-          `;
-        })
-        .join('');
-
-      stream.scrollTop = stream.scrollHeight;
-    }
-
-    window.sendChatMessage = async function () {
-      if (!activeChat || !currentUser || !currentUserProfile) return;
-      const input = document.getElementById('chat-message-input');
-      const text = (input.value || '').trim();
-      if (!text) return;
-
-      if (activeChat.type === 'dm') {
-        const otherId = activeChat.participants.find((id) => id !== currentUser.uid);
-        if (!isMutualFollow(otherId) || hasBlockedUser(otherId) || isBlockedByUser(otherId)) {
-          showToast('Cannot send message right now', true);
-          return;
-        }
-      }
-
-      const payload = {
-        senderId: currentUser.uid,
-        senderName: currentUserProfile.fullName,
-        text,
-        replyTo: replyingToMessage ? { ...replyingToMessage } : null,
-        createdAt: Date.now()
-      };
-
-      input.value = '';
-      clearReplyTarget();
-
-      try {
-        await addDoc(messagesCol(activeChat.id), payload);
-        await updateDoc(chatDoc(activeChat.id), {
-          lastMessage: text,
-          updatedAt: Date.now()
-        });
-      } catch (e) {
-        showToast('Failed to send message', true);
-      }
-    };
-
-    window.handleChatMediaUpload = async function (event) {
-      const file = event.target.files[0];
-      if (!file || !activeChat || !currentUser || !currentUserProfile) return;
-      event.target.value = '';
-
-      if (activeChat.type === 'dm') {
-        const otherId = activeChat.participants.find((id) => id !== currentUser.uid);
-        if (!isMutualFollow(otherId) || hasBlockedUser(otherId) || isBlockedByUser(otherId)) {
-          showToast('Cannot send media right now', true);
-          return;
-        }
-      }
-
-      if (file.size > 950 * 1024) {
-        showToast('Keep media under 950KB for instant sync', true);
-        return;
-      }
-
-      try {
-        showToast('Sending media...');
-        const dataUrl = file.type.startsWith('image/')
-          ? await compressImageToDataUrl(file, 640, 0.8)
-          : await readMediaAsDataUrl(file);
-
-        const payload = {
-          senderId: currentUser.uid,
-          senderName: currentUserProfile.fullName,
-          text: '',
-          mediaUrl: dataUrl,
-          mediaType: file.type,
-          replyTo: replyingToMessage ? { ...replyingToMessage } : null,
-          createdAt: Date.now()
-        };
-        clearReplyTarget();
-
-        await addDoc(messagesCol(activeChat.id), payload);
-        await updateDoc(chatDoc(activeChat.id), {
-          lastMessage: file.type.startsWith('video') ? '🎥 Video' : '📷 Photo',
-          updatedAt: Date.now()
-        });
-      } catch (e) {
-        showToast('Failed to send media', true);
-      }
-    };
-
-    // --- Group Creation Modal ---
-    window.openCreateGroupModal = function () {
-      if (!currentUser) return;
-      const mutuals = allUsers.filter((u) => u.uid !== currentUser.uid && isMutualFollow(u.uid));
-      const listEl = document.getElementById('group-members-checklist');
-      document.getElementById('new-group-name').value = '';
-
-      if (!mutuals.length) {
-        listEl.innerHTML = `<p class="text-xs text-zinc-500 text-center py-4">Follow each other back with friends first to add them to a group.</p>`;
-      } else {
-        listEl.innerHTML = mutuals
-          .map(
-            (u) => `
-            <label class="flex items-center justify-between p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-800/80 cursor-pointer">
-              <div class="flex items-center gap-2.5">
-                <img src="${u.pfp}" class="w-9 h-9 rounded-full object-cover" />
-                <div>
-                  <div class="text-xs font-semibold">${u.fullName}</div>
-                  <div class="text-[10px] text-zinc-500">@${u.username}</div>
-                </div>
-              </div>
-              <input type="checkbox" value="${u.uid}" class="group-member-checkbox w-4 h-4 accent-cyan-500 rounded" />
-            </label>
-          `
-          )
-          .join('');
-      }
-      document.getElementById('create-group-modal').classList.remove('hidden');
-    };
-
-    window.closeCreateGroupModal = function () {
-      document.getElementById('create-group-modal').classList.add('hidden');
-    };
-
-    window.createNewGroup = async function () {
-      if (!currentUser || !currentUserProfile) return;
-      const name = (document.getElementById('new-group-name').value || '').trim();
-      if (!name) {
-        showToast('Enter a group name', true);
-        return;
-      }
-      const checked = Array.from(document.querySelectorAll('.group-member-checkbox:checked')).map((cb) => cb.value);
-      const members = Array.from(new Set([currentUser.uid, ...checked]));
-
-      try {
-        const docRef = await addDoc(chatsCol(), {
-          type: 'group',
+        const cred = await createUserWithEmailAndPassword(auth, email, pass);
+        await setDoc(doc(db, 'rimuru_users', cred.user.uid), {
           name,
-          createdBy: currentUser.uid,
-          members,
-          lastMessage: `${currentUserProfile.fullName} created "${name}"`,
-          updatedAt: Date.now(),
-          chatThemes: {}
+          email,
+          createdAt: serverTimestamp()
         });
-        closeCreateGroupModal();
-        switchChatSubTab('groups');
-        showToast('Group created! 🎉');
-        openGroupChat(docRef.id);
-      } catch (e) {
-        showToast('Could not create group', true);
-      }
-    };
-       // ==========================================
-    // 10. REELS FEED, UPLOAD/PUBLISH & COMMENTS
-    // ==========================================
-    window.handleReelVideoSelect = function (event) {
-      const file = event.target.files[0];
-      if (!file) return;
-
-      if (!file.type.startsWith('video/')) {
-        showToast('Please select a valid video file (MP4, WebM, MOV)', true);
-        event.target.value = '';
-        return;
-      }
-
-      if (file.size > 950 * 1024) {
-        showToast('Video size is over 950KB — trim or compress for instant sync', true);
-      }
-
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        selectedReelVideoData = {
-          dataUrl: e.target.result,
-          mimeType: file.type,
-          size: file.size
-        };
-
-        const placeholder = document.getElementById('reel-upload-placeholder');
-        const preview = document.getElementById('reel-preview-video');
-        if (placeholder) placeholder.classList.add('hidden');
-        if (preview) {
-          preview.src = selectedReelVideoData.dataUrl;
-          preview.classList.remove('hidden');
-          preview.play().catch(() => {});
-        }
-        showToast('Video ready to post!');
-      };
-      reader.onerror = () => {
-        showToast('Could not read video file', true);
-      };
-      reader.readAsDataURL(file);
-    };
-
-    window.publishReel = async function () {
-      if (!currentUser || !currentUserProfile) {
-        showToast('Please log in first', true);
-        return;
-      }
-
-      if (!selectedReelVideoData || !selectedReelVideoData.dataUrl) {
-        showToast('Select a video first before sharing!', true);
-        return;
-      }
-
-      if (selectedReelVideoData.size > 1040 * 1024) {
-        showToast('Video too large for Firestore sync (keep under ~950KB)', true);
-        return;
-      }
-
-      const btn = document.getElementById('publish-reel-btn');
-      const captionInput = document.getElementById('reel-caption-input');
-      const caption = (captionInput?.value || '').trim();
-
-      if (btn) {
-        btn.disabled = true;
-        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1.5"></i> Publishing...';
-      }
-
-      try {
-        await ensureFirebaseSession();
-
-        const reelPayload = {
-          authorId: currentUser.uid,
-          authorName: currentUserProfile.fullName || 'User',
-          authorUsername: currentUserProfile.username || 'user',
-          authorPfp: currentUserProfile.pfp || '',
-          videoUrl: selectedReelVideoData.dataUrl,
-          mimeType: selectedReelVideoData.mimeType || 'video/mp4',
-          caption,
-          likes: [],
-          comments: [],
-          createdAt: Date.now()
-        };
-
-        await addDoc(reelsCol(), reelPayload);
-
-        // Reset upload form
-        selectedReelVideoData = null;
-        const fileInput = document.getElementById('reel-video-input');
-        if (fileInput) fileInput.value = '';
-        if (captionInput) captionInput.value = '';
-
-        const preview = document.getElementById('reel-preview-video');
-        const placeholder = document.getElementById('reel-upload-placeholder');
-        if (preview) {
-          preview.pause();
-          preview.removeAttribute('src');
-          preview.classList.add('hidden');
-        }
-        if (placeholder) placeholder.classList.remove('hidden');
-
-        showToast('Reel published! 🎬');
-        switchTab('reels');
       } catch (err) {
-        console.error('Publish reel error:', err);
-        showToast('Could not publish reel. Check size or Firestore rules.', true);
-      } finally {
-        if (btn) {
-          btn.disabled = false;
-          btn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up mr-1.5"></i> Share Reel';
-        }
-      }
-    };
-
-    window.renderReelsFeed = function () {
-      const container = document.getElementById('reels-feed-container');
-      if (!container) return;
-
-      const visibleReels = allReels.filter(
-        (r) => !hasBlockedUser(r.authorId) && !isBlockedByUser(r.authorId)
-      );
-
-      if (!visibleReels.length) {
-        container.innerHTML = `
-          <div class="h-full w-full flex flex-col items-center justify-center p-6 text-center text-zinc-400">
-            <i class="fa-solid fa-film text-4xl mb-3 text-cyan-500/70"></i>
-            <p class="text-sm font-semibold text-white">No reels yet</p>
-            <p class="text-xs mt-1 text-zinc-400">Tap + below to share the first short video with your squad.</p>
-          </div>
-        `;
-        return;
-      }
-
-      container.innerHTML = visibleReels
-        .map((reel) => {
-          const author = allUsers.find((u) => u.uid === reel.authorId);
-          const displayAuthorName = author
-            ? getNicknameFor(author.uid, author.fullName)
-            : reel.authorName || 'User';
-          const authorHandle = author?.username || reel.authorUsername || 'user';
-          const authorAvatar =
-            author?.pfp ||
-            reel.authorPfp ||
-            `https://placehold.co/80x80/0ea5e9/ffffff?text=${encodeURIComponent((authorHandle[0] || 'R').toUpperCase())}`;
-
-          const likes = reel.likes || [];
-          const likedByMe = currentUser ? likes.includes(currentUser.uid) : false;
-          const commentsCount = (reel.comments || []).length;
-          const followingAuthor = reel.authorId !== currentUser?.uid && isFollowing(reel.authorId);
-
-          return `
-            <div class="reel-item h-full w-full relative flex items-center justify-center bg-black overflow-hidden" data-reel-id="${reel.id}">
-              <video
-                src="${reel.videoUrl}"
-                class="h-full w-full object-cover"
-                loop
-                playsinline
-                muted
-                onclick="this.muted = !this.muted; this.paused ? this.play() : this.pause();"
-              ></video>
-
-              <!-- Right Action Bar -->
-              <div class="absolute right-3 bottom-20 flex flex-col items-center gap-4 z-10">
-                <button onclick="toggleReelLike('${reel.id}')" class="flex flex-col items-center gap-1">
-                  <div class="w-10 h-10 rounded-full bg-black/50 backdrop-blur-xs flex items-center justify-center">
-                    <i class="fa-${likedByMe ? 'solid text-rose-500' : 'regular text-white'} fa-heart text-lg"></i>
-                  </div>
-                  <span class="text-[11px] font-semibold text-white drop-shadow">${likes.length}</span>
-                </button>
-
-                <button onclick="openCommentsDrawer('${reel.id}')" class="flex flex-col items-center gap-1">
-                  <div class="w-10 h-10 rounded-full bg-black/50 backdrop-blur-xs flex items-center justify-center">
-                    <i class="fa-regular fa-comment text-lg text-white"></i>
-                  </div>
-                  <span class="text-[11px] font-semibold text-white drop-shadow">${commentsCount}</span>
-                </button>
-
-                <button onclick="shareReelLink('${reel.id}')" class="flex flex-col items-center gap-1">
-                  <div class="w-10 h-10 rounded-full bg-black/50 backdrop-blur-xs flex items-center justify-center">
-                    <i class="fa-solid fa-share text-base text-white"></i>
-                  </div>
-                  <span class="text-[10px] font-medium text-white drop-shadow">Share</span>
-                </button>
-              </div>
-
-              <!-- Bottom Creator Info & Caption -->
-              <div class="absolute left-3 right-16 bottom-5 z-10 space-y-1.5 pointer-events-auto">
-                <div class="flex items-center gap-2">
-                  <img
-                    src="${authorAvatar}"
-                    onclick="openOtherUserProfile('${reel.authorId}')"
-                    class="w-9 h-9 rounded-full object-cover border border-white/70 cursor-pointer"
-                  />
-                  <div class="min-w-0">
-                    <div class="flex items-center gap-2">
-                      <span onclick="openOtherUserProfile('${reel.authorId}')" class="text-xs font-bold text-white drop-shadow truncate cursor-pointer">
-                        ${displayAuthorName}
-                      </span>
-                      ${
-                        reel.authorId !== currentUser?.uid
-                          ? `<button onclick="toggleFollowUser('${reel.authorId}', event)" class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${
-                              followingAuthor
-                                ? 'bg-white/20 text-white'
-                                : 'bg-cyan-500 text-white'
-                            }">${followingAuthor ? 'Following' : 'Follow'}</button>`
-                          : ''
-                      }
-                    </div>
-                    <div class="text-[10px] text-zinc-300 drop-shadow truncate">@${authorHandle}</div>
-                  </div>
-                </div>
-                ${reel.caption ? `<p class="text-xs text-white/95 drop-shadow line-clamp-2">${reel.caption}</p>` : ''}
-              </div>
-            </div>
-          `;
-        })
-        .join('');
-
-      observeReelsPlayback();
-    };
-
-    let reelsObserver = null;
-    function observeReelsPlayback() {
-      const feed = document.getElementById('reels-feed-container');
-      if (!feed) return;
-      if (reelsObserver) reelsObserver.disconnect();
-
-      const videos = feed.querySelectorAll('video');
-      if (!videos.length) return;
-
-      reelsObserver = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            const vid = entry.target;
-            if (entry.isIntersecting && entry.intersectionRatio >= 0.65) {
-              vid.play().catch(() => {});
-            } else {
-              vid.pause();
-            }
-          });
-        },
-        { root: feed, threshold: [0.65] }
-      );
-
-      videos.forEach((v) => reelsObserver.observe(v));
-      videos[0].play().catch(() => {});
-    }
-
-    window.toggleReelLike = async function (reelId) {
-      if (!currentUser) return;
-      const reel = allReels.find((r) => r.id === reelId);
-      if (!reel) return;
-
-      const likes = reel.likes || [];
-      const alreadyLiked = likes.includes(currentUser.uid);
-
-      try {
-        await updateDoc(reelDoc(reelId), {
-          likes: alreadyLiked ? arrayRemove(currentUser.uid) : arrayUnion(currentUser.uid)
-        });
-      } catch (e) {
-        showToast('Could not update like', true);
-      }
-    };
-
-    window.shareReelLink = function (reelId) {
-      const url = `${window.location.origin}${window.location.pathname}?reel=${encodeURIComponent(reelId)}`;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(url).then(
-          () => showToast('Reel link copied!'),
-          () => showToast('Link ready: ' + url)
-        );
-      } else {
-        showToast('Link ready: ' + url);
-      }
-    };
-
-    window.openCommentsDrawer = function (reelId) {
-      const reel = allReels.find((r) => r.id === reelId);
-      if (!reel) return;
-      activeReelForComments = reel;
-      renderCommentsList(reel);
-      document.getElementById('comments-drawer').classList.remove('hidden');
-      document.getElementById('new-comment-input')?.focus();
-    };
-
-    window.closeCommentsDrawer = function () {
-      activeReelForComments = null;
-      document.getElementById('comments-drawer').classList.add('hidden');
-    };
-
-    function renderCommentsList(reel) {
-      const list = document.getElementById('comments-list-container');
-      if (!list) return;
-      const comments = reel.comments || [];
-
-      if (!comments.length) {
-        list.innerHTML = `<p class="text-center text-xs text-zinc-500 py-8">No comments yet. Be the first!</p>`;
-        return;
-      }
-
-      list.innerHTML = comments
-        .map(
-          (c) => `
-          <div class="flex items-start gap-2.5">
-            <img src="${c.authorPfp || 'https://placehold.co/60x60/0ea5e9/ffffff?text=U'}" class="w-8 h-8 rounded-full object-cover shrink-0 mt-0.5" />
-            <div class="flex-1 min-w-0 bg-zinc-100 dark:bg-zinc-800/80 rounded-2xl px-3 py-2">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-xs font-semibold truncate">${c.authorName || 'User'}</span>
-                <span class="text-[10px] text-zinc-400 shrink-0">@${c.authorUsername || 'user'}</span>
-              </div>
-              <p class="text-xs text-zinc-700 dark:text-zinc-200 mt-0.5 break-words">${c.text}</p>
-            </div>
-          </div>
-        `
-        )
-        .join('');
-    }
-
-    window.submitReelComment = async function () {
-      if (!activeReelForComments || !currentUser || !currentUserProfile) return;
-      const input = document.getElementById('new-comment-input');
-      const text = (input?.value || '').trim();
-      if (!text) return;
-
-      const commentObj = {
-        id: 'cmt_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6),
-        authorId: currentUser.uid,
-        authorName: currentUserProfile.fullName,
-        authorUsername: currentUserProfile.username,
-        authorPfp: currentUserProfile.pfp,
-        text,
-        createdAt: Date.now()
-      };
-
-      input.value = '';
-      try {
-        await updateDoc(reelDoc(activeReelForComments.id), {
-          comments: arrayUnion(commentObj)
-        });
-      } catch (e) {
-        showToast('Could not post comment', true);
-      }
-    };
-
-    // ==========================================
-    // 11. PRESENCE HOOK & CLEANUP
-    // ==========================================
-    const _origStartRealtimeListeners = startRealtimeListeners;
-    startRealtimeListeners = function () {
-      _origStartRealtimeListeners();
-      ensureChatExtrasUI();
-      startPresenceHeartbeat();
-    };
-
-    window.addEventListener('beforeunload', () => {
-      if (currentUser && firebaseSessionReady) {
-        touchMyPresence(false);
+        showErr(err.message);
       }
     });
-        function hideSplashSafely() {
-      const splash = document.getElementById('splash-screen');
+
+    window.logoutApp = async () => {
+      await signOut(auth);
+    };
+
+    onAuthStateChanged(auth, (user) => {
+      me = user;
       const authScreen = document.getElementById('auth-screen');
       const mainApp = document.getElementById('main-app');
-      if (splash) splash.classList.add('hidden');
-      if (mainApp && mainApp.classList.contains('hidden') && authScreen) {
+      if (user) {
+        authScreen.classList.add('hidden');
+        mainApp.classList.remove('hidden');
+        document.getElementById('me-badge').textContent = user.email;
+        startListeners();
+      } else {
+        mainApp.classList.add('hidden');
         authScreen.classList.remove('hidden');
+        if (unsubFeed) unsubFeed();
+        if (unsubGroups) unsubGroups();
+        if (unsubMessages) unsubMessages();
       }
+    });
+
+    function startListeners() {
+      const feedQ = query(collection(db, 'rimuru_posts'), orderBy('createdAt', 'desc'));
+      unsubFeed = onSnapshot(feedQ, (snap) => {
+        const list = document.getElementById('feed-list');
+        list.innerHTML = '';
+        snap.forEach((d) => {
+          const p = d.data();
+          const card = document.createElement('div');
+          card.className = 'p-3 rounded-2xl bg-zinc-100 dark:bg-zinc-900 space-y-1';
+          card.innerHTML = `<div class="text-xs font-semibold text-cyan-500">${escapeHtml(p.author || 'Member')}</div><div class="text-sm">${escapeHtml(p.text || '')}</div>`;
+          list.appendChild(card);
+        });
+      });
+
+      const groupsQ = query(collection(db, 'rimuru_groups'), orderBy('createdAt', 'desc'));
+      unsubGroups = onSnapshot(groupsQ, (snap) => {
+        const box = document.getElementById('groups-list');
+        box.innerHTML = '';
+        snap.forEach((d) => {
+          const g = d.data();
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          const selected = d.id === activeGroupId;
+          btn.className = 'px-3 py-1.5 rounded-full text-xs font-semibold ' +
+            (selected ? 'bg-cyan-500 text-white' : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300');
+          btn.textContent = `${g.name || 'Group'} (${(g.members || []).length})`;
+          btn.onclick = () => selectGroup(d.id, g.name || 'Group');
+          box.appendChild(btn);
+        });
+      });
     }
 
-    setTimeout(hideSplashSafely, 2500);
+    document.getElementById('post-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!me) return;
+      const input = document.getElementById('post-input');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+      await addDoc(collection(db, 'rimuru_posts'), {
+        text,
+        author: me.email,
+        uid: me.uid,
+        createdAt: serverTimestamp()
+      });
+    });
 
+    document.getElementById('create-group-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!me) return;
+      const input = document.getElementById('new-group-name');
+      const name = input.value.trim();
+      if (!name) return;
+      input.value = '';
+      const ref = await addDoc(collection(db, 'rimuru_groups'), {
+        name,
+        createdBy: me.uid,
+        members: [me.uid],
+        createdAt: serverTimestamp()
+      });
+      selectGroup(ref.id, name);
+    });
+
+    function selectGroup(groupId, groupName) {
+      activeGroupId = groupId;
+      document.getElementById('active-group-box').classList.remove('hidden');
+      document.getElementById('active-group-title').textContent = groupName;
+      if (unsubMessages) unsubMessages();
+      const msgQ = query(collection(db, 'rimuru_groups', groupId, 'messages'), orderBy('createdAt', 'asc'));
+      unsubMessages = onSnapshot(msgQ, (snap) => {
+        const container = document.getElementById('group-messages');
+        container.innerHTML = '';
+        snap.forEach((d) => {
+          const m = d.data();
+          const mine = me && m.uid === me.uid;
+          const row = document.createElement('div');
+          row.className = 'flex flex-col ' + (mine ? 'items-end' : 'items-start');
+          row.innerHTML = `
+            <span class="text-[10px] text-zinc-400">${escapeHtml(m.sender || 'User')}</span>
+            <div class="px-3 py-1.5 rounded-2xl max-w-[80%] ${mine ? 'bg-cyan-500 text-white' : 'bg-zinc-100 dark:bg-zinc-900'}">${escapeHtml(m.text || '')}</div>
+          `;
+          container.appendChild(row);
+        });
+        container.scrollTop = container.scrollHeight;
+      });
+    }
+
+    window.joinActiveGroup = async () => {
+      if (!me || !activeGroupId) return;
+      await updateDoc(doc(db, 'rimuru_groups', activeGroupId), {
+        members: arrayUnion(me.uid)
+      });
+    };
+
+    document.getElementById('group-msg-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!me || !activeGroupId) return;
+      const input = document.getElementById('group-msg-input');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+      await addDoc(collection(db, 'rimuru_groups', activeGroupId, 'messages'), {
+        text,
+        sender: me.email,
+        uid: me.uid,
+        createdAt: serverTimestamp()
+      });
+    });
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
   </script>
-  <script>
-  setTimeout(function () {
-    const splash = document.getElementById('splash-screen');
-    const authScreen = document.getElementById('auth-screen');
-    const mainApp = document.getElementById('main-app');
-    if (splash) splash.classList.add('hidden');
-    if (mainApp && mainApp.classList.contains('hidden') && authScreen) {
-      authScreen.classList.remove('hidden');
-    }
-  }, 2000);
-</script>
-<script>
-  window.addEventListener('error', function (e) {
-    alert('JS Error: ' + e.message + ' (Line: ' + e.lineno + ')');
-  });
-  window.addEventListener('unhandledrejection', function (e) {
-    alert('Promise Error: ' + (e.reason && e.reason.message ? e.reason.message : e.reason));
-  });
-</script>
-<script>
-  document.addEventListener('click', function (e) {
-    const btn = e.target.closest('button, a');
-    if (!btn) return;
-    const label = (btn.innerText || btn.textContent || '').trim();
-    if (/log in|sign up/i.test(label)) {
-      const authEl = document.getElementById('auth-screen');
-      const mainEl = document.getElementById('main-app');
-      alert(
-        'Clicked: ' + label +
-        ' | authScreen: ' + (authEl ? 'found' : 'missing') +
-        ' | mainApp: ' + (mainEl ? 'found' : 'missing')
-      );
-    }
-  });
-</script>
-<script>
-  window.switchAuthMode = function (mode) {
-    const loginForm = document.getElementById('login-form');
-    const signupForm = document.getElementById('signup-form');
-    if (!loginForm || !signupForm) return;
-    if (mode === 'signup') {
-      loginForm.classList.add('hidden');
-      signupForm.classList.remove('hidden');
-    } else {
-      signupForm.classList.add('hidden');
-      loginForm.classList.remove('hidden');
-    }
-  };
-
-  window.toggleTheme = function () {
-    document.documentElement.classList.toggle('dark');
-  };
-
-  document.addEventListener('DOMContentLoaded', function () {
-    const loginForm = document.getElementById('login-form');
-    const signupForm = document.getElementById('signup-form');
-
-    if (loginForm) {
-      loginForm.addEventListener('submit', function (e) {
-        e.preventDefault();
-        const email = (document.getElementById('login-email')?.value || '').trim();
-        const pass = document.getElementById('login-password')?.value || '';
-        if (typeof window.__rimuruLogin === 'function') {
-          window.__rimuruLogin(email, pass);
-        } else {
-          alert('Auth module abhi load nahi hua. Email: ' + email);
-        }
-      });
-    }
-
-    if (signupForm) {
-      signupForm.addEventListener('submit', function (e) {
-        e.preventDefault();
-        const email = (document.getElementById('signup-email')?.value || '').trim();
-        const pass = document.getElementById('signup-password')?.value || '';
-        if (typeof window.__rimuruSignup === 'function') {
-          window.__rimuruSignup(email, pass);
-        } else {
-          alert('Auth module abhi load nahi hua. Email: ' + email);
-        }
-      });
-    }
-  });
-</script>
-
 </body>
-  </html>
+</html>
