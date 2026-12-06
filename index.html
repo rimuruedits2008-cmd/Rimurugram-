@@ -111,7 +111,14 @@
       background: var(--card); border: 1px solid var(--border); color: var(--text);
       padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer;
     }
-    .icon-btn { background: transparent; border: none; color: var(--text); font-size: 18px; cursor: pointer; padding: 6px; border-radius: 50%; }
+    .icon-btn {
+      position: relative; background: transparent; border: none; color: var(--text);
+      font-size: 18px; cursor: pointer; padding: 6px; border-radius: 50%;
+    }
+    .notif-dot {
+      position: absolute; top: 5px; right: 5px; width: 8px; height: 8px;
+      border-radius: 50%; background: var(--accent);
+    }
 
     .main-content { flex: 1; overflow-y: auto; padding-bottom: 70px; }
 
@@ -348,8 +355,8 @@
 
       <form class="form-box" id="loginForm" style="display:none;" onsubmit="loginAccount(event)">
         <div class="field-group">
-          <label for="loginUser">Username ya Gmail ID *</label>
-          <input type="text" id="loginUser" placeholder="@username ya name@gmail.com" required />
+          <label for="loginUser">Username or Gmail ID *</label>
+          <input type="text" id="loginUser" placeholder="@username or name@gmail.com" required />
         </div>
         <div class="field-group">
           <label for="loginPassword">Password *</label>
@@ -368,7 +375,9 @@
         <div class="brand"><span class="brand-drop">💧</span> Rimurugram</div>
         <div class="topbar-actions">
           <button class="pill-btn" onclick="openThemeModal()">🎨 Theme</button>
-          <button class="icon-btn" title="Notifications" onclick="alert('No new notifications')">🔔</button>
+          <button class="icon-btn" title="Notifications" onclick="openNotificationsModal()">
+            🔔<span class="notif-dot" id="notifDot" style="display:none;"></span>
+          </button>
           <button class="icon-btn" title="Messages" onclick="switchTab('chats')">✈️</button>
         </div>
       </div>
@@ -405,7 +414,7 @@
       <div class="chat-messages" id="fcMessages"></div>
 
       <div class="mutual-lock-bar" id="mutualLockBar">
-        <span id="mutualLockText">Sirf mutual followers ko message ja sakta hai.</span>
+        <span id="mutualLockText">Mutual follow is required to send direct messages.</span>
         <button class="action-pill-btn" id="mutualFollowBtn" onclick="toggleFollowPeerFromChat()">Follow</button>
       </div>
 
@@ -431,6 +440,17 @@
       </div>
     </div>
 
+    <!-- NOTIFICATIONS MODAL -->
+    <div class="modal-bg" id="notificationsModal" onclick="closeModal(event)">
+      <div class="modal-sheet" onclick="event.stopPropagation()">
+        <div class="inbox-top">
+          <h3>Notifications</h3>
+          <button class="secondary-pill-btn" onclick="clearNotifications()">Clear All</button>
+        </div>
+        <div id="notificationsList" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+    </div>
+
     <!-- CREATE MENU MODAL (+ BUTTON) -->
     <div class="modal-bg" id="createMenuModal" onclick="closeModal(event)">
       <div class="modal-sheet" onclick="event.stopPropagation()">
@@ -444,10 +464,10 @@
     <div class="modal-bg" id="uploadReelModal" onclick="closeModal(event)">
       <div class="modal-sheet" onclick="event.stopPropagation()">
         <h3>Upload Reel</h3>
-        <input type="text" id="reelCaption" placeholder="Reel caption (e.g. Gojo vs Sukuna anime edit) *" />
-        <input type="text" id="reelHashtags" placeholder="Hashtags (e.g. #animeedit #jujutsukaisen #gojo)" />
+        <input type="text" id="reelCaption" placeholder="Reel caption (e.g. Anime edit)" required />
+        <input type="text" id="reelHashtags" placeholder="Hashtags (e.g. #animeedit #edit)" />
         <input type="file" id="reelVideoFile" accept="video/*,image/*" onchange="onReelFilePick(event)" />
-        <div id="reelPreviewBox" style="font-size:12px;color:var(--muted);">Video ya image file chunein</div>
+        <div id="reelPreviewBox" style="font-size:12px;color:var(--muted);">Choose a video or image file</div>
         <button class="primary-btn" onclick="publishReel()">Post Reel</button>
       </div>
     </div>
@@ -538,7 +558,7 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
-    const docRef = doc(db, "rimurugram", "state_full_v9");
+    const docRef = doc(db, "rimurugram", "state_full_v10");
 
     const INIT_STATE = {
       theme: "midnight",
@@ -551,7 +571,7 @@
       chats: []
     };
 
-    let state = JSON.parse(localStorage.getItem("rimurugram_full_v9")) || structuredClone(INIT_STATE);
+    let state = JSON.parse(localStorage.getItem("rimurugram_full_v10")) || structuredClone(INIT_STATE);
     let selectedGender = "Male";
     let tempPfp = "";
     let tempReelData = { src: "", kind: "" };
@@ -562,7 +582,7 @@
     let searchQuery = "";
 
     async function save() {
-      localStorage.setItem("rimurugram_full_v9", JSON.stringify(state));
+      localStorage.setItem("rimurugram_full_v10", JSON.stringify(state));
       try { await setDoc(docRef, state, { merge: true }); } catch {}
     }
 
@@ -580,7 +600,7 @@
             activeTab: keepTab,
             activeChatId: keepChat
           };
-          localStorage.setItem("rimurugram_full_v9", JSON.stringify(state));
+          localStorage.setItem("rimurugram_full_v10", JSON.stringify(state));
           render();
           if (state.activeChatId) renderFullChat();
         }
@@ -611,6 +631,33 @@
       return Array.from(new Set(tokens)).map(t => "#" + t);
     }
 
+    /* NOTIFICATIONS */
+    window.openNotificationsModal = () => {
+      const user = me();
+      if (!user) return;
+      const list = user.notifications || [];
+      document.getElementById("notificationsList").innerHTML = list.length
+        ? list.map(n => `
+          <div class="chat-row-item" style="cursor:default;">
+            <div>
+              <div class="row-title">${esc(n.text)}</div>
+              <div class="row-sub">${esc(n.time || "Just now")}</div>
+            </div>
+          </div>
+        `).join("")
+        : `<div style="color:var(--muted);font-size:13px;">No new notifications.</div>`;
+      document.getElementById("notificationsModal").classList.add("show");
+    };
+
+    window.clearNotifications = async () => {
+      const user = me();
+      if (!user) return;
+      user.notifications = [];
+      closeModal();
+      await save();
+      render();
+    };
+
     window.onSearchInput = (val) => {
       searchQuery = val.trim().toLowerCase();
       render();
@@ -632,7 +679,7 @@
       document.getElementById("reelCaption").value = "";
       document.getElementById("reelHashtags").value = "";
       document.getElementById("reelVideoFile").value = "";
-      document.getElementById("reelPreviewBox").textContent = "Video ya image file chunein";
+      document.getElementById("reelPreviewBox").textContent = "Choose a video or image file";
       document.getElementById("uploadReelModal").classList.add("show");
     };
 
@@ -653,7 +700,7 @@
       const caption = document.getElementById("reelCaption").value.trim();
       const rawTags = document.getElementById("reelHashtags").value;
       const tags = parseHashtags(rawTags);
-      if (!user || !caption) { alert("Reel caption likhein"); return; }
+      if (!user || !caption) { alert("Please enter a reel caption."); return; }
 
       state.reels.unshift({
         id: "r_" + Date.now(),
@@ -695,25 +742,25 @@
       const dob = document.getElementById("suDob").value;
 
       if (!/^[a-z0-9_]{3,20}$/.test(username)) {
-        errEl.textContent = "Username 3–20 chars (letters, numbers, _) ka rakhein.";
+        errEl.textContent = "Username must be 3–20 characters (letters, numbers, _).";
         return;
       }
       if (!gmail.endsWith("@gmail.com")) {
-        errEl.textContent = "Valid @gmail.com ID daalein.";
+        errEl.textContent = "Please enter a valid @gmail.com address.";
         return;
       }
       if (password.length < 6) {
-        errEl.textContent = "Password kam se kam 6 characters ka ho.";
+        errEl.textContent = "Password must be at least 6 characters.";
         return;
       }
       if (state.users.some(u => u.username === username || u.gmail === gmail)) {
-        errEl.textContent = "Yeh username ya Gmail pehle se registered hai.";
+        errEl.textContent = "This username or Gmail is already registered.";
         return;
       }
 
       const u = {
         id: "u_" + Date.now(), name, username, gmail, password, gender: selectedGender, dob,
-        bio: "", pfp: "", followingList: [], followersList: []
+        bio: "", pfp: "", followingList: [], followersList: [], notifications: []
       };
       state.users.push(u);
       state.currentUserId = u.id;
@@ -730,7 +777,7 @@
       const password = document.getElementById("loginPassword").value;
       const found = state.users.find(u => u.username === raw || u.gmail === raw);
       if (!found || found.password !== password) {
-        errEl.textContent = "Username/Gmail ya password galat hai.";
+        errEl.textContent = "Invalid username/Gmail or password.";
         return;
       }
       state.currentUserId = found.id;
@@ -761,6 +808,7 @@
 
       user.followingList = user.followingList || [];
       target.followersList = target.followersList || [];
+      target.notifications = target.notifications || [];
 
       const already = user.followingList.includes(targetId);
       if (already) {
@@ -769,6 +817,11 @@
       } else {
         user.followingList.push(targetId);
         if (!target.followersList.includes(user.id)) target.followersList.push(user.id);
+        target.notifications.unshift({
+          id: "n_" + Date.now(),
+          text: `@${user.username} (${user.name}) followed you.`,
+          time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+        });
       }
 
       await save();
@@ -837,15 +890,15 @@
 
         if (isBlocked) {
           lockBar.classList.add("show");
-          document.getElementById("mutualLockText").textContent = "Aapne is user ko block kiya hai.";
+          document.getElementById("mutualLockText").textContent = "You blocked this user.";
           document.getElementById("mutualFollowBtn").style.display = "none";
           composer.style.display = "none";
         } else if (!mutual) {
           lockBar.classList.add("show");
-          document.getElementById("mutualLockText").textContent = "Message bhejne ke liye dono ka mutual follow hona zaroori hai.";
+          document.getElementById("mutualLockText").textContent = "Mutual follow is required to send messages.";
           const fBtn = document.getElementById("mutualFollowBtn");
           fBtn.style.display = "inline-block";
-          fBtn.textContent = iFollow ? "Following (Waiting)" : "Follow Back";
+          fBtn.textContent = iFollow ? "Following" : "Follow Back";
           composer.style.display = "none";
         } else {
           lockBar.classList.remove("show");
@@ -1101,7 +1154,7 @@
           const mut = isMutual(user, u.id);
           return `<button class="btn-edit" onclick="startDmWith('${u.id}')">💬 ${esc(u.name)} (@${esc(u.username)}) ${mut ? "• Mutual" : "• Not Mutual"}</button>`;
         }).join("")
-        : `<div style="color:var(--muted);font-size:13px;">Koi aur user nahi hai.</div>`;
+        : `<div style="color:var(--muted);font-size:13px;">No other users found.</div>`;
       document.getElementById("newDmModal").classList.add("show");
     };
 
@@ -1133,7 +1186,7 @@
             <input type="checkbox" onchange="toggleGroupMember('${u.id}')" />
           </label>
         `).join("")
-        : `<div style="color:var(--muted);font-size:13px;">Aur users sign up karke group mein add kiye ja sakte hain.</div>`;
+        : `<div style="color:var(--muted);font-size:13px;">More users can sign up to be added to a group.</div>`;
       document.getElementById("createGroupModal").classList.add("show");
     };
 
@@ -1145,7 +1198,7 @@
     window.createGroupWithMembers = async () => {
       const user = me();
       const title = document.getElementById("newGroupName").value.trim();
-      if (!user || !title) { alert("Group name likhein"); return; }
+      if (!user || !title) { alert("Please enter a group name."); return; }
       const gc = { id: "gc_" + Date.now(), type: "group", title, members: [user.id, ...Array.from(selectedMemberIds)], messages: [] };
       state.chats.unshift(gc);
       state.activeTab = "chats";
@@ -1166,7 +1219,7 @@
       const user = me();
       const q = document.getElementById("pollQ").value.trim();
       const opts = Array.from(document.querySelectorAll(".p-opt")).map(i => i.value.trim()).filter(Boolean);
-      if (!chat || !user || !q || opts.length < 2) { alert("Question + 2 options daalein"); return; }
+      if (!chat || !user || !q || opts.length < 2) { alert("Enter a question and at least 2 options."); return; }
       chat.messages.push({
         id: "poll_" + Date.now(), senderId: user.id, senderName: user.name, type: "poll",
         poll: { q, options: opts.map(text => ({ text, votes: [] })) }
@@ -1265,6 +1318,9 @@
       document.getElementById("mainShell").style.display = user ? "flex" : "none";
       if (!user) { renderSavedAccounts(); return; }
 
+      const hasNotifs = Array.isArray(user.notifications) && user.notifications.length > 0;
+      document.getElementById("notifDot").style.display = hasNotifs ? "block" : "none";
+
       ["navReels","navSearch","navChats","navProfile"].forEach(id => {
         document.getElementById(id).classList.toggle("active", id === "nav" + state.activeTab[0].toUpperCase() + state.activeTab.slice(1));
       });
@@ -1305,7 +1361,7 @@
               <button class="action-pill-btn" onclick="openUploadReelModal()">+ Upload Reel</button>
             </div>
             <div class="reels-grid">
-              ${myReels.length ? myReels.map(renderReelCard).join("") : `<div style="color:var(--muted);font-size:13px;">Abhi koi reel upload nahi ki.</div>`}
+              ${myReels.length ? myReels.map(renderReelCard).join("") : `<div style="color:var(--muted);font-size:13px;">No reels uploaded yet.</div>`}
             </div>
           </div>
         `;
@@ -1335,7 +1391,7 @@
                   ${c.type === "dm" ? `<span class="${mut ? "mutual-badge" : "not-mutual-badge"}">${mut ? "Mutual" : "Not Mutual"}</span>` : `<span class="mutual-badge">Group</span>`}
                 </div>
               `;
-            }).join("") : `<div style="color:var(--muted);font-size:13px;">Koi chat nahi hai. + New DM ya + New Group dabayein.</div>`}
+            }).join("") : `<div style="color:var(--muted);font-size:13px;">No chats yet. Tap + New DM or + New Group.</div>`}
           </div>
         `;
       } else if (state.activeTab === "search") {
@@ -1359,7 +1415,7 @@
             <input
               type="text"
               class="search-box"
-              placeholder="Search anime edit, #hashtag, ya @username..."
+              placeholder="Search anime edit, #hashtag, or @username..."
               value="${escAttr(searchQuery)}"
               oninput="onSearchInput(this.value)"
             />
@@ -1367,7 +1423,7 @@
             <div class="section-label">Reels & Edits (${matchedReels.length})</div>
             ${matchedReels.length
               ? `<div class="reels-grid">${matchedReels.map(renderReelCard).join("")}</div>`
-              : `<div style="color:var(--muted);font-size:13px;">${q ? `"${esc(searchQuery)}" se match karti koi reel nahi mili.` : "Abhi koi reel nahi hai. + Upload Reel se hashtag ke saath reel daalein."}</div>`
+              : `<div style="color:var(--muted);font-size:13px;">${q ? `No reels matched "${esc(searchQuery)}".` : "No reels yet. Tap + Upload Reel to add one with hashtags."}</div>`
             }
 
             <div class="section-label">People (${matchedUsers.length})</div>
@@ -1378,14 +1434,14 @@
                 <div class="chat-row-item">
                   <div onclick="startDmWith('${u.id}')">
                     <strong>${esc(u.name)}</strong> <span style="color:var(--muted);">@${esc(u.username)}</span>
-                    <div class="row-sub">${mut ? "Mutual Follow • DM unlocked" : "Follow dono taraf ho tab DM open hoga"}</div>
+                    <div class="row-sub">${mut ? "Mutual Follow • DM unlocked" : "Mutual follow required for DM"}</div>
                   </div>
                   <button class="${iFollow ? "secondary-pill-btn" : "action-pill-btn"}" onclick="toggleFollowUser('${u.id}')">
                     ${iFollow ? "Following" : "Follow"}
                   </button>
                 </div>
               `;
-            }).join("") : `<div style="color:var(--muted);font-size:13px;">${qNoAt ? "Koi matching user nahi mila." : "Abhi sirf aapka account hai."}</div>`}
+            }).join("") : `<div style="color:var(--muted);font-size:13px;">${qNoAt ? "No matching users found." : "No other accounts registered yet."}</div>`}
           </div>
         `;
       } else {
@@ -1397,7 +1453,7 @@
             </div>
             ${state.reels.length
               ? `<div class="reels-grid">${state.reels.map(renderReelCard).join("")}</div>`
-              : `<div style="color:var(--muted);font-size:13px;">Abhi koi reel nahi hai. + Upload Reel se hashtag ke saath pehli reel daalein!</div>`
+              : `<div style="color:var(--muted);font-size:13px;">No reels yet. Tap + Upload Reel to post your first reel with hashtags.</div>`
             }
           </div>
         `;
