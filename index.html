@@ -206,7 +206,7 @@
       min-height: 56px; padding: 8px 10px; background: var(--surface); border-bottom: 1px solid var(--border);
       display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;
     }
-    .chat-header-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .chat-header-left { display: flex; align-items: center; gap: 8px; min-width: 0; cursor: pointer; }
 
     .chat-messages {
       flex: 1; overflow-y: auto; padding: 14px 12px; display: flex; flex-direction: column; gap: 12px;
@@ -396,11 +396,11 @@
     <!-- FULL SCREEN CHAT -->
     <div class="fullscreen-chat" id="fullChatView">
       <div class="chat-header">
-        <div class="chat-header-left">
-          <button class="icon-btn" onclick="closeFullChat()">←</button>
+        <div class="chat-header-left" onclick="openChatPeerProfile()">
+          <button class="icon-btn" onclick="event.stopPropagation(); closeFullChat()">←</button>
           <div>
             <div style="font-size:15px;font-weight:700;" id="fcTitle">Chat</div>
-            <div style="font-size:11px;color:var(--muted);" id="fcSub">Chat</div>
+            <div style="font-size:11px;color:var(--muted);" id="fcSub">Tap name for profile</div>
           </div>
         </div>
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
@@ -438,6 +438,11 @@
         <input type="text" id="fcInput" placeholder="Message..." onkeydown="if(event.key==='Enter') sendChatMsg()" />
         <button class="send-btn" onclick="sendChatMsg()">➤</button>
       </div>
+    </div>
+
+    <!-- USER PROFILE MODAL -->
+    <div class="modal-bg" id="userProfileModal" onclick="closeModal(event)">
+      <div class="modal-sheet" id="userProfileSheet" onclick="event.stopPropagation()"></div>
     </div>
 
     <!-- NOTIFICATIONS MODAL -->
@@ -558,7 +563,7 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
-    const docRef = doc(db, "rimurugram", "state_full_v10");
+    const docRef = doc(db, "rimurugram", "state_full_v11");
 
     const INIT_STATE = {
       theme: "midnight",
@@ -571,7 +576,7 @@
       chats: []
     };
 
-    let state = JSON.parse(localStorage.getItem("rimurugram_full_v10")) || structuredClone(INIT_STATE);
+    let state = JSON.parse(localStorage.getItem("rimurugram_full_v11")) || structuredClone(INIT_STATE);
     let selectedGender = "Male";
     let tempPfp = "";
     let tempReelData = { src: "", kind: "" };
@@ -580,9 +585,10 @@
     let replyDraft = null;
     let selectedMsgId = null;
     let searchQuery = "";
+    let viewedProfileId = null;
 
     async function save() {
-      localStorage.setItem("rimurugram_full_v10", JSON.stringify(state));
+      localStorage.setItem("rimurugram_full_v11", JSON.stringify(state));
       try { await setDoc(docRef, state, { merge: true }); } catch {}
     }
 
@@ -600,9 +606,10 @@
             activeTab: keepTab,
             activeChatId: keepChat
           };
-          localStorage.setItem("rimurugram_full_v10", JSON.stringify(state));
+          localStorage.setItem("rimurugram_full_v11", JSON.stringify(state));
           render();
           if (state.activeChatId) renderFullChat();
+          if (viewedProfileId) openUserProfile(viewedProfileId);
         }
       }
     });
@@ -630,6 +637,61 @@
         .filter(Boolean);
       return Array.from(new Set(tokens)).map(t => "#" + t);
     }
+
+    /* VIEW ANY USER PROFILE */
+    window.openUserProfile = (userId) => {
+      const target = state.users.find(u => u.id === userId);
+      const current = me();
+      if (!target || !current) return;
+      viewedProfileId = userId;
+
+      const iFollow = (current.followingList || []).includes(target.id);
+      const mut = isMutual(current, target.id);
+      const userReels = state.reels.filter(r => r.authorId === target.id);
+      const followersCount = (target.followersList || []).length;
+      const followingCount = (target.followingList || []).length;
+
+      document.getElementById("userProfileSheet").innerHTML = `
+        <div class="profile-top">
+          <div class="pfp-circle-wrap">
+            <div class="pfp-circle">${target.pfp ? `<img src="${escAttr(target.pfp)}" />` : esc(target.name[0]?.toUpperCase() || "U")}</div>
+          </div>
+          <div class="stats-row">
+            <div class="stat-box"><strong>${userReels.length}</strong><span>Reels</span></div>
+            <div class="stat-box"><strong>${followersCount}</strong><span>Followers</span></div>
+            <div class="stat-box"><strong>${followingCount}</strong><span>Following</span></div>
+          </div>
+        </div>
+        <div class="bio-block">
+          <div class="bio-name">${esc(target.name)} <span class="bio-handle">@${esc(target.username)}</span></div>
+          <div class="bio-text">${esc(target.bio || "No bio yet.")}</div>
+          <div class="meta-chips">
+            <span class="meta-chip">⚧ ${esc(target.gender)}</span>
+            ${target.dob ? `<span class="meta-chip">🎂 ${getAge(target.dob)} yrs</span>` : ""}
+            <span class="${mut ? "mutual-badge" : "not-mutual-badge"}">${mut ? "Mutual" : "Not Mutual"}</span>
+          </div>
+        </div>
+        ${target.id !== current.id ? `
+          <div class="profile-btns">
+            <button class="${iFollow ? "btn-edit" : "primary-btn"}" onclick="toggleFollowUser('${target.id}')">${iFollow ? "Following" : "Follow"}</button>
+            <button class="btn-edit" onclick="closeModal(); startDmWith('${target.id}')">Message</button>
+          </div>
+        ` : ""}
+        <div class="section-label">Reels (${userReels.length})</div>
+        <div class="reels-grid">
+          ${userReels.length ? userReels.map(renderReelCard).join("") : `<div style="color:var(--muted);font-size:13px;">No reels by this user.</div>`}
+        </div>
+      `;
+      document.getElementById("userProfileModal").classList.add("show");
+    };
+
+    window.openChatPeerProfile = () => {
+      const chat = currentChat();
+      const user = me();
+      if (!chat || !user || chat.type !== "dm") return;
+      const peerId = chat.members.find(id => id !== user.id);
+      if (peerId) openUserProfile(peerId);
+    };
 
     /* NOTIFICATIONS */
     window.openNotificationsModal = () => {
@@ -827,6 +889,7 @@
       await save();
       render();
       if (state.activeChatId) renderFullChat();
+      if (viewedProfileId === targetId) openUserProfile(targetId);
     };
 
     window.toggleFollowPeerFromChat = async () => {
@@ -867,7 +930,7 @@
 
       document.getElementById("fcTitle").textContent = chat.title;
       const memberNames = chat.members.map(id => state.users.find(u => u.id === id)?.name || "").filter(Boolean).join(", ");
-      document.getElementById("fcSub").textContent = chat.type === "group" ? `Group • ${memberNames}` : "Direct Message";
+      document.getElementById("fcSub").textContent = chat.type === "group" ? `Group • ${memberNames}` : "Tap for profile";
       document.getElementById("fcPollBtn").style.display = chat.type === "group" ? "inline-block" : "none";
 
       const peerId = chat.type === "dm" ? chat.members.find(id => id !== user.id) : null;
@@ -951,7 +1014,7 @@
 
         return `
           <div class="msg-row ${isMe ? "me" : "other"}">
-            ${chat.type === "group" && !isMe ? `<div class="msg-sender">${esc(m.senderName)}</div>` : ""}
+            ${chat.type === "group" && !isMe ? `<div class="msg-sender" onclick="openUserProfile('${m.senderId}')">${esc(m.senderName)}</div>` : ""}
             <div class="bubble" onclick="openMsgMenu('${m.id}')">${body}</div>
             ${reactionsHtml}
           </div>
@@ -1274,6 +1337,7 @@
     window.switchTab = async (tab) => { state.activeTab = tab; await save(); render(); };
     window.closeModal = (e) => {
       if (!e || e.target.classList.contains("modal-bg")) {
+        viewedProfileId = null;
         document.querySelectorAll(".modal-bg").forEach(m => m.classList.remove("show"));
       }
     };
@@ -1290,7 +1354,7 @@
         <div class="reel-card">
           ${mediaHtml}
           <strong style="font-size:13px;">${esc(r.title)}</strong>
-          <span style="font-size:11px;color:var(--muted);">@${esc(r.username || r.author)}</span>
+          <span style="font-size:11px;color:var(--muted);cursor:pointer;" onclick="openUserProfile('${r.authorId}')">@${esc(r.username || r.author)}</span>
           ${tags.length ? `<div class="tags-wrap">${tags.map(t => `<span class="tag-pill" onclick="applyTagSearch('${escAttr(t)}')">${esc(t)}</span>`).join("")}</div>` : ""}
         </div>
       `;
@@ -1432,11 +1496,11 @@
               const mut = isMutual(user, u.id);
               return `
                 <div class="chat-row-item">
-                  <div onclick="startDmWith('${u.id}')">
+                  <div onclick="openUserProfile('${u.id}')">
                     <strong>${esc(u.name)}</strong> <span style="color:var(--muted);">@${esc(u.username)}</span>
-                    <div class="row-sub">${mut ? "Mutual Follow • DM unlocked" : "Mutual follow required for DM"}</div>
+                    <div class="row-sub">${mut ? "Mutual Follow • Tap for profile" : "Tap for profile • Mutual follow required for DM"}</div>
                   </div>
-                  <button class="${iFollow ? "secondary-pill-btn" : "action-pill-btn"}" onclick="toggleFollowUser('${u.id}')">
+                  <button class="${iFollow ? "secondary-pill-btn" : "action-pill-btn"}" onclick="event.stopPropagation(); toggleFollowUser('${u.id}')">
                     ${iFollow ? "Following" : "Follow"}
                   </button>
                 </div>
