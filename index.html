@@ -2688,6 +2688,55 @@
     }
   });
 </script>
+<script>
+  window.switchAuthMode = function (mode) {
+    const loginForm = document.getElementById('login-form');
+    const signupForm = document.getElementById('signup-form');
+    if (!loginForm || !signupForm) return;
+    if (mode === 'signup') {
+      loginForm.classList.add('hidden');
+      signupForm.classList.remove('hidden');
+    } else {
+      signupForm.classList.add('hidden');
+      loginForm.classList.remove('hidden');
+    }
+  };
+
+  window.toggleTheme = function () {
+    document.documentElement.classList.toggle('dark');
+  };
+
+  document.addEventListener('DOMContentLoaded', function () {
+    const loginForm = document.getElementById('login-form');
+    const signupForm = document.getElementById('signup-form');
+
+    if (loginForm) {
+      loginForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const email = (document.getElementById('login-email')?.value || '').trim();
+        const pass = document.getElementById('login-password')?.value || '';
+        if (typeof window.__rimuruLogin === 'function') {
+          window.__rimuruLogin(email, pass);
+        } else {
+          alert('Auth module abhi load nahi hua. Email: ' + email);
+        }
+      });
+    }
+
+    if (signupForm) {
+      signupForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const email = (document.getElementById('signup-email')?.value || '').trim();
+        const pass = document.getElementById('signup-password')?.value || '';
+        if (typeof window.__rimuruSignup === 'function') {
+          window.__rimuruSignup(email, pass);
+        } else {
+          alert('Auth module abhi load nahi hua. Email: ' + email);
+        }
+      });
+    }
+  });
+</script>
 
 </body>
   </html>
