@@ -441,8 +441,7 @@
       onSnapshot,
       serverTimestamp
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-    const firebaseConfig = {
+const firebaseConfig = {
       apiKey: "AIzaSyDEhuHLSnG1bHdhYs-_vgyhN3ZiYpgGwN8",
       authDomain: "rimurugram.firebaseapp.com",
       projectId: "rimurugram",
@@ -452,6 +451,7 @@
       measurementId: "G-5WM4PT44HL"
     };
 
+    
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
