@@ -263,6 +263,12 @@
       width: 100%; height: 145px; border-radius: 10px; object-fit: cover;
       background: var(--card); display: flex; align-items: center; justify-content: center;
     }
+    .reel-engagement-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
+    .reel-eng-btn {
+      background: var(--card); border: 1px solid var(--border); color: var(--text);
+      padding: 4px 8px; border-radius: 8px; font-size: 11px; font-weight: 600; cursor: pointer;
+    }
+    .reel-eng-btn.liked { border-color: #f43f5e; color: #f43f5e; background: rgba(244, 63, 94, 0.12); }
     .reel-footer-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: auto; }
     .reel-share-btn {
       background: var(--card); border: 1px solid var(--border); color: var(--text);
@@ -272,6 +278,10 @@
     .tag-pill {
       background: var(--accent-soft); color: var(--accent); font-size: 11px; font-weight: 600;
       padding: 2px 7px; border-radius: 999px; cursor: pointer;
+    }
+    .comment-item {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 8px 10px; display: flex; flex-direction: column; gap: 3px; font-size: 12px;
     }
 
     /* REEL SHARE SHEET (INSTA STYLE) */
@@ -559,6 +569,23 @@
       <div class="modal-sheet" id="reelShareSheet" onclick="event.stopPropagation()"></div>
     </div>
 
+    <!-- REEL COMMENTS MODAL -->
+    <div class="modal-bg" id="reelCommentsModal" onclick="closeModal(event)">
+      <div class="modal-sheet" id="reelCommentsSheet" onclick="event.stopPropagation()"></div>
+    </div>
+
+    <!-- DELETE ACCOUNT MODAL (PASSWORD CONFIRMATION) -->
+    <div class="modal-bg" id="deleteAccountModal" onclick="closeModal(event)">
+      <div class="modal-sheet" onclick="event.stopPropagation()">
+        <h3>Delete Rimurugram Account</h3>
+        <div style="font-size:12px;color:var(--muted);">Enter your account password to permanently delete your Rimurugram account.</div>
+        <input type="password" id="deleteAccPassword" placeholder="Enter your password" onkeydown="if(event.key==='Enter') confirmDeleteAccount()" />
+        <div class="error-msg" id="deleteAccError"></div>
+        <button class="btn-logout" onclick="confirmDeleteAccount()">🗑️ Permanently Delete Account</button>
+        <button class="btn-edit" onclick="closeModal()">Cancel</button>
+      </div>
+    </div>
+
     <!-- FULL SCREEN USER PROFILE PAGE -->
     <div class="fullscreen-profile" id="fullProfileView">
       <div class="fp-header">
@@ -743,7 +770,7 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
-    const docRef = doc(db, "rimurugram", "state_full_v19");
+    const docRef = doc(db, "rimurugram", "state_full_v20");
 
     const INIT_STATE = {
       mode: "dark",
@@ -761,7 +788,7 @@
       chats: []
     };
 
-    let state = JSON.parse(localStorage.getItem("rimurugram_full_v19")) || structuredClone(INIT_STATE);
+    let state = JSON.parse(localStorage.getItem("rimurugram_full_v20")) || structuredClone(INIT_STATE);
     let selectedGender = "Male";
     let tempPfp = "";
     let tempReelData = { src: "", kind: "" };
@@ -770,6 +797,7 @@
     let replyDraft = null;
     let selectedMsgId = null;
     let sharingReelId = null;
+    let commentingReelId = null;
     let shareFilterQuery = "";
     let searchQuery = "";
     let viewedProfileId = null;
@@ -778,14 +806,14 @@
     let suppressNextClick = false;
 
     async function save() {
-      localStorage.setItem("rimurugram_full_v19", JSON.stringify(state));
+      localStorage.setItem("rimurugram_full_v20", JSON.stringify(state));
       try { await setDoc(docRef, state, { merge: true }); } catch {}
     }
 
     onSnapshot(docRef, (snap) => {
       if (snap.exists()) {
         const remote = snap.data();
-        if (Array.isArray(remote.users) && remote.users.length > 0) {
+        if (Array.isArray(remote.users)) {
           const keepChat = state.activeChatId;
           const keepTab = state.activeTab;
           const keepUser = state.currentUserId;
@@ -796,10 +824,13 @@
             activeTab: keepTab,
             activeChatId: keepChat
           };
-          localStorage.setItem("rimurugram_full_v19", JSON.stringify(state));
+          localStorage.setItem("rimurugram_full_v20", JSON.stringify(state));
           render();
           if (state.activeChatId) renderFullChat();
           if (viewedProfileId) renderFullProfile(viewedProfileId);
+          if (commentingReelId && document.getElementById("reelCommentsModal").classList.contains("show")) {
+            renderReelCommentsSheet();
+          }
         }
       }
     });
@@ -841,6 +872,148 @@
         .filter(Boolean);
       return Array.from(new Set(tokens)).map(t => "#" + t);
     }
+
+    /* REEL LIKE & COMMENTS */
+    window.toggleReelLike = async (reelId) => {
+      const user = me();
+      const reel = state.reels.find(r => r.id === reelId);
+      if (!user || !reel) return;
+      reel.likes = reel.likes || [];
+      if (reel.likes.includes(user.id)) {
+        reel.likes = reel.likes.filter(id => id !== user.id);
+      } else {
+        reel.likes.push(user.id);
+      }
+      await save();
+      render();
+      if (viewedProfileId) renderFullProfile(viewedProfileId);
+    };
+
+    window.openReelCommentsModal = (reelId) => {
+      commentingReelId = reelId;
+      renderReelCommentsSheet();
+      document.getElementById("reelCommentsModal").classList.add("show");
+      setTimeout(() => document.getElementById("reelCommentInput")?.focus(), 50);
+    };
+
+    function renderReelCommentsSheet() {
+      const reel = state.reels.find(r => r.id === commentingReelId);
+      if (!reel) return;
+      const comments = reel.comments || [];
+
+      document.getElementById("reelCommentsSheet").innerHTML = `
+        <div class="inbox-top">
+          <div>
+            <strong>Comments (${comments.length})</strong>
+            <div class="row-sub">${esc(reel.title)}</div>
+          </div>
+          <button class="secondary-pill-btn" onclick="closeModal()">Close</button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;max-height:240px;overflow-y:auto;">
+          ${comments.length ? comments.map(c => `
+            <div class="comment-item">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                <strong style="cursor:pointer;color:var(--accent);" onclick="closeModal(); openUserProfile('${escAttr(c.userId || "")}')">@${esc(c.username || c.name || "user")}</strong>
+                <span style="font-size:10px;color:var(--muted);">${esc(c.time || "")}</span>
+              </div>
+              <div>${esc(c.text)}</div>
+            </div>
+          `).join("") : `<div style="color:var(--muted);font-size:12px;">No comments yet. Be the first to comment!</div>`}
+        </div>
+        <div style="display:flex;gap:8px;">
+          <input type="text" id="reelCommentInput" placeholder="Write a comment..." onkeydown="if(event.key==='Enter') postReelComment()" />
+          <button class="primary-btn" style="padding:10px 14px;" onclick="postReelComment()">Post</button>
+        </div>
+      `;
+    }
+
+    window.postReelComment = async () => {
+      const user = me();
+      const reel = state.reels.find(r => r.id === commentingReelId);
+      const inp = document.getElementById("reelCommentInput");
+      const text = inp?.value.trim();
+      if (!user || !reel || !text) return;
+
+      reel.comments = reel.comments || [];
+      reel.comments.push({
+        id: "cmt_" + Date.now(),
+        userId: user.id,
+        username: user.username,
+        name: user.name,
+        text,
+        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      });
+
+      if (inp) inp.value = "";
+      await save();
+      renderReelCommentsSheet();
+      render();
+      if (viewedProfileId) renderFullProfile(viewedProfileId);
+    };
+
+    /* DELETE RIMURUGRAM ACCOUNT WITH PASSWORD */
+    window.openDeleteAccountModal = () => {
+      const errEl = document.getElementById("deleteAccError");
+      const pwdInp = document.getElementById("deleteAccPassword");
+      if (errEl) errEl.textContent = "";
+      if (pwdInp) pwdInp.value = "";
+      document.getElementById("deleteAccountModal").classList.add("show");
+      setTimeout(() => pwdInp?.focus(), 50);
+    };
+
+    window.confirmDeleteAccount = async () => {
+      const user = me();
+      const pwdInp = document.getElementById("deleteAccPassword");
+      const errEl = document.getElementById("deleteAccError");
+      if (!user || !pwdInp || !errEl) return;
+
+      const enteredPwd = pwdInp.value;
+      if (!enteredPwd) {
+        errEl.textContent = "Please enter your password.";
+        return;
+      }
+      if (enteredPwd !== user.password) {
+        errEl.textContent = "Incorrect password. Account was not deleted.";
+        return;
+      }
+
+      const delId = user.id;
+      state.users = state.users.filter(u => u.id !== delId);
+      state.users.forEach(u => {
+        u.followingList = (u.followingList || []).filter(id => id !== delId);
+        u.followersList = (u.followersList || []).filter(id => id !== delId);
+        u.notifications = (u.notifications || []).filter(n => n.fromUserId !== delId);
+      });
+
+      state.reels = (state.reels || [])
+        .filter(r => r.authorId !== delId)
+        .map(r => ({
+          ...r,
+          likes: (r.likes || []).filter(id => id !== delId),
+          comments: (r.comments || []).filter(c => c.userId !== delId)
+        }));
+
+      state.stories = (state.stories || []).filter(s => s.userId !== delId);
+      state.blockedUsers = (state.blockedUsers || []).filter(id => id !== delId);
+      if (state.nicknames && state.nicknames[delId]) delete state.nicknames[delId];
+
+      state.chats = (state.chats || [])
+        .map(c => ({
+          ...c,
+          members: (c.members || []).filter(id => id !== delId)
+        }))
+        .filter(c => c.type === "group" ? (c.members || []).length > 0 : (c.members || []).length >= 2);
+
+      state.currentUserId = null;
+      state.activeChatId = null;
+      viewedProfileId = null;
+      document.getElementById("fullChatView").classList.remove("open");
+      document.getElementById("fullProfileView").classList.remove("open");
+      closeModal();
+
+      await save();
+      render();
+    };
 
     /* GLOBAL LIGHT / DARK MODE (OUTSIDE CHATS) */
     window.toggleLightDarkMode = async () => {
@@ -1432,7 +1605,9 @@
         title: caption,
         hashtags: tags,
         mediaSrc: tempReelData.src || "",
-        kind: tempReelData.kind || "text"
+        kind: tempReelData.kind || "text",
+        likes: [],
+        comments: []
       });
       state.activeTab = "reels";
       closeModal();
@@ -2125,6 +2300,10 @@
     }
 
     function renderReelCard(r) {
+      const currentUser = me();
+      const likes = Array.isArray(r.likes) ? r.likes : [];
+      const comments = Array.isArray(r.comments) ? r.comments : [];
+      const isLiked = currentUser ? likes.includes(currentUser.id) : false;
       const tags = Array.isArray(r.hashtags) ? r.hashtags : [];
       const mediaHtml = r.kind === "video" && r.mediaSrc
         ? `<video class="reel-media" src="${escAttr(r.mediaSrc)}" controls></video>`
@@ -2134,6 +2313,10 @@
           ${mediaHtml}
           <strong style="font-size:13px;">${esc(r.title)}</strong>
           ${tags.length ? `<div class="tags-wrap">${tags.map(t => `<span class="tag-pill" onclick="applyTagSearch('${escAttr(t)}')">${esc(t)}</span>`).join("")}</div>` : ""}
+          <div class="reel-engagement-row">
+            <button class="reel-eng-btn ${isLiked ? "liked" : ""}" onclick="toggleReelLike('${r.id}')">${isLiked ? "❤️" : "🤍"} ${likes.length}</button>
+            <button class="reel-eng-btn" onclick="openReelCommentsModal('${r.id}')">💬 ${comments.length}</button>
+          </div>
           <div class="reel-footer-row">
             <span style="font-size:11px;color:var(--accent);cursor:pointer;" onclick="openUserProfile('${r.authorId}')">@${esc(r.username || r.author)}</span>
             <button class="reel-share-btn" onclick="openReelShareModal('${r.id}')">📤 Share</button>
@@ -2208,6 +2391,7 @@
               <button class="btn-edit" onclick="openEditProfile()">Edit Profile & PFP</button>
               <button class="btn-logout" onclick="logoutAccount()">↪ Log Out</button>
             </div>
+            <button class="btn-logout" onclick="openDeleteAccountModal()">🗑️ Delete Account</button>
             <div class="inbox-top">
               <h3 style="font-size:15px;">Your Reels</h3>
               <button class="action-pill-btn" onclick="openUploadReelModal()">+ Upload Reel</button>
