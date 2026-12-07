@@ -770,25 +770,35 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
-    const docRef = doc(db, "rimurugram", "state_full_v20");
+    const docRef = doc(db, "rimurugram", "state_full_v21");
 
-    const INIT_STATE = {
-      mode: "dark",
-      chatThemes: {},
-      activeTab: "profile",
-      activeChatId: null,
-      currentUserId: null,
-      blockedUsers: [],
-      mutedChats: [],
-      nicknames: {},
-      dismissedSuggested: [],
+    const SESSION_KEY = "rimurugram_session_v21";
+    const CACHE_KEY = "rimurugram_full_v21";
+
+    const SHARED_INIT_STATE = {
       users: [],
       reels: [],
       stories: [],
       chats: []
     };
 
-    let state = JSON.parse(localStorage.getItem("rimurugram_full_v20")) || structuredClone(INIT_STATE);
+    let cachedData = JSON.parse(localStorage.getItem(CACHE_KEY)) || {};
+    let state = {
+      mode: cachedData.mode || "dark",
+      chatThemes: cachedData.chatThemes || {},
+      activeTab: cachedData.activeTab || "profile",
+      activeChatId: null,
+      currentUserId: localStorage.getItem(SESSION_KEY) || null,
+      blockedUsers: cachedData.blockedUsers || [],
+      mutedChats: cachedData.mutedChats || [],
+      nicknames: cachedData.nicknames || {},
+      dismissedSuggested: cachedData.dismissedSuggested || [],
+      users: Array.isArray(cachedData.users) ? cachedData.users : [],
+      reels: Array.isArray(cachedData.reels) ? cachedData.reels : [],
+      stories: Array.isArray(cachedData.stories) ? cachedData.stories : [],
+      chats: Array.isArray(cachedData.chats) ? cachedData.chats : []
+    };
+
     let selectedGender = "Male";
     let tempPfp = "";
     let tempReelData = { src: "", kind: "" };
@@ -805,26 +815,72 @@
     let touchMoved = false;
     let suppressNextClick = false;
 
+    function setDeviceSessionUser(uid) {
+      state.currentUserId = uid || null;
+      if (uid) {
+        localStorage.setItem(SESSION_KEY, uid);
+      } else {
+        localStorage.removeItem(SESSION_KEY);
+      }
+    }
+
     async function save() {
-      localStorage.setItem("rimurugram_full_v20", JSON.stringify(state));
-      try { await setDoc(docRef, state, { merge: true }); } catch {}
+      localStorage.setItem(CACHE_KEY, JSON.stringify({
+        mode: state.mode,
+        chatThemes: state.chatThemes,
+        activeTab: state.activeTab,
+        blockedUsers: state.blockedUsers,
+        mutedChats: state.mutedChats,
+        nicknames: state.nicknames,
+        dismissedSuggested: state.dismissedSuggested,
+        users: state.users,
+        reels: state.reels,
+        stories: state.stories,
+        chats: state.chats
+      }));
+
+      // Only shared entities go to Firestore — NEVER currentUserId!
+      try {
+        await setDoc(docRef, {
+          users: state.users,
+          reels: state.reels,
+          stories: state.stories,
+          chats: state.chats
+        }, { merge: true });
+      } catch {}
     }
 
     onSnapshot(docRef, (snap) => {
       if (snap.exists()) {
         const remote = snap.data();
         if (Array.isArray(remote.users)) {
-          const keepChat = state.activeChatId;
-          const keepTab = state.activeTab;
-          const keepUser = state.currentUserId;
-          state = {
-            ...structuredClone(INIT_STATE),
-            ...remote,
-            currentUserId: keepUser || remote.currentUserId,
-            activeTab: keepTab,
-            activeChatId: keepChat
-          };
-          localStorage.setItem("rimurugram_full_v20", JSON.stringify(state));
+          state.users = remote.users;
+          state.reels = Array.isArray(remote.reels) ? remote.reels : [];
+          state.stories = Array.isArray(remote.stories) ? remote.stories : [];
+          state.chats = Array.isArray(remote.chats) ? remote.chats : [];
+
+          // Keep device-local session; clear only if that user was deleted
+          const localUid = localStorage.getItem(SESSION_KEY);
+          if (localUid && state.users.some(u => u.id === localUid)) {
+            state.currentUserId = localUid;
+          } else {
+            setDeviceSessionUser(null);
+          }
+
+          localStorage.setItem(CACHE_KEY, JSON.stringify({
+            mode: state.mode,
+            chatThemes: state.chatThemes,
+            activeTab: state.activeTab,
+            blockedUsers: state.blockedUsers,
+            mutedChats: state.mutedChats,
+            nicknames: state.nicknames,
+            dismissedSuggested: state.dismissedSuggested,
+            users: state.users,
+            reels: state.reels,
+            stories: state.stories,
+            chats: state.chats
+          }));
+
           render();
           if (state.activeChatId) renderFullChat();
           if (viewedProfileId) renderFullProfile(viewedProfileId);
@@ -1004,7 +1060,7 @@
         }))
         .filter(c => c.type === "group" ? (c.members || []).length > 0 : (c.members || []).length >= 2);
 
-      state.currentUserId = null;
+      setDeviceSessionUser(null);
       state.activeChatId = null;
       viewedProfileId = null;
       document.getElementById("fullChatView").classList.remove("open");
@@ -1553,9 +1609,58 @@
       render();
     };
 
+    function getSearchResultsHtml(user) {
+      const q = searchQuery;
+      const qNoAt = q.replace(/^@+/, "");
+      const matchedUsers = state.users
+        .filter(u => u.id !== user.id)
+        .filter(u => !qNoAt || u.name.toLowerCase().includes(qNoAt) || u.username.toLowerCase().includes(qNoAt) || displayNameForUser(u).toLowerCase().includes(qNoAt));
+
+      const matchedReels = state.reels.filter(r => {
+        if (!q) return true;
+        const inTitle = (r.title || "").toLowerCase().includes(q);
+        const inAuthor = (r.username || r.author || "").toLowerCase().includes(qNoAt);
+        const inTags = (r.hashtags || []).some(t => t.toLowerCase().includes(q) || t.toLowerCase().includes(q.replace(/^#+/, "")));
+        return inTitle || inAuthor || inTags;
+      });
+
+      return `
+        <div class="section-label">Reels & Edits (${matchedReels.length})</div>
+        ${matchedReels.length
+          ? `<div class="reels-grid">${matchedReels.map(renderReelCard).join("")}</div>`
+          : `<div style="color:var(--muted);font-size:13px;">${q ? `No reels matched "${esc(searchQuery)}".` : "No reels yet. Tap + Upload Reel to add one with hashtags."}</div>`
+        }
+
+        <div class="section-label">People (${matchedUsers.length})</div>
+        ${matchedUsers.length ? matchedUsers.map(u => {
+          const iFollow = (user.followingList || []).includes(u.id);
+          const theyFollowMe = (u.followingList || []).includes(user.id);
+          const mut = isMutual(user, u.id);
+          const btnLabel = iFollow ? "Following" : (theyFollowMe ? "Follow Back" : "Follow");
+          return `
+            <div class="chat-row-item">
+              <div onclick="openUserProfile('${u.id}')">
+                <strong>${esc(displayNameForUser(u))}</strong> <span style="color:var(--accent);cursor:pointer;">@${esc(u.username)}</span>
+                <div class="row-sub">${mut ? "Mutual Follow • Tap for profile" : "Tap for profile • Mutual follow required for DM"}</div>
+              </div>
+              <button class="${iFollow ? "secondary-pill-btn" : "action-pill-btn"}" onclick="event.stopPropagation(); toggleFollowUser('${u.id}')">
+                ${btnLabel}
+              </button>
+            </div>
+          `;
+        }).join("") : `<div style="color:var(--muted);font-size:13px;">${qNoAt ? "No matching users found." : "No other accounts registered yet."}</div>`}
+      `;
+    }
+
     window.onSearchInput = (val) => {
       searchQuery = val.trim().toLowerCase();
-      render();
+      const user = me();
+      const resultsEl = document.getElementById("searchResultsArea");
+      if (user && resultsEl) {
+        resultsEl.innerHTML = getSearchResultsHtml(user);
+      } else {
+        render();
+      }
     };
 
     window.applyTagSearch = async (tag) => {
@@ -1660,7 +1765,7 @@
         bio: "", pfp: "", followingList: [], followersList: [], notifications: []
       };
       state.users.push(u);
-      state.currentUserId = u.id;
+      setDeviceSessionUser(u.id);
       errEl.textContent = "";
       document.getElementById("signupForm").reset();
       await save();
@@ -1677,7 +1782,7 @@
         errEl.textContent = "Invalid username/Gmail or password.";
         return;
       }
-      state.currentUserId = found.id;
+      setDeviceSessionUser(found.id);
       errEl.textContent = "";
       document.getElementById("loginForm").reset();
       await save();
@@ -1691,7 +1796,7 @@
     };
 
     window.logoutAccount = async () => {
-      state.currentUserId = null;
+      setDeviceSessionUser(null);
       state.activeChatId = null;
       closeFullProfile();
       await save();
@@ -2436,20 +2541,6 @@
           </div>
         `;
       } else if (state.activeTab === "search") {
-        const q = searchQuery;
-        const qNoAt = q.replace(/^@+/, "");
-        const matchedUsers = state.users
-          .filter(u => u.id !== user.id)
-          .filter(u => !qNoAt || u.name.toLowerCase().includes(qNoAt) || u.username.toLowerCase().includes(qNoAt) || displayNameForUser(u).toLowerCase().includes(qNoAt));
-
-        const matchedReels = state.reels.filter(r => {
-          if (!q) return true;
-          const inTitle = (r.title || "").toLowerCase().includes(q);
-          const inAuthor = (r.username || r.author || "").toLowerCase().includes(qNoAt);
-          const inTags = (r.hashtags || []).some(t => t.toLowerCase().includes(q) || t.toLowerCase().includes(q.replace(/^#+/, "")));
-          return inTitle || inAuthor || inTags;
-        });
-
         content.innerHTML = `
           <div class="inbox-wrap">
             <h2>Search People & Edits</h2>
@@ -2460,31 +2551,9 @@
               value="${escAttr(searchQuery)}"
               oninput="onSearchInput(this.value)"
             />
-
-            <div class="section-label">Reels & Edits (${matchedReels.length})</div>
-            ${matchedReels.length
-              ? `<div class="reels-grid">${matchedReels.map(renderReelCard).join("")}</div>`
-              : `<div style="color:var(--muted);font-size:13px;">${q ? `No reels matched "${esc(searchQuery)}".` : "No reels yet. Tap + Upload Reel to add one with hashtags."}</div>`
-            }
-
-            <div class="section-label">People (${matchedUsers.length})</div>
-            ${matchedUsers.length ? matchedUsers.map(u => {
-              const iFollow = (user.followingList || []).includes(u.id);
-              const theyFollowMe = (u.followingList || []).includes(user.id);
-              const mut = isMutual(user, u.id);
-              const btnLabel = iFollow ? "Following" : (theyFollowMe ? "Follow Back" : "Follow");
-              return `
-                <div class="chat-row-item">
-                  <div onclick="openUserProfile('${u.id}')">
-                    <strong>${esc(displayNameForUser(u))}</strong> <span style="color:var(--accent);cursor:pointer;">@${esc(u.username)}</span>
-                    <div class="row-sub">${mut ? "Mutual Follow • Tap for profile" : "Tap for profile • Mutual follow required for DM"}</div>
-                  </div>
-                  <button class="${iFollow ? "secondary-pill-btn" : "action-pill-btn"}" onclick="event.stopPropagation(); toggleFollowUser('${u.id}')">
-                    ${btnLabel}
-                  </button>
-                </div>
-              `;
-            }).join("") : `<div style="color:var(--muted);font-size:13px;">${qNoAt ? "No matching users found." : "No other accounts registered yet."}</div>`}
+            <div id="searchResultsArea">
+              ${getSearchResultsHtml(user)}
+            </div>
           </div>
         `;
       } else {
