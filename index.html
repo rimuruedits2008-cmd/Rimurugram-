@@ -123,6 +123,7 @@
     .acc-item strong { display: block; font-size: 14px; }
     .acc-item span { font-size: 12px; color: var(--muted); }
     .error-msg { color: var(--danger-text); font-size: 12px; min-height: 14px; }
+    .ok-msg { color: var(--badge-text); font-size: 12px; min-height: 14px; }
 
     /* TOPBAR */
     .topbar {
@@ -175,6 +176,58 @@
     .story-label {
       width: 72px; text-align: center; font-size: 11px; color: var(--text);
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    /* INSTAGRAM-LIKE STORY VIEWER CARD */
+    .ig-story-card {
+      background: #090b0f; border: 1px solid var(--border); border-radius: 16px;
+      padding: 12px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .ig-story-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .ig-story-user {
+      display: flex; align-items: center; gap: 8px; min-width: 0;
+    }
+    .ig-story-avatar {
+      width: 36px; height: 36px; border-radius: 50%; background: var(--card); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--accent); overflow: hidden; flex-shrink: 0;
+    }
+    .ig-story-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .ig-story-stage {
+      border-radius: 14px; overflow: hidden; border: 1px solid var(--border);
+      background: linear-gradient(160deg, #1b1118, #0f172a);
+      display: flex; flex-direction: column;
+    }
+    .ig-story-quote-banner {
+      background: #ffffff; color: #0f172a; padding: 14px 12px;
+      text-align: center; font-size: 15px; font-weight: 800; line-height: 1.35;
+    }
+    .ig-story-media-box {
+      width: 100%; min-height: 190px; max-height: 250px;
+      background: #111622; display: flex; align-items: center; justify-content: center;
+      position: relative; overflow: hidden;
+    }
+    .ig-story-media-box img, .ig-story-media-box video {
+      width: 100%; max-height: 250px; object-fit: cover; display: block;
+    }
+    .ig-story-text-only {
+      padding: 28px 16px; text-align: center; font-size: 18px; font-weight: 700;
+      line-height: 1.45; color: #ffffff;
+    }
+    .ig-story-meta-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .ig-stat-pill {
+      background: var(--card); border: 1px solid var(--border); color: var(--text);
+      padding: 6px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .ig-stat-pill.liked {
+      border-color: #f43f5e; color: #f43f5e; background: rgba(244, 63, 94, 0.14);
+    }
+    .ig-insight-box {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px; display: flex; flex-direction: column; gap: 6px; font-size: 12px;
     }
 
     /* SUGGESTED FOR YOU CAROUSEL */
@@ -254,30 +307,41 @@
     .btn-edit { background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 10px; border-radius: 10px; font-weight: 600; font-size: 13px; cursor: pointer; }
     .btn-logout { background: var(--danger-bg); border: 1px solid rgba(251, 113, 133, 0.35); color: var(--danger-text); padding: 10px; border-radius: 10px; font-weight: 600; font-size: 13px; cursor: pointer; }
 
-    .reels-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    /* INSTAGRAM-LIKE LARGE FULL-WIDTH POST / REEL CARDS */
+    .reels-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
     .reel-card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
-      padding: 10px; display: flex; flex-direction: column; gap: 7px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 12px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .reel-card-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .reel-card-author {
+      display: flex; align-items: center; gap: 8px; cursor: pointer; min-width: 0;
+    }
+    .reel-mini-avatar {
+      width: 34px; height: 34px; border-radius: 50%; background: var(--card); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: var(--accent); flex-shrink: 0;
     }
     .reel-media {
-      width: 100%; height: 145px; border-radius: 10px; object-fit: cover;
-      background: var(--card); display: flex; align-items: center; justify-content: center;
+      width: 100%; min-height: 270px; max-height: 360px; border-radius: 12px; object-fit: cover;
+      background: var(--card); display: flex; align-items: center; justify-content: center; font-size: 36px;
     }
-    .reel-engagement-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
+    .reel-engagement-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .reel-eng-btn {
       background: var(--card); border: 1px solid var(--border); color: var(--text);
-      padding: 4px 8px; border-radius: 8px; font-size: 11px; font-weight: 600; cursor: pointer;
+      padding: 6px 11px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer;
     }
     .reel-eng-btn.liked { border-color: #f43f5e; color: #f43f5e; background: rgba(244, 63, 94, 0.12); }
-    .reel-footer-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: auto; }
+    .reel-footer-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .reel-share-btn {
       background: var(--card); border: 1px solid var(--border); color: var(--text);
-      padding: 5px 9px; border-radius: 8px; font-size: 11px; font-weight: 600; cursor: pointer;
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer;
     }
-    .tags-wrap { display: flex; flex-wrap: wrap; gap: 5px; }
+    .tags-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
     .tag-pill {
-      background: var(--accent-soft); color: var(--accent); font-size: 11px; font-weight: 600;
-      padding: 2px 7px; border-radius: 999px; cursor: pointer;
+      background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 600;
+      padding: 3px 9px; border-radius: 999px; cursor: pointer;
     }
     .comment-item {
       background: var(--card); border: 1px solid var(--border); border-radius: 10px;
@@ -310,7 +374,7 @@
     }
 
     /* INBOX / SEARCH PEOPLE & REELS */
-    .inbox-wrap { padding: 14px; display: flex; flex-direction: column; gap: 11px; }
+    .inbox-wrap { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
     .inbox-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .inbox-top h2 { font-size: 17px; }
     .section-label { font-size: 13px; font-weight: 700; color: var(--muted); margin-top: 4px; }
@@ -330,8 +394,9 @@
     .chat-row-left { display: flex; align-items: center; gap: 11px; min-width: 0; }
     .row-avatar {
       width: 44px; height: 44px; border-radius: 50%; background: var(--card); border: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--accent); flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--accent); flex-shrink: 0; overflow: hidden;
     }
+    .row-avatar img { width: 100%; height: 100%; object-fit: cover; }
     .row-title { font-size: 14px; font-weight: 600; }
     .row-sub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 220px; }
 
@@ -528,11 +593,14 @@
           <label for="loginPassword">Password *</label>
           <input type="password" id="loginPassword" placeholder="Enter your password" required />
         </div>
+        <div style="display:flex;justify-content:flex-end;">
+          <button type="button" class="pill-btn" onclick="openForgotPasswordModal()">Forgot Password?</button>
+        </div>
         <div class="error-msg" id="loginError"></div>
         <button type="submit" class="primary-btn">Login</button>
       </form>
 
-      <div class="saved-accounts" id="savedAccountsBox"></div>
+      <div class="saved-accounts" id="savedAccountsBox" style="display:none;"></div>
     </div>
 
     <!-- MAIN SHELL -->
@@ -556,6 +624,66 @@
         <button class="nav-btn" id="navCreate" onclick="openCreateMenuModal()"><span class="plus-pill">+</span></button>
         <button class="nav-btn" id="navChats" onclick="switchTab('chats')">💬</button>
         <button class="nav-btn active" id="navProfile" onclick="switchTab('profile')">👤</button>
+      </div>
+    </div>
+
+    <!-- FORGOT PASSWORD OTP MODAL -->
+    <div class="modal-bg" id="forgotPasswordModal" onclick="closeModal(event)">
+      <div class="modal-sheet" onclick="event.stopPropagation()">
+        <h3>Reset Password via Email OTP</h3>
+        <input type="email" id="fpEmailInput" placeholder="Enter your registered Gmail ID" />
+        <button type="button" class="primary-btn" onclick="sendForgotOtp()">Send OTP to Email</button>
+        <div id="fpOtpNotice" class="ok-msg"></div>
+        <input type="text" id="fpOtpInput" placeholder="Enter 6-digit OTP" maxlength="6" />
+        <input type="password" id="fpNewPasswordInput" placeholder="Enter new password (min 6 chars)" />
+        <div id="fpError" class="error-msg"></div>
+        <button type="button" class="primary-btn" onclick="verifyOtpAndResetPassword()">Verify OTP & Set New Password</button>
+        <button type="button" class="btn-edit" onclick="closeModal()">Cancel</button>
+      </div>
+    </div>
+
+    <!-- PROFILE SETTINGS MODAL (PASSWORD CHANGE + YOUR ACTIVITY) -->
+    <div class="modal-bg" id="profileSettingsModal" onclick="closeModal(event)">
+      <div class="modal-sheet" onclick="event.stopPropagation()">
+        <div class="inbox-top">
+          <h3>Settings</h3>
+          <button class="secondary-pill-btn" onclick="closeModal()">Close</button>
+        </div>
+        <button class="btn-edit" onclick="openChangePasswordModal()">🔐 Change Password</button>
+        <button class="btn-edit" onclick="openYourActivityModal('likes')">📊 Your Activity (Likes & Comments)</button>
+      </div>
+    </div>
+
+    <!-- CHANGE PASSWORD MODAL -->
+    <div class="modal-bg" id="changePasswordModal" onclick="closeModal(event)">
+      <div class="modal-sheet" onclick="event.stopPropagation()">
+        <h3>Change Password</h3>
+        <input type="password" id="cpCurrentPassword" placeholder="Current password" />
+        <input type="password" id="cpNewPassword" placeholder="New password (min 6 chars)" />
+        <input type="password" id="cpConfirmPassword" placeholder="Confirm new password" />
+        <div id="cpError" class="error-msg"></div>
+        <div id="cpSuccess" class="ok-msg"></div>
+        <button type="button" class="primary-btn" onclick="submitChangePassword()">Update Password</button>
+        <button type="button" class="btn-edit" onclick="closeModal()">Cancel</button>
+      </div>
+    </div>
+
+    <!-- YOUR ACTIVITY MODAL (LIKES & COMMENTS) -->
+    <div class="modal-bg" id="yourActivityModal" onclick="closeModal(event)">
+      <div class="modal-sheet" id="yourActivitySheet" onclick="event.stopPropagation()"></div>
+    </div>
+
+    <!-- CREATE STORY MODAL -->
+    <div class="modal-bg" id="createStoryModal" onclick="closeModal(event)">
+      <div class="modal-sheet" onclick="event.stopPropagation()">
+        <h3>Add to Story</h3>
+        <input type="text" id="storyQuoteInput" placeholder="Top quote / headline (optional)" />
+        <input type="text" id="storyTextInput" placeholder="Write story text or caption..." />
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn-edit" style="flex:1;" onclick="publishTextStory('dark')">🌌 Dark Card</button>
+          <button type="button" class="btn-edit" style="flex:1;" onclick="publishTextStory('crimson')">🔥 Crimson Card</button>
+          <button type="button" class="primary-btn" style="flex:1;" onclick="publishTextStory('emerald')">Post Story</button>
+        </div>
       </div>
     </div>
 
@@ -717,6 +845,8 @@
       <div class="modal-sheet" onclick="event.stopPropagation()">
         <h3>Create Group & Add Members</h3>
         <input type="text" id="newGroupName" placeholder="Group Name" />
+        <input type="file" id="newGroupPfpFile" accept="image/*" onchange="onNewGroupPfpPick(event)" />
+        <input type="text" id="newGroupPfpUrl" placeholder="Or paste Group PFP image URL (optional)" />
         <div id="groupMemberList" style="display:flex;flex-direction:column;gap:8px;"></div>
         <button class="primary-btn" onclick="createGroupWithMembers()">Create Group</button>
       </div>
@@ -770,17 +900,10 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
-    const docRef = doc(db, "rimurugram", "state_full_v21");
+    const docRef = doc(db, "rimurugram", "state_full_v24");
 
-    const SESSION_KEY = "rimurugram_session_v21";
-    const CACHE_KEY = "rimurugram_full_v21";
-
-    const SHARED_INIT_STATE = {
-      users: [],
-      reels: [],
-      stories: [],
-      chats: []
-    };
+    const SESSION_KEY = "rimurugram_session_v24";
+    const CACHE_KEY = "rimurugram_full_v24";
 
     let cachedData = JSON.parse(localStorage.getItem(CACHE_KEY)) || {};
     let state = {
@@ -801,6 +924,7 @@
 
     let selectedGender = "Male";
     let tempPfp = "";
+    let tempGroupPfp = "";
     let tempReelData = { src: "", kind: "" };
     let mediaDraft = null;
     let selectedMemberIds = new Set();
@@ -808,12 +932,23 @@
     let selectedMsgId = null;
     let sharingReelId = null;
     let commentingReelId = null;
+    let viewingStoryId = null;
+    let showStoryInsightsList = false;
     let shareFilterQuery = "";
     let searchQuery = "";
     let viewedProfileId = null;
     let pressTimer = null;
     let touchMoved = false;
     let suppressNextClick = false;
+    let isSaving = false;
+    let activitySubTab = "likes";
+    let showLikedReelsDrawer = false;
+    let pendingOtpCode = "";
+    let pendingOtpEmail = "";
+
+    function hasOpenModal() {
+      return Boolean(document.querySelector(".modal-bg.show"));
+    }
 
     function setDeviceSessionUser(uid) {
       state.currentUserId = uid || null;
@@ -839,7 +974,7 @@
         chats: state.chats
       }));
 
-      // Only shared entities go to Firestore — NEVER currentUserId!
+      isSaving = true;
       try {
         await setDoc(docRef, {
           users: state.users,
@@ -848,46 +983,53 @@
           chats: state.chats
         }, { merge: true });
       } catch {}
+      setTimeout(() => { isSaving = false; }, 250);
     }
 
     onSnapshot(docRef, (snap) => {
-      if (snap.exists()) {
-        const remote = snap.data();
-        if (Array.isArray(remote.users)) {
-          state.users = remote.users;
-          state.reels = Array.isArray(remote.reels) ? remote.reels : [];
-          state.stories = Array.isArray(remote.stories) ? remote.stories : [];
-          state.chats = Array.isArray(remote.chats) ? remote.chats : [];
+      if (!snap.exists() || isSaving) return;
+      const remote = snap.data();
+      if (!Array.isArray(remote.users)) return;
 
-          // Keep device-local session; clear only if that user was deleted
-          const localUid = localStorage.getItem(SESSION_KEY);
-          if (localUid && state.users.some(u => u.id === localUid)) {
-            state.currentUserId = localUid;
-          } else {
-            setDeviceSessionUser(null);
-          }
+      state.users = remote.users;
+      state.reels = Array.isArray(remote.reels) ? remote.reels : [];
+      state.stories = Array.isArray(remote.stories) ? remote.stories : [];
+      state.chats = Array.isArray(remote.chats) ? remote.chats : [];
 
-          localStorage.setItem(CACHE_KEY, JSON.stringify({
-            mode: state.mode,
-            chatThemes: state.chatThemes,
-            activeTab: state.activeTab,
-            blockedUsers: state.blockedUsers,
-            mutedChats: state.mutedChats,
-            nicknames: state.nicknames,
-            dismissedSuggested: state.dismissedSuggested,
-            users: state.users,
-            reels: state.reels,
-            stories: state.stories,
-            chats: state.chats
-          }));
+      const localUid = localStorage.getItem(SESSION_KEY);
+      if (localUid && state.users.some(u => u.id === localUid)) {
+        state.currentUserId = localUid;
+      } else {
+        setDeviceSessionUser(null);
+      }
 
-          render();
-          if (state.activeChatId) renderFullChat();
-          if (viewedProfileId) renderFullProfile(viewedProfileId);
-          if (commentingReelId && document.getElementById("reelCommentsModal").classList.contains("show")) {
-            renderReelCommentsSheet();
-          }
-        }
+      localStorage.setItem(CACHE_KEY, JSON.stringify({
+        mode: state.mode,
+        chatThemes: state.chatThemes,
+        activeTab: state.activeTab,
+        blockedUsers: state.blockedUsers,
+        mutedChats: state.mutedChats,
+        nicknames: state.nicknames,
+        dismissedSuggested: state.dismissedSuggested,
+        users: state.users,
+        reels: state.reels,
+        stories: state.stories,
+        chats: state.chats
+      }));
+
+      if (state.activeChatId) renderFullChat();
+      if (viewedProfileId) renderFullProfile(viewedProfileId);
+      if (viewingStoryId && document.getElementById("storyModal").classList.contains("show")) {
+        renderStorySheet();
+      }
+      if (commentingReelId && document.getElementById("reelCommentsModal").classList.contains("show")) {
+        renderReelCommentsSheet();
+      }
+      if (document.getElementById("yourActivityModal").classList.contains("show")) {
+        renderYourActivitySheet();
+      }
+      if (!hasOpenModal()) {
+        render();
       }
     });
 
@@ -929,6 +1071,187 @@
       return Array.from(new Set(tokens)).map(t => "#" + t);
     }
 
+    /* SETTINGS, CHANGE PASSWORD & FORGOT PASSWORD OTP */
+    window.openProfileSettingsModal = () => {
+      document.getElementById("profileSettingsModal").classList.add("show");
+    };
+
+    window.openChangePasswordModal = () => {
+      closeModal();
+      document.getElementById("cpCurrentPassword").value = "";
+      document.getElementById("cpNewPassword").value = "";
+      document.getElementById("cpConfirmPassword").value = "";
+      document.getElementById("cpError").textContent = "";
+      document.getElementById("cpSuccess").textContent = "";
+      document.getElementById("changePasswordModal").classList.add("show");
+    };
+
+    window.submitChangePassword = async () => {
+      const user = me();
+      const cur = document.getElementById("cpCurrentPassword").value;
+      const next = document.getElementById("cpNewPassword").value;
+      const conf = document.getElementById("cpConfirmPassword").value;
+      const errEl = document.getElementById("cpError");
+      const okEl = document.getElementById("cpSuccess");
+      errEl.textContent = "";
+      okEl.textContent = "";
+      if (!user) return;
+      if (cur !== user.password) {
+        errEl.textContent = "Current password is incorrect.";
+        return;
+      }
+      if (next.length < 6) {
+        errEl.textContent = "New password must be at least 6 characters.";
+        return;
+      }
+      if (next !== conf) {
+        errEl.textContent = "New password and confirm password do not match.";
+        return;
+      }
+      user.password = next;
+      okEl.textContent = "Password updated successfully!";
+      await save();
+      setTimeout(() => closeModal(), 650);
+    };
+
+    window.openForgotPasswordModal = () => {
+      pendingOtpCode = "";
+      pendingOtpEmail = "";
+      const loginMail = document.getElementById("loginUser")?.value.trim() || "";
+      document.getElementById("fpEmailInput").value = loginMail.includes("@") ? loginMail : "";
+      document.getElementById("fpOtpInput").value = "";
+      document.getElementById("fpNewPasswordInput").value = "";
+      document.getElementById("fpOtpNotice").textContent = "";
+      document.getElementById("fpError").textContent = "";
+      document.getElementById("forgotPasswordModal").classList.add("show");
+    };
+
+    window.sendForgotOtp = () => {
+      const email = document.getElementById("fpEmailInput").value.trim().toLowerCase();
+      const errEl = document.getElementById("fpError");
+      const okEl = document.getElementById("fpOtpNotice");
+      errEl.textContent = "";
+      okEl.textContent = "";
+      const account = state.users.find(u => (u.gmail || "").toLowerCase() === email);
+      if (!account) {
+        errEl.textContent = "No account found with this Gmail ID.";
+        return;
+      }
+      pendingOtpEmail = email;
+      pendingOtpCode = String(Math.floor(100000 + Math.random() * 900000));
+      okEl.textContent = `OTP sent to ${email}: ${pendingOtpCode}`;
+    };
+
+    window.verifyOtpAndResetPassword = async () => {
+      const email = document.getElementById("fpEmailInput").value.trim().toLowerCase();
+      const otp = document.getElementById("fpOtpInput").value.trim();
+      const newPwd = document.getElementById("fpNewPasswordInput").value;
+      const errEl = document.getElementById("fpError");
+      const okEl = document.getElementById("fpOtpNotice");
+      errEl.textContent = "";
+
+      if (!pendingOtpCode || email !== pendingOtpEmail) {
+        errEl.textContent = "First click 'Send OTP to Email' for your account Gmail.";
+        return;
+      }
+      if (otp !== pendingOtpCode) {
+        errEl.textContent = "Invalid OTP. Please check the OTP code.";
+        return;
+      }
+      if (newPwd.length < 6) {
+        errEl.textContent = "New password must be at least 6 characters.";
+        return;
+      }
+      const account = state.users.find(u => (u.gmail || "").toLowerCase() === email);
+      if (!account) {
+        errEl.textContent = "Account not found.";
+        return;
+      }
+      account.password = newPwd;
+      pendingOtpCode = "";
+      pendingOtpEmail = "";
+      okEl.textContent = "Password reset complete! You can log in now.";
+      await save();
+      setTimeout(() => {
+        closeModal();
+        document.getElementById("loginUser").value = account.username;
+      }, 700);
+    };
+
+    /* YOUR ACTIVITY (LIKES & COMMENTS) */
+    window.openYourActivityModal = (tab = "likes") => {
+      closeModal();
+      activitySubTab = tab;
+      showLikedReelsDrawer = tab === "likes";
+      renderYourActivitySheet();
+      document.getElementById("yourActivityModal").classList.add("show");
+    };
+
+    window.setActivityTab = (tab) => {
+      activitySubTab = tab;
+      if (tab === "likes") showLikedReelsDrawer = true;
+      renderYourActivitySheet();
+    };
+
+    window.openAllLikedReelsInActivity = () => {
+      activitySubTab = "likes";
+      showLikedReelsDrawer = true;
+      renderYourActivitySheet();
+    };
+
+    function renderYourActivitySheet() {
+      const user = me();
+      if (!user) return;
+      const likedReels = state.reels.filter(r => Array.isArray(r.likes) && r.likes.includes(user.id));
+      const myComments = [];
+      state.reels.forEach(r => {
+        (r.comments || []).forEach(c => {
+          if (c.userId === user.id) {
+            myComments.push({
+              reelId: r.id,
+              reelTitle: r.title,
+              reelAuthor: r.username || r.author,
+              text: c.text,
+              time: c.time || ""
+            });
+          }
+        });
+      });
+
+      document.getElementById("yourActivitySheet").innerHTML = `
+        <div class="inbox-top">
+          <h3>Your Activity</h3>
+          <button class="secondary-pill-btn" onclick="closeModal()">Close</button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button class="${activitySubTab === "likes" ? "primary-btn" : "btn-edit"}" onclick="setActivityTab('likes')">❤️ Likes (${likedReels.length})</button>
+          <button class="${activitySubTab === "comments" ? "primary-btn" : "btn-edit"}" onclick="setActivityTab('comments')">💬 Comments (${myComments.length})</button>
+        </div>
+        ${activitySubTab === "likes" ? `
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="section-label">Liked Reels (${likedReels.length})</span>
+            <button class="pill-btn" onclick="openAllLikedReelsInActivity()">Open All Liked Reels</button>
+          </div>
+          ${(showLikedReelsDrawer || activitySubTab === "likes") ? (
+            likedReels.length
+              ? `<div class="reels-grid">${likedReels.map(renderReelCard).join("")}</div>`
+              : `<div style="color:var(--muted);font-size:13px;">You haven't liked any reels yet.</div>`
+          ) : ""}
+        ` : `
+          <div class="section-label">Your Comments (${myComments.length})</div>
+          ${myComments.length ? myComments.map(item => `
+            <div class="comment-item" style="cursor:pointer;" onclick="openReelCommentsModal('${escAttr(item.reelId)}')">
+              <div style="display:flex;justify-content:space-between;gap:8px;">
+                <strong>On @${esc(item.reelAuthor)}: ${esc(item.reelTitle)}</strong>
+                <span style="font-size:10px;color:var(--muted);">${esc(item.time)}</span>
+              </div>
+              <div>"${esc(item.text)}"</div>
+            </div>
+          `).join("") : `<div style="color:var(--muted);font-size:13px;">You haven't posted any reel comments yet.</div>`}
+        `}
+      `;
+    }
+
     /* REEL LIKE & COMMENTS */
     window.toggleReelLike = async (reelId) => {
       const user = me();
@@ -940,9 +1263,10 @@
       } else {
         reel.likes.push(user.id);
       }
-      await save();
       render();
       if (viewedProfileId) renderFullProfile(viewedProfileId);
+      if (document.getElementById("yourActivityModal").classList.contains("show")) renderYourActivitySheet();
+      await save();
     };
 
     window.openReelCommentsModal = (reelId) => {
@@ -1001,10 +1325,11 @@
       });
 
       if (inp) inp.value = "";
-      await save();
       renderReelCommentsSheet();
       render();
       if (viewedProfileId) renderFullProfile(viewedProfileId);
+      if (document.getElementById("yourActivityModal").classList.contains("show")) renderYourActivitySheet();
+      await save();
     };
 
     /* DELETE RIMURUGRAM ACCOUNT WITH PASSWORD */
@@ -1066,16 +1391,15 @@
       document.getElementById("fullChatView").classList.remove("open");
       document.getElementById("fullProfileView").classList.remove("open");
       closeModal();
-
-      await save();
       render();
+      await save();
     };
 
     /* GLOBAL LIGHT / DARK MODE (OUTSIDE CHATS) */
     window.toggleLightDarkMode = async () => {
       state.mode = state.mode === "light" ? "dark" : "light";
-      await save();
       render();
+      await save();
     };
 
     /* PER-CHAT THEME (INSIDE PERSONAL DM & GROUP CHATS ONLY) */
@@ -1096,9 +1420,8 @@
         state.chatThemes[chat.id] = themeName;
       }
       closeModal();
-      await save();
       renderFullChat();
-      if (document.getElementById("chatInfoModal").classList.contains("show")) openChatInfoModal();
+      await save();
     };
 
     /* REEL SHARE SHEET (GROUPS, DMs & ADD TO STORY) */
@@ -1126,7 +1449,7 @@
           id: g.id,
           label: g.title,
           sub: "Group",
-          pfp: ""
+          pfp: g.pfp || ""
         });
       });
 
@@ -1219,8 +1542,8 @@
       });
 
       closeModal();
-      await save();
       openFullChat(targetChat.id);
+      await save();
     };
 
     window.addReelToMyStory = async () => {
@@ -1235,14 +1558,24 @@
         username: user.username,
         name: user.name,
         pfp: user.pfp || "",
-        text: `🎬 Reel: ${reel.title} (@${reel.username || reel.author})`,
-        reelMedia: reel.mediaSrc || ""
+        timeLabel: "Just now",
+        cardStyle: "dark",
+        quote: "",
+        text: reel.title,
+        reelId: reel.id,
+        reelTitle: reel.title,
+        reelAuthor: reel.username || reel.author,
+        reelAuthorId: reel.authorId || "",
+        reelMedia: reel.mediaSrc || "",
+        reelKind: reel.kind || "image",
+        views: [],
+        likes: []
       });
 
       closeModal();
       state.activeTab = "reels";
-      await save();
       render();
+      await save();
     };
 
     window.copyReelShareText = () => {
@@ -1283,7 +1616,33 @@
       openMsgMenu(msgId);
     };
 
-    /* CHAT INFO SHEET (PER-CHAT THEME + FOLLOWERS/NON-FOLLOWERS LIST + LEAVE GROUP + DELETE CHAT) */
+    /* GROUP PFP CHANGE */
+    window.onGroupInfoPfpPick = async (e) => {
+      const file = e.target.files?.[0];
+      const chat = currentChat();
+      if (!file || !chat || chat.type !== "group") return;
+      const r = new FileReader();
+      r.onload = async () => {
+        chat.pfp = String(r.result || "");
+        openChatInfoModal();
+        render();
+        await save();
+      };
+      r.readAsDataURL(file);
+    };
+
+    window.setGroupPfpFromUrl = async () => {
+      const chat = currentChat();
+      if (!chat || chat.type !== "group") return;
+      const url = document.getElementById("groupInfoPfpUrl")?.value.trim() || "";
+      if (!url) return;
+      chat.pfp = url;
+      openChatInfoModal();
+      render();
+      await save();
+    };
+
+    /* CHAT INFO SHEET */
     window.openChatInfoModal = () => {
       const chat = currentChat();
       const user = me();
@@ -1319,9 +1678,18 @@
 
         document.getElementById("chatInfoSheet").innerHTML = `
           <div style="display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px 0;">
-            <div class="pfp-circle">👥</div>
+            <div class="pfp-circle">${chat.pfp ? `<img src="${escAttr(chat.pfp)}" />` : "👥"}</div>
             <div style="font-size:17px;font-weight:700;">${esc(chat.title)}</div>
             <span class="handle-pill">Group • ${members.length} ${members.length === 1 ? "Member" : "Members"} • Theme: ${esc(activeChatTheme)}</span>
+          </div>
+
+          <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;">
+            <div style="font-size:12px;font-weight:700;">Change Group PFP</div>
+            <input type="file" accept="image/*" onchange="onGroupInfoPfpPick(event)" />
+            <div style="display:flex;gap:6px;">
+              <input type="text" id="groupInfoPfpUrl" placeholder="Or paste Group PFP image URL..." value="${escAttr(chat.pfp && chat.pfp.startsWith("http") ? chat.pfp : "")}" />
+              <button type="button" class="pill-btn" onclick="setGroupPfpFromUrl()">Save PFP</button>
+            </div>
           </div>
 
           <div class="quick-actions-grid">
@@ -1400,8 +1768,8 @@
 
       closeModal();
       closeFullChat();
-      await save();
       render();
+      await save();
     };
 
     window.leaveCurrentGroup = async () => {
@@ -1417,8 +1785,8 @@
 
       closeModal();
       closeFullChat();
-      await save();
       render();
+      await save();
     };
 
     window.toggleMuteCurrentChat = async () => {
@@ -1428,8 +1796,8 @@
       state.mutedChats = state.mutedChats.includes(chat.id)
         ? state.mutedChats.filter(id => id !== chat.id)
         : [...state.mutedChats, chat.id];
-      await save();
       openChatInfoModal();
+      await save();
     };
 
     window.setNicknameForUser = async (userId) => {
@@ -1446,18 +1814,34 @@
       } else {
         delete state.nicknames[user.id][userId];
       }
-      await save();
       render();
       if (state.activeChatId) renderFullChat();
       openChatInfoModal();
+      await save();
     };
 
-    /* STORIES */
+    /* INSTAGRAM-LIKE STORIES */
     window.addMyStory = () => {
       const user = me();
       if (!user) return;
-      const caption = prompt("Enter story text:");
-      if (!caption || !caption.trim()) return;
+      const qInp = document.getElementById("storyQuoteInput");
+      const tInp = document.getElementById("storyTextInput");
+      if (qInp) qInp.value = "";
+      if (tInp) tInp.value = "";
+      document.getElementById("createStoryModal").classList.add("show");
+      setTimeout(() => tInp?.focus(), 50);
+    };
+
+    window.publishTextStory = async (cardStyle = "dark") => {
+      const user = me();
+      if (!user) return;
+      const quote = document.getElementById("storyQuoteInput")?.value.trim() || "";
+      const text = document.getElementById("storyTextInput")?.value.trim() || "";
+      if (!quote && !text) {
+        alert("Please write a quote or story text.");
+        return;
+      }
+
       state.stories = state.stories || [];
       state.stories.unshift({
         id: "st_" + Date.now(),
@@ -1465,37 +1849,175 @@
         username: user.username,
         name: user.name,
         pfp: user.pfp || "",
-        text: caption.trim(),
-        reelMedia: ""
+        timeLabel: "Just now",
+        cardStyle,
+        quote,
+        text,
+        reelId: "",
+        reelTitle: "",
+        reelAuthor: "",
+        reelAuthorId: "",
+        reelMedia: "",
+        reelKind: "",
+        views: [],
+        likes: []
       });
-      save().then(render);
+
+      closeModal();
+      render();
+      await save();
     };
 
-    window.openStoryView = (userId) => {
+    window.openStoryView = async (userId) => {
       const user = me();
       const target = state.users.find(u => u.id === userId);
-      const story = (state.stories || []).find(s => s.userId === userId);
       if (!target || !user) return;
-      document.getElementById("storySheet").innerHTML = `
-        <div class="inbox-top">
-          <strong style="cursor:pointer;" onclick="closeModal(); openUserProfile('${target.id}')">@${esc(target.username)} • ${esc(displayNameForUser(target))}</strong>
-          <button class="secondary-pill-btn" onclick="closeModal()">Close</button>
-        </div>
-        <div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center;">
-          ${story?.reelMedia ? `<img src="${escAttr(story.reelMedia)}" style="width:100%;max-height:220px;object-fit:cover;border-radius:10px;" />` : ""}
-          <div style="font-size:15px;">${esc(story ? story.text : `No active story yet. Tap @${target.username} to view profile.`)}</div>
-        </div>
-        <button class="primary-btn" onclick="closeModal(); openUserProfile('${target.id}')">Open Full Profile</button>
-      `;
+
+      const story = (state.stories || []).find(s => s.userId === userId);
+      let viewChanged = false;
+      if (story) {
+        story.views = story.views || [];
+        story.likes = story.likes || [];
+        if (story.userId !== user.id && !story.views.includes(user.id)) {
+          story.views.push(user.id);
+          viewChanged = true;
+        }
+        viewingStoryId = story.id;
+      } else {
+        viewingStoryId = null;
+      }
+
+      showStoryInsightsList = false;
+      renderStorySheet(target, story);
       document.getElementById("storyModal").classList.add("show");
+      if (viewChanged) {
+        render();
+        await save();
+      }
     };
+
+    window.toggleStoryLike = async (storyId) => {
+      const user = me();
+      const story = (state.stories || []).find(s => s.id === storyId);
+      if (!user || !story) return;
+      story.likes = story.likes || [];
+      if (story.likes.includes(user.id)) {
+        story.likes = story.likes.filter(id => id !== user.id);
+      } else {
+        story.likes.push(user.id);
+      }
+      renderStorySheet();
+      await save();
+    };
+
+    window.toggleStoryInsights = () => {
+      showStoryInsightsList = !showStoryInsightsList;
+      renderStorySheet();
+    };
+
+    function renderStorySheet(explicitTarget = null, explicitStory = null) {
+      const user = me();
+      const story = explicitStory || (state.stories || []).find(s => s.id === viewingStoryId);
+      const target = explicitTarget || (story ? state.users.find(u => u.id === story.userId) : null);
+      if (!target || !user) return;
+
+      if (!story) {
+        document.getElementById("storySheet").innerHTML = `
+          <div class="inbox-top">
+            <strong style="cursor:pointer;" onclick="closeModal(); openUserProfile('${target.id}')">@${esc(target.username)} • ${esc(displayNameForUser(target))}</strong>
+            <button class="secondary-pill-btn" onclick="closeModal()">Close</button>
+          </div>
+          <div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;text-align:center;">
+            No active story yet. Tap @${esc(target.username)} to view profile.
+          </div>
+          <button class="primary-btn" onclick="closeModal(); openUserProfile('${target.id}')">Open Full Profile</button>
+        `;
+        return;
+      }
+
+      const viewsList = Array.isArray(story.views) ? story.views : [];
+      const likesList = Array.isArray(story.likes) ? story.likes : [];
+      const isLiked = likesList.includes(user.id);
+      const isOwner = story.userId === user.id;
+      const bgMap = {
+        dark: "linear-gradient(160deg, #1b1118, #0f172a)",
+        crimson: "linear-gradient(160deg, #4c0519, #1f0912)",
+        emerald: "linear-gradient(160deg, #064e3b, #081510)"
+      };
+      const stageBg = bgMap[story.cardStyle] || bgMap.dark;
+
+      const viewerNames = viewsList
+        .map(uid => state.users.find(u => u.id === uid))
+        .filter(Boolean)
+        .map(u => `@${u.username}`);
+
+      const likerNames = likesList
+        .map(uid => state.users.find(u => u.id === uid))
+        .filter(Boolean)
+        .map(u => `@${u.username}`);
+
+      document.getElementById("storySheet").innerHTML = `
+        <div class="ig-story-card">
+          <div class="ig-story-top">
+            <div class="ig-story-user" style="cursor:pointer;" onclick="closeModal(); openUserProfile('${target.id}')">
+              <div class="ig-story-avatar">
+                ${target.pfp ? `<img src="${escAttr(target.pfp)}" />` : esc(target.username[0]?.toUpperCase() || "U")}
+              </div>
+              <div>
+                <div style="font-size:13px;font-weight:700;">@${esc(target.username)} <span style="color:var(--muted);font-weight:400;">${esc(story.timeLabel || "11h")}</span></div>
+                ${story.reelAuthor ? `<div style="font-size:11px;color:var(--muted);">◎ Reel by @${esc(story.reelAuthor)}</div>` : ""}
+              </div>
+            </div>
+            <button class="secondary-pill-btn" onclick="closeModal()">Close</button>
+          </div>
+
+          <div class="ig-story-stage" style="background:${stageBg};">
+            ${story.quote ? `<div class="ig-story-quote-banner">${esc(story.quote)}</div>` : ""}
+            ${story.reelMedia ? `
+              <div class="ig-story-media-box">
+                ${story.reelKind === "video"
+                  ? `<video src="${escAttr(story.reelMedia)}" controls></video>`
+                  : `<img src="${escAttr(story.reelMedia)}" alt="story media" />`
+                }
+              </div>
+              ${story.text ? `<div style="padding:10px 12px;font-size:13px;font-weight:600;color:#fff;">${esc(story.text)}</div>` : ""}
+            ` : `
+              <div class="ig-story-text-only">${esc(story.text || story.quote || "")}</div>
+            `}
+          </div>
+
+          <div class="ig-story-meta-bar">
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <button class="ig-stat-pill ${isLiked ? "liked" : ""}" onclick="toggleStoryLike('${story.id}')">
+                ${isLiked ? "❤️" : "🤍"} ${likesList.length} ${likesList.length === 1 ? "like" : "likes"}
+              </button>
+              <button class="ig-stat-pill" onclick="toggleStoryInsights()">
+                👁️ ${viewsList.length} ${viewsList.length === 1 ? "view" : "views"}
+              </button>
+            </div>
+            ${story.reelAuthorId ? `
+              <button class="pill-btn" onclick="closeModal(); openUserProfile('${escAttr(story.reelAuthorId)}')">Watch full reel →</button>
+            ` : `
+              <button class="pill-btn" onclick="closeModal(); openUserProfile('${target.id}')">Profile →</button>
+            `}
+          </div>
+
+          ${(isOwner || showStoryInsightsList) ? `
+            <div class="ig-insight-box">
+              <div><strong>Views (${viewsList.length}):</strong> ${viewerNames.length ? esc(viewerNames.join(", ")) : "No views yet"}</div>
+              <div><strong>Likes (${likesList.length}):</strong> ${likerNames.length ? esc(likerNames.join(", ")) : "No likes yet"}</div>
+            </div>
+          ` : ""}
+        </div>
+      `;
+    }
 
     /* SUGGESTED DISMISS */
     window.dismissSuggested = async (userId) => {
       state.dismissedSuggested = state.dismissedSuggested || [];
       if (!state.dismissedSuggested.includes(userId)) state.dismissedSuggested.push(userId);
-      await save();
       render();
+      await save();
     };
 
     /* FULL SCREEN USER PROFILE PAGE */
@@ -1605,8 +2127,8 @@
       if (!user) return;
       user.notifications = [];
       closeModal();
-      await save();
       render();
+      await save();
     };
 
     function getSearchResultsHtml(user) {
@@ -1666,8 +2188,8 @@
     window.applyTagSearch = async (tag) => {
       searchQuery = String(tag || "").toLowerCase();
       state.activeTab = "search";
-      await save();
       render();
+      await save();
     };
 
     /* CREATE MENU & REEL UPLOAD */
@@ -1716,8 +2238,8 @@
       });
       state.activeTab = "reels";
       closeModal();
-      await save();
       render();
+      await save();
     };
 
     /* AUTH */
@@ -1768,8 +2290,8 @@
       setDeviceSessionUser(u.id);
       errEl.textContent = "";
       document.getElementById("signupForm").reset();
-      await save();
       render();
+      await save();
     };
 
     window.loginAccount = async (e) => {
@@ -1785,8 +2307,8 @@
       setDeviceSessionUser(found.id);
       errEl.textContent = "";
       document.getElementById("loginForm").reset();
-      await save();
       render();
+      await save();
     };
 
     window.prefillLogin = (username) => {
@@ -1799,8 +2321,8 @@
       setDeviceSessionUser(null);
       state.activeChatId = null;
       closeFullProfile();
-      await save();
       render();
+      await save();
     };
 
     /* FOLLOW & MUTUAL */
@@ -1828,11 +2350,11 @@
         });
       }
 
-      await save();
       render();
       if (state.activeChatId) renderFullChat();
       if (viewedProfileId === targetId) renderFullProfile(targetId);
       if (document.getElementById("notificationsModal").classList.contains("show")) openNotificationsModal();
+      await save();
     };
 
     window.toggleFollowPeerFromChat = async () => {
@@ -2095,8 +2617,8 @@
       inp.value = "";
       clearReply();
       clearMediaDraft();
-      await save();
       renderFullChat();
+      await save();
     };
 
     /* REACTION, REPLY, DELETE FOR ME, FORWARD, UNSEND */
@@ -2123,8 +2645,8 @@
       }
       selectedMsgId = null;
       closeModal();
-      await save();
       renderFullChat();
+      await save();
     };
 
     window.reactToSelected = async (emoji) => {
@@ -2132,8 +2654,8 @@
       if (!msg) return;
       msg.reaction = msg.reaction === emoji ? "" : emoji;
       closeModal();
-      await save();
       renderFullChat();
+      await save();
     };
 
     window.setReplyToSelected = () => {
@@ -2160,8 +2682,8 @@
       chat.messages = chat.messages.filter(m => m.id !== selectedMsgId);
       selectedMsgId = null;
       closeModal();
-      await save();
       renderFullChat();
+      await save();
     };
 
     window.forwardMsg = async (targetChatId) => {
@@ -2178,8 +2700,8 @@
       copy.hiddenFor = [];
       dest.messages.push(copy);
       closeModal();
-      await save();
       openFullChat(targetChatId);
+      await save();
     };
 
     window.toggleBlockUser = async (targetId) => {
@@ -2188,10 +2710,10 @@
       state.blockedUsers = state.blockedUsers.includes(targetId)
         ? state.blockedUsers.filter(x => x !== targetId)
         : [...state.blockedUsers, targetId];
-      await save();
       if (state.activeChatId) renderFullChat();
       if (viewedProfileId === targetId) renderFullProfile(targetId);
       if (document.getElementById("chatInfoModal").classList.contains("show")) openChatInfoModal();
+      await save();
     };
 
     window.toggleBlockCurrentPeer = async () => {
@@ -2230,12 +2752,25 @@
       openFullChat(existing.id);
     };
 
+    window.onNewGroupPfpPick = (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = () => { tempGroupPfp = String(r.result || ""); };
+      r.readAsDataURL(file);
+    };
+
     window.openCreateGroupModal = () => {
       closeModal();
       const user = me();
       if (!user) return;
+      tempGroupPfp = "";
       selectedMemberIds = new Set();
       document.getElementById("newGroupName").value = "";
+      const fileInp = document.getElementById("newGroupPfpFile");
+      const urlInp = document.getElementById("newGroupPfpUrl");
+      if (fileInp) fileInp.value = "";
+      if (urlInp) urlInp.value = "";
       const others = state.users.filter(u => u.id !== user.id);
       document.getElementById("groupMemberList").innerHTML = others.length
         ? others.map(u => `
@@ -2256,14 +2791,16 @@
     window.createGroupWithMembers = async () => {
       const user = me();
       const title = document.getElementById("newGroupName").value.trim();
+      const urlPfp = document.getElementById("newGroupPfpUrl")?.value.trim() || "";
+      const finalPfp = urlPfp || tempGroupPfp || "";
       if (!user || !title) { alert("Please enter a group name."); return; }
-      const gc = { id: "gc_" + Date.now(), type: "group", title, members: [user.id, ...Array.from(selectedMemberIds)], messages: [] };
+      const gc = { id: "gc_" + Date.now(), type: "group", title, pfp: finalPfp, members: [user.id, ...Array.from(selectedMemberIds)], messages: [] };
       state.chats.unshift(gc);
       state.activeTab = "chats";
       closeModal();
-      await save();
       render();
       openFullChat(gc.id);
+      await save();
     };
 
     window.openPollModal = () => {
@@ -2284,8 +2821,8 @@
         hiddenFor: []
       });
       closeModal();
-      await save();
       renderFullChat();
+      await save();
     };
 
     window.votePoll = async (msgId, idx) => {
@@ -2295,8 +2832,8 @@
       if (!msg?.poll || !user) return;
       msg.poll.options.forEach(o => { o.votes = o.votes.filter(id => id !== user.id); });
       msg.poll.options[idx].votes.push(user.id);
-      await save();
       renderFullChat();
+      await save();
     };
 
     window.openEditProfile = () => {
@@ -2326,11 +2863,11 @@
       user.bio = document.getElementById("editBio").value.trim();
       user.pfp = tempPfp;
       closeModal();
-      await save();
       render();
+      await save();
     };
 
-    window.switchTab = async (tab) => { state.activeTab = tab; await save(); render(); };
+    window.switchTab = async (tab) => { state.activeTab = tab; render(); await save(); };
     window.closeModal = (e) => {
       if (!e || e.target.classList.contains("modal-bg")) {
         document.querySelectorAll(".modal-bg").forEach(m => m.classList.remove("show"));
@@ -2410,39 +2947,55 @@
       const comments = Array.isArray(r.comments) ? r.comments : [];
       const isLiked = currentUser ? likes.includes(currentUser.id) : false;
       const tags = Array.isArray(r.hashtags) ? r.hashtags : [];
+      const authorHandle = r.username || r.author || "user";
+      const iFollowAuthor = currentUser ? (currentUser.followingList || []).includes(r.authorId) : false;
+      const isOwnReel = currentUser ? r.authorId === currentUser.id : true;
+
       const mediaHtml = r.kind === "video" && r.mediaSrc
-        ? `<video class="reel-media" src="${escAttr(r.mediaSrc)}" controls></video>`
-        : (r.mediaSrc ? `<img class="reel-media" src="${escAttr(r.mediaSrc)}" />` : `<div class="reel-media">🎬</div>`);
+        ? `<video class="reel-media" src="${escAttr(r.mediaSrc)}" controls playsinline></video>`
+        : (r.mediaSrc ? `<img class="reel-media" src="${escAttr(r.mediaSrc)}" alt="reel media" />` : `<div class="reel-media">🎬</div>`);
+
       return `
         <div class="reel-card">
-          ${mediaHtml}
-          <strong style="font-size:13px;">${esc(r.title)}</strong>
-          ${tags.length ? `<div class="tags-wrap">${tags.map(t => `<span class="tag-pill" onclick="applyTagSearch('${escAttr(t)}')">${esc(t)}</span>`).join("")}</div>` : ""}
-          <div class="reel-engagement-row">
-            <button class="reel-eng-btn ${isLiked ? "liked" : ""}" onclick="toggleReelLike('${r.id}')">${isLiked ? "❤️" : "🤍"} ${likes.length}</button>
-            <button class="reel-eng-btn" onclick="openReelCommentsModal('${r.id}')">💬 ${comments.length}</button>
+          <div class="reel-card-head">
+            <div class="reel-card-author" onclick="openUserProfile('${escAttr(r.authorId)}')">
+              <div class="reel-mini-avatar">${esc(authorHandle[0]?.toUpperCase() || "U")}</div>
+              <div>
+                <div style="font-size:13px;font-weight:700;">@${esc(authorHandle)}</div>
+                <div style="font-size:11px;color:var(--muted);">Suggested for you</div>
+              </div>
+            </div>
+            ${!isOwnReel ? `
+              <button class="${iFollowAuthor ? "secondary-pill-btn" : "action-pill-btn"}" onclick="toggleFollowUser('${escAttr(r.authorId)}')">
+                ${iFollowAuthor ? "Following" : "Follow"}
+              </button>
+            ` : ""}
           </div>
+
+          ${mediaHtml}
+
           <div class="reel-footer-row">
-            <span style="font-size:11px;color:var(--accent);cursor:pointer;" onclick="openUserProfile('${r.authorId}')">@${esc(r.username || r.author)}</span>
+            <div class="reel-engagement-row">
+              <button class="reel-eng-btn ${isLiked ? "liked" : ""}" onclick="toggleReelLike('${r.id}')">${isLiked ? "❤️" : "🤍"} ${likes.length}</button>
+              <button class="reel-eng-btn" onclick="openReelCommentsModal('${r.id}')">💬 ${comments.length}</button>
+            </div>
             <button class="reel-share-btn" onclick="openReelShareModal('${r.id}')">📤 Share</button>
           </div>
+
+          <div style="font-size:14px;line-height:1.35;">
+            <strong style="cursor:pointer;margin-right:6px;" onclick="openUserProfile('${escAttr(r.authorId)}')">@${esc(authorHandle)}</strong>
+            <span>${esc(r.title)}</span>
+          </div>
+
+          ${tags.length ? `<div class="tags-wrap">${tags.map(t => `<span class="tag-pill" onclick="applyTagSearch('${escAttr(t)}')">${esc(t)}</span>`).join("")}</div>` : ""}
         </div>
       `;
     }
 
     function renderSavedAccounts() {
       const box = document.getElementById("savedAccountsBox");
-      if (!state.users.length) { box.style.display = "none"; return; }
-      box.style.display = "flex";
-      box.innerHTML = `
-        <div style="font-size:12px;color:var(--muted);font-weight:600;">Saved Accounts (Tap username & enter password)</div>
-        ${state.users.map(u => `
-          <div class="acc-item" onclick="prefillLogin('${esc(u.username)}')">
-            <div><strong>${esc(u.name)} (@${esc(u.username)})</strong><span>${esc(u.gmail)} • ${esc(u.gender)}</span></div>
-            <span style="color:var(--accent);font-weight:600;">Select →</span>
-          </div>
-        `).join("")}
-      `;
+      if (box) box.style.display = "none";
+      return;
     }
 
     function render() {
@@ -2482,6 +3035,7 @@
                 <div class="stat-box"><strong>${followersCount}</strong><span>followers</span></div>
                 <div class="stat-box"><strong>${followingCount}</strong><span>following</span></div>
               </div>
+              <button class="pill-btn" onclick="openProfileSettingsModal()">⚙️ Settings</button>
             </div>
             <div class="bio-block">
               <div class="bio-name">${esc(user.name)} <span class="bio-handle" onclick="openUserProfile('${user.id}')">@${esc(user.username)}</span></div>
@@ -2525,10 +3079,13 @@
               const visibleMsgs = c.messages.filter(m => !(m.hiddenFor || []).includes(user.id));
               const last = visibleMsgs[visibleMsgs.length - 1];
               const previewText = last?.text || (last?.type === "reel" ? `🎬 Reel: ${last.reelData?.title || ""}` : last?.type === "sticker" ? "Sticker" : last?.type === "photo" ? "Photo" : "Tap to open");
+              const avatarHtml = c.type === "group"
+                ? (c.pfp ? `<img src="${escAttr(c.pfp)}" alt="gc pfp" />` : "👥")
+                : (peer?.pfp ? `<img src="${escAttr(peer.pfp)}" alt="pfp" />` : esc(rowTitle.slice(0,2).toUpperCase()));
               return `
                 <div class="chat-row-item" onclick="openFullChat('${c.id}')">
                   <div class="chat-row-left">
-                    <div class="row-avatar" onclick="${peerId ? `event.stopPropagation(); openUserProfile('${peerId}')` : ""}">${c.type === "group" ? "👥" : esc(rowTitle.slice(0,2).toUpperCase())}</div>
+                    <div class="row-avatar" onclick="${peerId ? `event.stopPropagation(); openUserProfile('${peerId}')` : ""}">${avatarHtml}</div>
                     <div>
                       <div class="row-title">${esc(rowTitle)}</div>
                       <div class="row-sub">${esc(previewText)}</div>
