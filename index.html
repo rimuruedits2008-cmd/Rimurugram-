@@ -666,7 +666,7 @@
       </div>
     </div>
 
-    <!-- MESSAGE ACTION MODAL (REACT / REPLY / FORWARD / UNSEND) -->
+    <!-- MESSAGE ACTION MODAL (REACT / REPLY / DELETE FOR ME / FORWARD / UNSEND) -->
     <div class="modal-bg" id="msgActionModal" onclick="closeModal(event)">
       <div class="modal-sheet" onclick="event.stopPropagation()">
         <h3>React</h3>
@@ -679,6 +679,7 @@
         </div>
         <h3>Message Actions</h3>
         <button class="btn-edit" onclick="setReplyToSelected()">↩️ Reply</button>
+        <button class="btn-edit" onclick="deleteMsgForMe()">🙈 Delete for me</button>
         <button class="btn-logout" id="unsendMsgBtn" onclick="unsendSelectedMsg()">🗑️ Unsend Message</button>
         <div id="forwardTargets" style="display:flex;flex-direction:column;gap:8px;"></div>
       </div>
@@ -742,7 +743,7 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
-    const docRef = doc(db, "rimurugram", "state_full_v18");
+    const docRef = doc(db, "rimurugram", "state_full_v19");
 
     const INIT_STATE = {
       mode: "dark",
@@ -760,7 +761,7 @@
       chats: []
     };
 
-    let state = JSON.parse(localStorage.getItem("rimurugram_full_v18")) || structuredClone(INIT_STATE);
+    let state = JSON.parse(localStorage.getItem("rimurugram_full_v19")) || structuredClone(INIT_STATE);
     let selectedGender = "Male";
     let tempPfp = "";
     let tempReelData = { src: "", kind: "" };
@@ -777,7 +778,7 @@
     let suppressNextClick = false;
 
     async function save() {
-      localStorage.setItem("rimurugram_full_v18", JSON.stringify(state));
+      localStorage.setItem("rimurugram_full_v19", JSON.stringify(state));
       try { await setDoc(docRef, state, { merge: true }); } catch {}
     }
 
@@ -795,7 +796,7 @@
             activeTab: keepTab,
             activeChatId: keepChat
           };
-          localStorage.setItem("rimurugram_full_v18", JSON.stringify(state));
+          localStorage.setItem("rimurugram_full_v19", JSON.stringify(state));
           render();
           if (state.activeChatId) renderFullChat();
           if (viewedProfileId) renderFullProfile(viewedProfileId);
@@ -1053,7 +1054,7 @@
       openMsgMenu(msgId);
     };
 
-    /* CHAT INFO SHEET (PER-CHAT THEME + FOLLOWERS/NON-FOLLOWERS LIST + LEAVE GROUP) */
+    /* CHAT INFO SHEET (PER-CHAT THEME + FOLLOWERS/NON-FOLLOWERS LIST + LEAVE GROUP + DELETE CHAT) */
     window.openChatInfoModal = () => {
       const chat = currentChat();
       const user = me();
@@ -1120,6 +1121,7 @@
           }
 
           <button class="btn-logout" style="margin-top:6px;" onclick="leaveCurrentGroup()">🚪 Leave Group</button>
+          <button class="btn-logout" onclick="deleteCurrentChat()">🗑️ Delete Chat</button>
         `;
       } else {
         document.getElementById("chatInfoSheet").innerHTML = `
@@ -1147,10 +1149,30 @@
             ? `<div class="shared-grid">${photos.map(p => `<img class="shared-thumb" src="${escAttr(p.mediaSrc)}" />`).join("")}</div>`
             : `<div style="color:var(--muted);font-size:12px;">Photos shared in this chat will appear here.</div>`
           }
+
+          <button class="btn-logout" style="margin-top:6px;" onclick="deleteCurrentChat()">🗑️ Delete Chat</button>
         `;
       }
 
       document.getElementById("chatInfoModal").classList.add("show");
+    };
+
+    window.deleteCurrentChat = async () => {
+      const chat = currentChat();
+      if (!chat) return;
+      if (!confirm(`Delete "${chat.title}" chat?`)) return;
+
+      const chatId = chat.id;
+      state.chats = state.chats.filter(c => c.id !== chatId);
+      state.mutedChats = (state.mutedChats || []).filter(id => id !== chatId);
+      if (state.chatThemes && state.chatThemes[chatId]) {
+        delete state.chatThemes[chatId];
+      }
+
+      closeModal();
+      closeFullChat();
+      await save();
+      render();
     };
 
     window.leaveCurrentGroup = async () => {
@@ -1615,8 +1637,10 @@
         composer.style.display = "flex";
       }
 
+      const visibleMsgs = chat.messages.filter(m => !(m.hiddenFor || []).includes(user.id));
+
       const box = document.getElementById("fcMessages");
-      box.innerHTML = chat.messages.map(m => {
+      box.innerHTML = visibleMsgs.map(m => {
         const isMe = m.senderId === user.id;
         if (!isMe && (state.blockedUsers || []).includes(m.senderId)) {
           return `<div class="msg-row other"><div class="bubble">🚫 Blocked user message</div></div>`;
@@ -1778,7 +1802,8 @@
         senderName: user.name,
         text,
         replyTo: replyDraft,
-        reaction: ""
+        reaction: "",
+        hiddenFor: []
       };
 
       if (mediaDraft) {
@@ -1794,7 +1819,7 @@
       renderFullChat();
     };
 
-    /* REACTION, REPLY, FORWARD, UNSEND */
+    /* REACTION, REPLY, DELETE FOR ME, FORWARD, UNSEND */
     window.openMsgMenu = (msgId) => {
       const user = me();
       const msg = currentChat()?.messages.find(m => m.id === msgId);
@@ -1806,6 +1831,20 @@
         <button class="btn-edit" onclick="forwardMsg('${c.id}')">↪️ Forward to ${esc(c.title)}</button>
       `).join("");
       document.getElementById("msgActionModal").classList.add("show");
+    };
+
+    window.deleteMsgForMe = async () => {
+      const user = me();
+      const msg = currentChat()?.messages.find(m => m.id === selectedMsgId);
+      if (!user || !msg) return;
+      msg.hiddenFor = msg.hiddenFor || [];
+      if (!msg.hiddenFor.includes(user.id)) {
+        msg.hiddenFor.push(user.id);
+      }
+      selectedMsgId = null;
+      closeModal();
+      await save();
+      renderFullChat();
     };
 
     window.reactToSelected = async (emoji) => {
@@ -1856,6 +1895,7 @@
       copy.senderName = user.name;
       copy.forwarded = true;
       copy.replyTo = null;
+      copy.hiddenFor = [];
       dest.messages.push(copy);
       closeModal();
       await save();
@@ -1960,7 +2000,8 @@
       if (!chat || !user || !q || opts.length < 2) { alert("Enter a question and at least 2 options."); return; }
       chat.messages.push({
         id: "poll_" + Date.now(), senderId: user.id, senderName: user.name, type: "poll",
-        poll: { q, options: opts.map(text => ({ text, votes: [] })) }
+        poll: { q, options: opts.map(text => ({ text, votes: [] })) },
+        hiddenFor: []
       });
       closeModal();
       await save();
@@ -2192,7 +2233,8 @@
               const peer = peerId ? state.users.find(u => u.id === peerId) : null;
               const rowTitle = peer ? displayNameForUser(peer) : c.title;
               const mut = peerId ? isMutual(user, peerId) : false;
-              const last = c.messages[c.messages.length - 1];
+              const visibleMsgs = c.messages.filter(m => !(m.hiddenFor || []).includes(user.id));
+              const last = visibleMsgs[visibleMsgs.length - 1];
               const previewText = last?.text || (last?.type === "reel" ? `🎬 Reel: ${last.reelData?.title || ""}` : last?.type === "sticker" ? "Sticker" : last?.type === "photo" ? "Photo" : "Tap to open");
               return `
                 <div class="chat-row-item" onclick="openFullChat('${c.id}')">
