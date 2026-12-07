@@ -135,6 +135,51 @@
       border-radius: 50%; background: var(--accent);
     }
 
+    /* FULLSCREEN INSTAGRAM-STYLE NOTIFICATIONS PAGE */
+    .ig-notif-screen {
+      position: absolute; inset: 0; background: var(--bg); z-index: 36;
+      display: none; flex-direction: column; height: 100dvh;
+    }
+    .ig-notif-screen.open { display: flex; }
+    .ig-notif-header {
+      height: 54px; padding: 0 12px; background: var(--surface); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
+    }
+    .ig-notif-left { display: flex; align-items: center; gap: 10px; }
+    .ig-notif-body { flex: 1; overflow-y: auto; padding-bottom: 24px; }
+    .ig-notif-section {
+      padding: 12px 14px 6px; font-size: 14px; font-weight: 700; color: var(--text);
+    }
+    .ig-notif-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 14px;
+    }
+    .ig-notif-main {
+      display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; cursor: pointer;
+    }
+    .ig-notif-pfp-wrap { position: relative; width: 46px; height: 46px; flex-shrink: 0; }
+    .ig-notif-pfp {
+      width: 46px; height: 46px; border-radius: 50%; background: var(--card);
+      border: 1px solid var(--border); display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 16px; color: var(--accent); overflow: hidden;
+    }
+    .ig-notif-pfp img { width: 100%; height: 100%; object-fit: cover; }
+    .ig-notif-badge {
+      position: absolute; right: -2px; bottom: -2px; width: 18px; height: 18px;
+      border-radius: 50%; background: #e11d48; color: #fff; font-size: 10px;
+      display: flex; align-items: center; justify-content: center; border: 2px solid var(--bg);
+    }
+    .ig-notif-copy { font-size: 13px; line-height: 1.35; color: var(--text); }
+    .ig-notif-time { color: var(--muted); font-size: 12px; margin-left: 4px; }
+    .ig-notif-msg-btn {
+      background: var(--card); border: 1px solid var(--border); color: var(--text);
+      padding: 7px 14px; border-radius: 9px; font-size: 12px; font-weight: 600;
+      cursor: pointer; flex-shrink: 0;
+    }
+    .ig-notif-msg-btn.follow-action {
+      background: var(--accent); border-color: var(--accent); color: #fff;
+    }
+
     .main-content { flex: 1; overflow-y: auto; padding-bottom: 70px; scroll-behavior: smooth; }
 
     .stories-strip {
@@ -260,7 +305,7 @@
       background: #4f6ef7; color: #fff; font-size: 18px; font-weight: 700; cursor: pointer;
     }
 
-    /* FULLSCREEN INSTAGRAM-STYLE STORY VIEWER (30946.jpg) */
+    /* FULLSCREEN INSTAGRAM-STYLE STORY VIEWER */
     .story-viewer-screen {
       position: absolute; inset: 0; background: #090b0f; z-index: 38;
       display: none; flex-direction: column; height: 100dvh; color: #fff;
@@ -544,6 +589,11 @@
     .chat-messages {
       flex: 1; overflow-y: auto; padding: 14px 12px; display: flex; flex-direction: column; gap: 12px;
     }
+    .system-log-row {
+      align-self: center; max-width: 92%; text-align: center;
+      background: var(--card); border: 1px solid var(--border); color: var(--muted);
+      padding: 5px 12px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
+    }
     .msg-row { max-width: 84%; display: flex; flex-direction: column; gap: 3px; }
     .msg-row.me { align-self: flex-end; align-items: flex-end; }
     .msg-row.other { align-self: flex-start; align-items: flex-start; }
@@ -730,7 +780,7 @@
         <div class="brand"><span class="brand-drop">💧</span> Rimurugram</div>
         <div class="topbar-actions">
           <button class="pill-btn" id="modeToggleBtn" onclick="toggleLightDarkMode()">☀️ Light</button>
-          <button class="icon-btn" title="Notifications" onclick="openNotificationsModal()">
+          <button class="icon-btn" title="Notifications" onclick="openNotificationsScreen()">
             🔔<span class="notif-dot" id="notifDot" style="display:none;"></span>
           </button>
           <button class="icon-btn" title="Messages" onclick="switchTab('chats')">✈️</button>
@@ -748,7 +798,19 @@
       </div>
     </div>
 
-    <!-- FULLSCREEN STORY CREATOR / EDITOR -->
+    <!-- FULLSCREEN INSTAGRAM-STYLE NOTIFICATIONS SCREEN -->
+    <div class="ig-notif-screen" id="igNotifScreen">
+      <div class="ig-notif-header">
+        <div class="ig-notif-left">
+          <button type="button" class="icon-btn" onclick="closeNotificationsScreen()">←</button>
+          <strong style="font-size:17px;">Notifications</strong>
+        </div>
+        <button type="button" class="pill-btn" onclick="clearNotifications()">Clear All</button>
+      </div>
+      <div class="ig-notif-body" id="igNotifBody"></div>
+    </div>
+
+    <!-- STORY EDITOR FULLSCREEN -->
     <div class="story-editor-screen" id="storyEditorScreen">
       <div class="se-topbar">
         <button class="icon-btn" style="color:#fff;" onclick="closeStoryEditor()">←</button>
@@ -820,7 +882,7 @@
       </div>
     </div>
 
-    <!-- FULLSCREEN STORY VIEWER (30946.jpg STYLE + RIGHT CLICK NEXT STORY + LIKE) -->
+    <!-- FULLSCREEN STORY VIEWER -->
     <div class="story-viewer-screen" id="storyViewerScreen">
       <div class="sv-progress-row" id="svProgressRow"></div>
       <div class="sv-header">
@@ -853,7 +915,7 @@
           <div class="sv-music-lyric" id="svMusicLyric"></div>
         </div>
         <div class="sv-caption-box" id="svCaptionBox"></div>
-        <div class="ig-insight-box" id="svInsightsBox" style="display:none;position:relative;z-index:5;width:100%;max-width:340px;" onclick="event.stopPropagation()"></div>
+        <div id="svInsightsBox" style="display:none;position:relative;z-index:5;width:100%;max-width:340px;background:rgba(12,14,18,0.9);border:1px solid rgba(255,255,255,0.16);border-radius:12px;padding:10px;font-size:12px;flex-direction:column;gap:6px;" onclick="event.stopPropagation()"></div>
       </div>
 
       <div class="sv-bottom-bar">
@@ -985,16 +1047,6 @@
       </div>
     </div>
 
-    <div class="modal-bg" id="notificationsModal" onclick="closeModal(event)">
-      <div class="modal-sheet" onclick="event.stopPropagation()">
-        <div class="inbox-top">
-          <h3>Notifications</h3>
-          <button class="secondary-pill-btn" onclick="clearNotifications()">Clear All</button>
-        </div>
-        <div id="notificationsList" style="display:flex;flex-direction:column;gap:8px;"></div>
-      </div>
-    </div>
-
     <div class="modal-bg" id="createMenuModal" onclick="closeModal(event)">
       <div class="modal-sheet" onclick="event.stopPropagation()">
         <h3>Create</h3>
@@ -1098,10 +1150,10 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
-    const docRef = doc(db, "rimurugram", "state_full_v25");
+    const docRef = doc(db, "rimurugram", "state_full_v26");
 
-    const SESSION_KEY = "rimurugram_session_v25";
-    const CACHE_KEY = "rimurugram_full_v25";
+    const SESSION_KEY = "rimurugram_session_v26";
+    const CACHE_KEY = "rimurugram_full_v26";
 
     const STORY_FILTERS = [
       { id: "none", label: "Normal", css: "none" },
@@ -1178,7 +1230,6 @@
     let pendingOtpCode = "";
     let pendingOtpEmail = "";
 
-    /* STORY EDITOR & VIEWER STATE */
     let editorDraft = {
       mediaSrc: "",
       mediaKind: "image",
@@ -1279,18 +1330,11 @@
 
       if (state.activeChatId) renderFullChat();
       if (viewedProfileId) renderFullProfile(viewedProfileId);
-      if (document.getElementById("storyViewerScreen").classList.contains("open")) {
-        renderStoryViewerSlide();
-      }
-      if (commentingReelId && document.getElementById("reelCommentsModal").classList.contains("show")) {
-        renderReelCommentsSheet();
-      }
-      if (document.getElementById("yourActivityModal").classList.contains("show")) {
-        renderYourActivitySheet();
-      }
-      if (!hasOpenModal()) {
-        render();
-      }
+      if (document.getElementById("igNotifScreen").classList.contains("open")) renderNotificationsScreen();
+      if (document.getElementById("storyViewerScreen").classList.contains("open")) renderStoryViewerSlide();
+      if (commentingReelId && document.getElementById("reelCommentsModal").classList.contains("show")) renderReelCommentsSheet();
+      if (document.getElementById("yourActivityModal").classList.contains("show")) renderYourActivitySheet();
+      if (!hasOpenModal()) render();
     });
 
     function me() { return state.users.find(u => u.id === state.currentUserId) || null; }
@@ -1342,7 +1386,151 @@
       return (STORY_FILTERS.find(f => f.id === filterId) || STORY_FILTERS[0]).css;
     }
 
-    /* AUDIO ENGINE (CUSTOM FILE + SYNTH CLIP START) */
+    function ensureGroupMeta(chat) {
+      if (!chat || chat.type !== "group") return;
+      if (!Array.isArray(chat.admins) || chat.admins.length === 0) {
+        chat.admins = chat.members?.length ? [chat.members[0]] : [];
+      }
+      if (!chat.inviteCode) {
+        chat.inviteCode = "gc_" + chat.id.replace(/[^a-zA-Z0-9]/g, "").slice(-6) + "_" + Math.random().toString(36).slice(2, 6);
+      }
+    }
+
+    function isGroupAdmin(chat, userId) {
+      if (!chat || chat.type !== "group" || !userId) return false;
+      ensureGroupMeta(chat);
+      return (chat.admins || []).includes(userId);
+    }
+
+    function getGcInviteLink(chat) {
+      ensureGroupMeta(chat);
+      const base = `${window.location.origin}${window.location.pathname}`;
+      return `${base}?gc=${encodeURIComponent(chat.inviteCode)}`;
+    }
+
+    async function checkUrlGcInvite() {
+      const params = new URLSearchParams(window.location.search);
+      const code = (params.get("gc") || "").trim();
+      if (!code) return;
+      const user = me();
+      if (!user) return;
+      const targetGroup = state.chats.find(c => c.type === "group" && c.inviteCode === code);
+      if (!targetGroup) return;
+      ensureGroupMeta(targetGroup);
+      if (!targetGroup.members.includes(user.id)) {
+        targetGroup.members.push(user.id);
+        targetGroup.messages.push({
+          id: "sys_" + Date.now(),
+          type: "system",
+          text: `@${user.username} joined via group invite link.`
+        });
+        await save();
+      }
+      window.history.replaceState({}, document.title, window.location.pathname);
+      openFullChat(targetGroup.id);
+    }
+
+    window.copyGcInviteLink = async (chatId) => {
+      const chat = state.chats.find(c => c.id === chatId);
+      if (!chat || chat.type !== "group") return;
+      const link = getGcInviteLink(chat);
+      try {
+        await navigator.clipboard?.writeText(link);
+      } catch {}
+      alert(`GC Invite Link copied:\n${link}`);
+      await save();
+    };
+
+    window.resetGcInviteLink = async (chatId) => {
+      const chat = state.chats.find(c => c.id === chatId);
+      const user = me();
+      if (!chat || !user || !isGroupAdmin(chat, user.id)) return;
+      chat.inviteCode = "gc_" + Math.random().toString(36).slice(2, 8);
+      await save();
+      openChatInfoModal();
+    };
+
+    window.joinGroupByInviteInput = async () => {
+      const user = me();
+      const inp = document.getElementById("gcJoinInput");
+      const raw = (inp?.value || "").trim();
+      if (!user || !raw) return;
+      const code = raw.includes("gc=") ? decodeURIComponent(raw.split("gc=")[1].split("&")[0]) : raw;
+      const group = state.chats.find(c => c.type === "group" && (c.inviteCode === code || c.id === code));
+      if (!group) {
+        alert("Invalid or expired GC invite link/code.");
+        return;
+      }
+      ensureGroupMeta(group);
+      if (!group.members.includes(user.id)) {
+        group.members.push(user.id);
+        group.messages.push({
+          id: "sys_" + Date.now(),
+          type: "system",
+          text: `@${user.username} joined the group.`
+        });
+      }
+      if (inp) inp.value = "";
+      await save();
+      openFullChat(group.id);
+    };
+
+    window.addMemberToGroupByAdmin = async (chatId, targetUserId) => {
+      const chat = state.chats.find(c => c.id === chatId);
+      const adminUser = me();
+      const targetUser = state.users.find(u => u.id === targetUserId);
+      if (!chat || !adminUser || !targetUser || !isGroupAdmin(chat, adminUser.id)) return;
+      if (!chat.members.includes(targetUser.id)) {
+        chat.members.push(targetUser.id);
+        chat.messages.push({
+          id: "sys_" + Date.now(),
+          type: "system",
+          text: `@${adminUser.username} added @${targetUser.username} to the group.`
+        });
+        await save();
+        openChatInfoModal();
+        if (state.activeChatId === chat.id) renderFullChat();
+      }
+    };
+
+    window.removeMemberFromGroupByAdmin = async (chatId, targetUserId) => {
+      const chat = state.chats.find(c => c.id === chatId);
+      const adminUser = me();
+      const targetUser = state.users.find(u => u.id === targetUserId);
+      if (!chat || !adminUser || !targetUser || !isGroupAdmin(chat, adminUser.id)) return;
+      if (targetUser.id === adminUser.id) return;
+      chat.members = (chat.members || []).filter(id => id !== targetUser.id);
+      chat.admins = (chat.admins || []).filter(id => id !== targetUser.id);
+      chat.messages.push({
+        id: "sys_" + Date.now(),
+        type: "system",
+        text: `@${adminUser.username} removed @${targetUser.username} from the group.`
+      });
+      await save();
+      openChatInfoModal();
+      if (state.activeChatId === chat.id) renderFullChat();
+    };
+
+    window.promoteMemberToAdmin = async (chatId, targetUserId) => {
+      const chat = state.chats.find(c => c.id === chatId);
+      const adminUser = me();
+      const targetUser = state.users.find(u => u.id === targetUserId);
+      if (!chat || !adminUser || !targetUser || !isGroupAdmin(chat, adminUser.id)) return;
+      ensureGroupMeta(chat);
+      if (!chat.admins.includes(targetUser.id)) {
+        chat.admins.push(targetUser.id);
+        chat.messages.push({
+          id: "sys_" + Date.now(),
+          type: "system",
+          text: `@${adminUser.username} made @${targetUser.username} an admin.`
+        });
+        await save();
+        openChatInfoModal();
+        if (state.activeChatId === chat.id) renderFullChat();
+      }
+    };
+
+    /* AUDIO ENGINE */
     function stopStoryAudio() {
       isStoryMusicPlaying = false;
       if (activeAudioEl) {
@@ -1416,7 +1604,17 @@
       } catch {}
     }
 
-    /* STORY EDITOR (PHOTO + ZOOM IN/OUT/PAN + FILTER + MUSIC START TIME) */
+    window.toggleStoryViewerMusic = () => {
+      const story = viewerQueue[viewerIndex];
+      if (!story) return;
+      if (isStoryMusicPlaying) {
+        stopStoryAudio();
+      } else {
+        playMusicClip(story.musicId, story.musicAudioSrc, story.musicStartSec || 0, 12000);
+      }
+    };
+
+    /* STORY EDITOR */
     window.addMyStory = () => {
       const user = me();
       if (!user) return;
@@ -1737,8 +1935,12 @@
         mentionedUser.notifications = mentionedUser.notifications || [];
         mentionedUser.notifications.unshift({
           id: "n_st_" + Date.now(),
+          type: "mention",
           fromUserId: user.id,
-          text: `@${user.username} mentioned you in a story.`,
+          username: user.username,
+          pfp: user.pfp || "",
+          text: "mentioned you in their story.",
+          createdAt: Date.now(),
           time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
         });
 
@@ -1787,7 +1989,7 @@
       await save();
     };
 
-    /* FULLSCREEN STORY VIEWER (RIGHT CLICK NEXT STORY + LIKE + MUSIC CLIP) */
+    /* FULLSCREEN STORY VIEWER */
     window.openStoryView = async (userId) => {
       const current = me();
       if (!current) return;
@@ -2305,7 +2507,8 @@
       state.chats = (state.chats || [])
         .map(c => ({
           ...c,
-          members: (c.members || []).filter(id => id !== delId)
+          members: (c.members || []).filter(id => id !== delId),
+          admins: (c.admins || []).filter(id => id !== delId)
         }))
         .filter(c => c.type === "group" ? (c.members || []).length > 0 : (c.members || []).length >= 2);
 
@@ -2314,6 +2517,7 @@
       viewedProfileId = null;
       document.getElementById("fullChatView").classList.remove("open");
       document.getElementById("fullProfileView").classList.remove("open");
+      closeNotificationsScreen();
       closeModal();
       render();
       await save();
@@ -2561,7 +2765,7 @@
       await save();
     };
 
-    /* CHAT INFO */
+    /* CHAT INFO (WITH GC LINK, ADMIN CONTROLS, ADD/REMOVE/MAKE ADMIN) */
     window.openChatInfoModal = () => {
       const chat = currentChat();
       const user = me();
@@ -2574,32 +2778,51 @@
       const activeChatTheme = state.chatThemes?.[chat.id] || "default";
 
       if (chat.type === "group") {
+        ensureGroupMeta(chat);
+        const amAdmin = isGroupAdmin(chat, user.id);
         const members = (chat.members || [])
           .map(id => state.users.find(u => u.id === id))
           .filter(Boolean);
 
-        const otherMembers = members.filter(m => m.id !== user.id);
-        const followerMembers = otherMembers.filter(m => (m.followingList || []).includes(user.id));
-        const nonFollowerMembers = otherMembers.filter(m => !(m.followingList || []).includes(user.id));
+        const nonMembers = state.users.filter(u => !(chat.members || []).includes(u.id));
+        const inviteLink = getGcInviteLink(chat);
 
-        const renderMemberRow = (m, isFollower) => `
-          <div class="chat-row-item" onclick="closeModal(); openUserProfile('${m.id}')">
-            <div class="chat-row-left">
-              <div class="row-avatar">${m.pfp ? `<img src="${escAttr(m.pfp)}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" />` : esc(displayNameForUser(m)[0]?.toUpperCase() || "U")}</div>
-              <div>
-                <div class="row-title">${esc(displayNameForUser(m))}</div>
-                <div class="row-sub">@${esc(m.username)}</div>
+        const renderGroupMemberCard = (m) => {
+          const mIsAdmin = isGroupAdmin(chat, m.id);
+          const isSelf = m.id === user.id;
+          return `
+            <div class="chat-row-item" style="cursor:default;">
+              <div class="chat-row-left" style="cursor:pointer;" onclick="closeModal(); openUserProfile('${m.id}')">
+                <div class="row-avatar">${m.pfp ? `<img src="${escAttr(m.pfp)}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" />` : esc(displayNameForUser(m)[0]?.toUpperCase() || "U")}</div>
+                <div>
+                  <div class="row-title">${esc(displayNameForUser(m))} ${mIsAdmin ? `<span class="mutual-badge">Admin</span>` : ""}</div>
+                  <div class="row-sub">@${esc(m.username)}</div>
+                </div>
               </div>
+              ${amAdmin && !isSelf ? `
+                <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;">
+                  ${!mIsAdmin ? `<button type="button" class="pill-btn" onclick="promoteMemberToAdmin('${chat.id}', '${m.id}')">👑 Make Admin</button>` : ""}
+                  <button type="button" class="btn-logout" style="padding:5px 9px;font-size:11px;" onclick="removeMemberFromGroupByAdmin('${chat.id}', '${m.id}')">Remove</button>
+                </div>
+              ` : ""}
             </div>
-            <span class="${isFollower ? "mutual-badge" : "not-mutual-badge"}">${isFollower ? "Follower" : "Non-Follower"}</span>
-          </div>
-        `;
+          `;
+        };
 
         document.getElementById("chatInfoSheet").innerHTML = `
           <div style="display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px 0;">
             <div class="pfp-circle">${chat.pfp ? `<img src="${escAttr(chat.pfp)}" />` : "👥"}</div>
             <div style="font-size:17px;font-weight:700;">${esc(chat.title)}</div>
-            <span class="handle-pill">Group • ${members.length} ${members.length === 1 ? "Member" : "Members"} • Theme: ${esc(activeChatTheme)}</span>
+            <span class="handle-pill">Group • ${members.length} ${members.length === 1 ? "Member" : "Members"} • ${amAdmin ? "You are Admin" : "Member"}</span>
+          </div>
+
+          <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;">
+            <div style="font-size:12px;font-weight:700;">🔗 GC Invite Link</div>
+            <div style="font-size:11px;color:var(--muted);word-break:break-all;background:var(--surface);padding:7px 9px;border-radius:8px;border:1px solid var(--border);">${esc(inviteLink)}</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="action-pill-btn" onclick="copyGcInviteLink('${chat.id}')">📋 Copy Link</button>
+              ${amAdmin ? `<button type="button" class="secondary-pill-btn" onclick="resetGcInviteLink('${chat.id}')">🔄 Reset Link</button>` : ""}
+            </div>
           </div>
 
           <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;">
@@ -2618,17 +2841,28 @@
             <button class="quick-action-tile" onclick="closeModal(); openCreateGroupModal()"><span>➕</span><span>New Group</span></button>
           </div>
 
-          <div class="section-label">Followers in Group (${followerMembers.length})</div>
-          ${followerMembers.length
-            ? `<div style="display:flex;flex-direction:column;gap:8px;">${followerMembers.map(m => renderMemberRow(m, true)).join("")}</div>`
-            : `<div style="color:var(--muted);font-size:12px;">No group members following you yet.</div>`
-          }
+          <div class="section-label">Group Members (${members.length})</div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            ${members.map(renderGroupMemberCard).join("")}
+          </div>
 
-          <div class="section-label">Non-Followers in Group (${nonFollowerMembers.length})</div>
-          ${nonFollowerMembers.length
-            ? `<div style="display:flex;flex-direction:column;gap:8px;">${nonFollowerMembers.map(m => renderMemberRow(m, false)).join("")}</div>`
-            : `<div style="color:var(--muted);font-size:12px;">No non-follower members in this group.</div>`
-          }
+          ${amAdmin && nonMembers.length ? `
+            <div class="section-label">Add People to GC (${nonMembers.length})</div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              ${nonMembers.map(u => `
+                <div class="chat-row-item" style="cursor:default;">
+                  <div class="chat-row-left">
+                    <div class="row-avatar">${u.pfp ? `<img src="${escAttr(u.pfp)}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" />` : esc(displayNameForUser(u)[0]?.toUpperCase() || "U")}</div>
+                    <div>
+                      <div class="row-title">${esc(displayNameForUser(u))}</div>
+                      <div class="row-sub">@${esc(u.username)}</div>
+                    </div>
+                  </div>
+                  <button type="button" class="action-pill-btn" onclick="addMemberToGroupByAdmin('${chat.id}', '${u.id}')">+ Add</button>
+                </div>
+              `).join("")}
+            </div>
+          ` : ""}
 
           <div class="section-label">Shared media (${photos.length})</div>
           ${photos.length
@@ -2698,6 +2932,12 @@
       if (!confirm(`Leave "${chat.title}"?`)) return;
 
       chat.members = (chat.members || []).filter(id => id !== user.id);
+      chat.admins = (chat.admins || []).filter(id => id !== user.id);
+      chat.messages.push({
+        id: "sys_" + Date.now(),
+        type: "system",
+        text: `@${user.username} left the group.`
+      });
       if (chat.members.length === 0) {
         state.chats = state.chats.filter(c => c.id !== chat.id);
       }
@@ -2822,38 +3062,101 @@
       if (peerId) openUserProfile(peerId);
     };
 
-    /* NOTIFICATIONS */
-    window.openNotificationsModal = () => {
+    /* FULLSCREEN INSTAGRAM-STYLE NOTIFICATIONS */
+    function formatCompactTime(n) {
+      if (n.createdAt) {
+        const diffSec = Math.max(1, Math.floor((Date.now() - Number(n.createdAt)) / 1000));
+        if (diffSec < 60) return `${diffSec}s`;
+        const diffMin = Math.floor(diffSec / 60);
+        if (diffMin < 60) return `${diffMin}m`;
+        const diffHr = Math.floor(diffMin / 60);
+        if (diffHr < 24) return `${diffHr}h`;
+        return `${Math.floor(diffHr / 24)}d`;
+      }
+      return n.time || "now";
+    }
+
+    window.openNotificationsScreen = () => {
       const user = me();
       if (!user) return;
-      const list = user.notifications || [];
-      document.getElementById("notificationsList").innerHTML = list.length
-        ? list.map(n => {
-          const fromUser = n.fromUserId ? state.users.find(u => u.id === n.fromUserId) : null;
-          const iFollowBack = fromUser ? (user.followingList || []).includes(fromUser.id) : false;
-          return `
-            <div class="chat-row-item" style="cursor:default;">
-              <div onclick="${fromUser ? `closeModal(); openUserProfile('${fromUser.id}')` : ""}" style="${fromUser ? "cursor:pointer;" : ""}">
-                <div class="row-title">${esc(n.text)}</div>
-                <div class="row-sub">${esc(n.time || "Just now")}</div>
+      renderNotificationsScreen();
+      document.getElementById("igNotifScreen").classList.add("open");
+    };
+
+    window.closeNotificationsScreen = () => {
+      document.getElementById("igNotifScreen").classList.remove("open");
+    };
+
+    window.renderNotificationsScreen = () => {
+      const user = me();
+      const body = document.getElementById("igNotifBody");
+      if (!user || !body) return;
+
+      const list = Array.isArray(user.notifications) ? user.notifications : [];
+      const startOfToday = new Date();
+      startOfToday.setHours(0, 0, 0, 0);
+
+      const renderNotifRow = (n) => {
+        const fromUser = n.fromUserId ? state.users.find(u => u.id === n.fromUserId) : null;
+        const pfpSrc = (fromUser && fromUser.pfp) || n.pfp || "";
+        const handle = (fromUser && fromUser.username) || n.username || "user";
+        const iFollowBack = fromUser ? (user.followingList || []).includes(fromUser.id) : false;
+        const isFollowType = n.type === "follow" || String(n.text || "").toLowerCase().includes("follow");
+
+        const pfpHtml = pfpSrc
+          ? `<img src="${escAttr(pfpSrc)}" alt="${escAttr(handle)}" />`
+          : esc((handle[0] || "U").toUpperCase());
+
+        const badgeHtml = isFollowType
+          ? `<span class="ig-notif-badge" style="background:var(--accent);">+</span>`
+          : `<span class="ig-notif-badge">♥</span>`;
+
+        const actionBtn = fromUser
+          ? (isFollowType && !iFollowBack
+            ? `<button type="button" class="ig-notif-msg-btn follow-action" onclick="event.stopPropagation(); toggleFollowUser('${fromUser.id}')">Follow Back</button>`
+            : `<button type="button" class="ig-notif-msg-btn" onclick="event.stopPropagation(); closeNotificationsScreen(); startDmWith('${fromUser.id}')">Message</button>`)
+          : "";
+
+        return `
+          <div class="ig-notif-row">
+            <div class="ig-notif-main" onclick="${fromUser ? `closeNotificationsScreen(); openUserProfile('${fromUser.id}')` : ""}">
+              <div class="ig-notif-pfp-wrap">
+                <div class="ig-notif-pfp">${pfpHtml}</div>
+                ${badgeHtml}
               </div>
-              ${fromUser ? `
-                <button class="${iFollowBack ? "secondary-pill-btn" : "action-pill-btn"}" onclick="toggleFollowUser('${fromUser.id}')">
-                  ${iFollowBack ? "Following" : "Follow Back"}
-                </button>
-              ` : ""}
+              <div class="ig-notif-copy">
+                <strong>${esc(handle)}</strong> ${esc(n.text || "interacted with your account.")}
+                <span class="ig-notif-time">${esc(formatCompactTime(n))}</span>
+              </div>
             </div>
-          `;
-        }).join("")
-        : `<div style="color:var(--muted);font-size:13px;">No new notifications.</div>`;
-      document.getElementById("notificationsModal").classList.add("show");
+            ${actionBtn}
+          </div>
+        `;
+      };
+
+      const todayList = list.filter(n => (n.createdAt || Date.now()) >= startOfToday.getTime());
+      const earlierList = list.filter(n => (n.createdAt || Date.now()) < startOfToday.getTime());
+
+      if (!list.length) {
+        body.innerHTML = `<div style="padding:28px 16px;color:var(--muted);font-size:13px;text-align:center;">No new notifications.</div>`;
+        return;
+      }
+
+      let html = "";
+      if (todayList.length) {
+        html += `<div class="ig-notif-section">Today</div>` + todayList.map(renderNotifRow).join("");
+      }
+      if (earlierList.length) {
+        html += `<div class="ig-notif-section">Earlier</div>` + earlierList.map(renderNotifRow).join("");
+      }
+      body.innerHTML = html;
     };
 
     window.clearNotifications = async () => {
       const user = me();
       if (!user) return;
       user.notifications = [];
-      closeModal();
+      renderNotificationsScreen();
       render();
       await save();
     };
@@ -3017,6 +3320,7 @@
       errEl.textContent = "";
       document.getElementById("signupForm").reset();
       render();
+      await checkUrlGcInvite();
       await save();
     };
 
@@ -3034,6 +3338,7 @@
       errEl.textContent = "";
       document.getElementById("loginForm").reset();
       render();
+      await checkUrlGcInvite();
       await save();
     };
 
@@ -3041,6 +3346,7 @@
       setDeviceSessionUser(null);
       state.activeChatId = null;
       closeFullProfile();
+      closeNotificationsScreen();
       render();
       await save();
     };
@@ -3064,8 +3370,12 @@
         if (!target.followersList.includes(user.id)) target.followersList.push(user.id);
         target.notifications.unshift({
           id: "n_" + Date.now(),
+          type: "follow",
           fromUserId: user.id,
-          text: `@${user.username} (${user.name}) followed you.`,
+          username: user.username,
+          pfp: user.pfp || "",
+          text: "started following you.",
+          createdAt: Date.now(),
           time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
         });
       }
@@ -3073,7 +3383,7 @@
       render();
       if (state.activeChatId) renderFullChat();
       if (viewedProfileId === targetId) renderFullProfile(targetId);
-      if (document.getElementById("notificationsModal").classList.contains("show")) openNotificationsModal();
+      if (document.getElementById("igNotifScreen").classList.contains("open")) renderNotificationsScreen();
       await save();
     };
 
@@ -3103,6 +3413,10 @@
       const chat = currentChat();
       const user = me();
       if (!chat || !user) return;
+
+      if (chat.type === "group") {
+        ensureGroupMeta(chat);
+      }
 
       const fcEl = document.getElementById("fullChatView");
       const chatTheme = state.chatThemes?.[chat.id] || "default";
@@ -3155,14 +3469,25 @@
       } else {
         badge.style.display = "none";
         blockBtn.style.display = "none";
-        lockBar.classList.remove("show");
-        composer.style.display = "flex";
+        const stillInGroup = (chat.members || []).includes(user.id);
+        if (!stillInGroup) {
+          lockBar.classList.add("show");
+          document.getElementById("mutualLockText").textContent = "You are no longer a member of this group.";
+          document.getElementById("mutualFollowBtn").style.display = "none";
+          composer.style.display = "none";
+        } else {
+          lockBar.classList.remove("show");
+          composer.style.display = "flex";
+        }
       }
 
       const visibleMsgs = chat.messages.filter(m => !(m.hiddenFor || []).includes(user.id));
 
       const box = document.getElementById("fcMessages");
       box.innerHTML = visibleMsgs.map(m => {
+        if (m.type === "system") {
+          return `<div class="system-log-row">${esc(m.text)}</div>`;
+        }
         const isMe = m.senderId === user.id;
         if (!isMe && (state.blockedUsers || []).includes(m.senderId)) {
           return `<div class="msg-row other"><div class="bubble">🚫 Blocked user message</div></div>`;
@@ -3363,7 +3688,7 @@
     window.openMsgMenu = (msgId) => {
       const user = me();
       const msg = currentChat()?.messages.find(m => m.id === msgId);
-      if (!user || !msg) return;
+      if (!user || !msg || msg.type === "system") return;
       selectedMsgId = msgId;
       document.getElementById("unsendMsgBtn").style.display = msg.senderId === user.id ? "block" : "none";
       const forwardableChats = state.chats.filter(c => c.type === "dm" || (c.members || []).includes(user.id));
@@ -3532,7 +3857,36 @@
       const urlPfp = document.getElementById("newGroupPfpUrl")?.value.trim() || "";
       const finalPfp = urlPfp || tempGroupPfp || "";
       if (!user || !title) { alert("Please enter a group name."); return; }
-      const gc = { id: "gc_" + Date.now(), type: "group", title, pfp: finalPfp, members: [user.id, ...Array.from(selectedMemberIds)], messages: [] };
+      const addedIds = Array.from(selectedMemberIds);
+      const gcId = "gc_" + Date.now();
+      const sysMsgs = [
+        {
+          id: "sys_" + Date.now(),
+          type: "system",
+          text: `@${user.username} created the group.`
+        }
+      ];
+      addedIds.forEach((mid, i) => {
+        const mem = state.users.find(u => u.id === mid);
+        if (mem) {
+          sysMsgs.push({
+            id: "sys_" + (Date.now() + i + 1),
+            type: "system",
+            text: `@${user.username} added @${mem.username} to the group.`
+          });
+        }
+      });
+
+      const gc = {
+        id: gcId,
+        type: "group",
+        title,
+        pfp: finalPfp,
+        admins: [user.id],
+        inviteCode: "gc_" + Math.random().toString(36).slice(2, 8),
+        members: [user.id, ...addedIds],
+        messages: sysMsgs
+      };
       state.chats.unshift(gc);
       state.activeTab = "chats";
       closeModal();
@@ -3854,6 +4208,10 @@
                 <button class="action-pill-btn" onclick="openCreateGroupModal()">+ New Group</button>
               </div>
             </div>
+            <div style="display:flex;gap:6px;">
+              <input type="text" class="search-box" id="gcJoinInput" placeholder="Paste GC invite link or code to join..." onkeydown="if(event.key==='Enter') joinGroupByInviteInput()" />
+              <button type="button" class="pill-btn" onclick="joinGroupByInviteInput()">Join</button>
+            </div>
             ${visibleChats.length ? visibleChats.map(c => {
               const peerId = c.type === "dm" ? c.members.find(id => id !== user.id) : null;
               const peer = peerId ? state.users.find(u => u.id === peerId) : null;
@@ -3912,6 +4270,7 @@
     }
 
     render();
+    checkUrlGcInvite();
   </script>
 </body>
 </html>
