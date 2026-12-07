@@ -1938,6 +1938,70 @@
     alert("Cloud save failed: " + (err?.message || "Check Firestore rules"));
   }
 };
+
+window.renderNotificationsScreen = () => {
+  const user = me();
+  const body = document.getElementById("igNotifBody");
+  if (!user || !body) return;
+
+  const liveUser = state.users.find(u => u.id === user.id) || user;
+  const list = Array.isArray(liveUser.notifications) ? liveUser.notifications : [];
+  const myFollowing = normalizeUniqueIds(liveUser.followingList);
+  const reqIds = normalizeUniqueIds(liveUser.followRequests);
+  const reqUsers = reqIds.map(id => state.users.find(u => u.id === id)).filter(Boolean);
+
+  const reqHtml = reqUsers.length
+    ? `<div class="ig-notif-section">Follow Requests (${reqUsers.length})</div>` + reqUsers.map(ru => `
+        <div class="ig-notif-row">
+          <div class="ig-notif-main" onclick="closeNotificationsScreen(); openUserProfile('${escAttr(ru.id)}')">
+            <div class="ig-notif-pfp-wrap">
+              <div class="ig-notif-pfp">${ru.pfp ? `<img src="${escAttr(ru.pfp)}" />` : esc((ru.username[0] || "U").toUpperCase())}</div>
+            </div>
+            <div class="ig-notif-copy"><strong>${esc(ru.username)}</strong> requested to follow you.</div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="ig-notif-msg-btn follow-action" onclick="event.stopPropagation(); approveFollowRequest('${escAttr(ru.id)}')">Accept</button>
+            <button type="button" class="ig-notif-msg-btn" onclick="event.stopPropagation(); declineFollowRequest('${escAttr(ru.id)}')">Decline</button>
+          </div>
+        </div>
+      `).join("")
+    : "";
+
+  const rowsHtml = list.map(n => {
+    const fromUser =
+      (n.fromUserId && state.users.find(u => u.id === n.fromUserId)) ||
+      (n.username && state.users.find(u => String(u.username || "").toLowerCase() === String(n.username || "").toLowerCase())) ||
+      null;
+    const handle = (fromUser && fromUser.username) || n.username || n.fromUser || "someone";
+    const pfpSrc = (fromUser && fromUser.pfp) || n.pfp || "";
+    const iFollowBack = fromUser ? myFollowing.includes(fromUser.id) : false;
+    const pfpHtml = pfpSrc ? `<img src="${escAttr(pfpSrc)}" alt="${escAttr(handle)}" />` : esc((handle[0] || "U").toUpperCase());
+
+    return `
+      <div class="ig-notif-row">
+        <div class="ig-notif-main" onclick="${fromUser ? `closeNotificationsScreen(); openUserProfile('${escAttr(fromUser.id)}')` : ""}">
+          <div class="ig-notif-pfp-wrap">
+            <div class="ig-notif-pfp">${pfpHtml}</div>
+            <span class="ig-notif-badge" style="background:var(--accent);">+</span>
+          </div>
+          <div class="ig-notif-copy">
+            <strong>${esc(handle)}</strong> ${esc(n.text || "started following you.")}
+            <span class="ig-notif-time">${esc(formatCompactTime(n))}</span>
+          </div>
+        </div>
+        ${fromUser ? `<button type="button" class="ig-notif-msg-btn ${!iFollowBack ? "follow-action" : ""}" onclick="event.stopPropagation(); ${!iFollowBack ? `toggleFollowUser('${escAttr(fromUser.id)}')` : `closeNotificationsScreen(); startDmWith('${escAttr(fromUser.id)}')`}">${!iFollowBack ? "Follow Back" : "Message"}</button>` : ""}
+      </div>
+    `;
+  }).join("");
+
+  if (!reqUsers.length && !list.length) {
+    body.innerHTML = `<div style="padding:28px 16px;color:var(--muted);font-size:13px;text-align:center;">No new notifications.</div>`;
+    return;
+  }
+
+  body.innerHTML = reqHtml + `<div class="ig-notif-section">All Notifications (${list.length})</div>` + rowsHtml;
+};
+
   
 
     window.toggleFollowPeerFromChat = async () => { const user = me(), chat = currentChat(); if (!user || !chat) return; const peerId = chat.members.find(id => id !== user.id); if (peerId) await toggleFollowUser(peerId); };
