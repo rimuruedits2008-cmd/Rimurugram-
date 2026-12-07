@@ -1893,35 +1893,69 @@
         } else {
           targetRequests.push(user.id);
           target.notifications.unshift({ id: "n_req_" + Date.now(), type: "follow", fromUserId: user.id, username: user.username, pfp: user.pfp || "", text: "requested to follow you.", createdAt: Date.now(), time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) });
-        }
-      } else {
-        myFollowing.push(targetId);
-        if (!targetFollowers.includes(user.id)) targetFollowers.push(user.id);
-        target.notifications.unshift({
-          id: "n_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-          type: "follow",
-          fromUserId: user.id,
-          username: user.username,
-          pfp: user.pfp || "",
-          text: "started following you.",
-          createdAt: Date.now(),
-          time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-        });
-      }
+   window.toggleFollowUser = async (targetId) => {
+  const user = me();
+  const target = state.users.find(u => u.id === targetId);
+  if (!user || !target || user.id === target.id) return;
 
-      user.followingList = normalizeUniqueIds(myFollowing);
-      user.followersList = normalizeUniqueIds(myFollowers);
-      target.followingList = normalizeUniqueIds(targetFollowing);
-      target.followersList = normalizeUniqueIds(targetFollowers);
-      target.followRequests = normalizeUniqueIds(targetRequests);
+  let myFollowing = normalizeUniqueIds(user.followingList);
+  let myFollowers = normalizeUniqueIds(user.followersList);
+  let targetFollowing = normalizeUniqueIds(target.followingList);
+  let targetFollowers = normalizeUniqueIds(target.followersList);
+  let targetRequests = normalizeUniqueIds(target.followRequests);
+  target.notifications = Array.isArray(target.notifications) ? target.notifications : [];
 
-      render();
-      if (state.activeChatId) renderFullChat();
-      if (viewedProfileId) renderFullProfile(viewedProfileId);
-      if (document.getElementById("followListModal")?.classList.contains("show")) renderFollowListModal();
-      if (document.getElementById("igNotifScreen")?.classList.contains("open")) renderNotificationsScreen();
-      await save();
-    };
+  const already = myFollowing.includes(targetId);
+
+  if (already) {
+    myFollowing = myFollowing.filter(id => id !== targetId);
+    targetFollowers = targetFollowers.filter(id => id !== user.id);
+  } else if (target.isPrivate) {
+    if (targetRequests.includes(user.id)) {
+      targetRequests = targetRequests.filter(id => id !== user.id);
+    } else {
+      targetRequests.push(user.id);
+      target.notifications.unshift({
+        id: "n_req_" + Date.now(),
+        type: "follow",
+        fromUserId: user.id,
+        username: user.username,
+        pfp: user.pfp || "",
+        text: "requested to follow you.",
+        createdAt: Date.now(),
+        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      });
+    }
+  } else {
+    myFollowing.push(targetId);
+    if (!targetFollowers.includes(user.id)) targetFollowers.push(user.id);
+    target.notifications.unshift({
+      id: "n_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+      type: "follow",
+      fromUserId: user.id,
+      username: user.username,
+      pfp: user.pfp || "",
+      text: "started following you.",
+      createdAt: Date.now(),
+      time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+    });
+  }
+
+  user.followingList = normalizeUniqueIds(myFollowing);
+  user.followersList = normalizeUniqueIds(myFollowers);
+  target.followingList = normalizeUniqueIds(targetFollowing);
+  target.followersList = normalizeUniqueIds(targetFollowers);
+  target.followRequests = normalizeUniqueIds(targetRequests);
+
+  render();
+  if (state.activeChatId) renderFullChat();
+  if (viewedProfileId) renderFullProfile(viewedProfileId);
+  if (document.getElementById("followListModal")?.classList.contains("show")) renderFollowListModal();
+  if (document.getElementById("igNotifScreen")?.classList.contains("open")) renderNotificationsScreen();
+  await save();
+};
+     }
+ 
 
     window.toggleFollowPeerFromChat = async () => { const user = me(), chat = currentChat(); if (!user || !chat) return; const peerId = chat.members.find(id => id !== user.id); if (peerId) await toggleFollowUser(peerId); };
 
