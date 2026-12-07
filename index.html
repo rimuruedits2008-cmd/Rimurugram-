@@ -297,7 +297,8 @@
     .msg-sender { font-size: 11px; color: var(--accent); font-weight: 600; cursor: pointer; }
 
     .bubble {
-      padding: 9px 13px; border-radius: 16px; font-size: 14px; line-height: 1.4; cursor: pointer; word-break: break-word;
+      padding: 9px 13px; border-radius: 16px; font-size: 14px; line-height: 1.4;
+      cursor: pointer; word-break: break-word; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
     }
     .msg-row.other .bubble { background: var(--bubble-in); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
     .msg-row.me .bubble { background: var(--bubble-out); color: #fff; border-bottom-right-radius: 4px; }
@@ -387,6 +388,14 @@
       display: flex; align-items: center; justify-content: space-between;
       background: var(--card); border: 1px solid var(--border); padding: 9px 12px; border-radius: 10px; cursor: pointer; font-size: 13px;
     }
+    .quick-actions-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .quick-action-tile {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px 6px; display: flex; flex-direction: column; align-items: center; gap: 4px;
+      font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .shared-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .shared-thumb { width: 100%; height: 92px; object-fit: cover; border-radius: 8px; background: var(--card); }
   </style>
 </head>
 <body>
@@ -487,6 +496,11 @@
       <div class="fp-body" id="fpBody"></div>
     </div>
 
+    <!-- CHAT INFO / SETTINGS MODAL (MR. FOOL STYLE) -->
+    <div class="modal-bg" id="chatInfoModal" onclick="closeModal(event)">
+      <div class="modal-sheet" id="chatInfoSheet" onclick="event.stopPropagation()"></div>
+    </div>
+
     <!-- FULL SCREEN CHAT -->
     <div class="fullscreen-chat" id="fullChatView">
       <div class="chat-header">
@@ -499,7 +513,7 @@
         </div>
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
           <span id="fcMutualBadge" class="mutual-badge" style="display:none;">Mutual</span>
-          <button class="pill-btn" onclick="openThemeModal()">🎨 Theme</button>
+          <button class="pill-btn" onclick="openChatInfoModal()">⚙️ Info</button>
           <button class="pill-btn" id="fcPollBtn" onclick="openPollModal()">📊 Poll</button>
           <button class="pill-btn" id="fcBlockBtn" onclick="toggleBlockCurrentPeer()">🚫 Block</button>
         </div>
@@ -576,7 +590,7 @@
       </div>
     </div>
 
-    <!-- MESSAGE ACTION MODAL -->
+    <!-- MESSAGE ACTION MODAL (REACT / REPLY / FORWARD / UNSEND) -->
     <div class="modal-bg" id="msgActionModal" onclick="closeModal(event)">
       <div class="modal-sheet" onclick="event.stopPropagation()">
         <h3>React</h3>
@@ -587,7 +601,7 @@
           <button class="emoji-btn" onclick="reactToSelected('🔥')">🔥</button>
           <button class="emoji-btn" onclick="reactToSelected('🥀')">🥀</button>
         </div>
-        <h3>Options</h3>
+        <h3>Message Actions</h3>
         <button class="btn-edit" onclick="setReplyToSelected()">↩️ Reply</button>
         <button class="btn-logout" id="unsendMsgBtn" onclick="unsendSelectedMsg()">🗑️ Unsend Message</button>
         <div id="forwardTargets" style="display:flex;flex-direction:column;gap:8px;"></div>
@@ -652,7 +666,7 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
-    const docRef = doc(db, "rimurugram", "state_full_v13");
+    const docRef = doc(db, "rimurugram", "state_full_v14");
 
     const INIT_STATE = {
       theme: "midnight",
@@ -660,6 +674,8 @@
       activeChatId: null,
       currentUserId: null,
       blockedUsers: [],
+      mutedChats: [],
+      nicknames: {},
       dismissedSuggested: [],
       users: [],
       reels: [],
@@ -667,7 +683,7 @@
       chats: []
     };
 
-    let state = JSON.parse(localStorage.getItem("rimurugram_full_v13")) || structuredClone(INIT_STATE);
+    let state = JSON.parse(localStorage.getItem("rimurugram_full_v14")) || structuredClone(INIT_STATE);
     let selectedGender = "Male";
     let tempPfp = "";
     let tempReelData = { src: "", kind: "" };
@@ -677,9 +693,12 @@
     let selectedMsgId = null;
     let searchQuery = "";
     let viewedProfileId = null;
+    let pressTimer = null;
+    let touchMoved = false;
+    let suppressNextClick = false;
 
     async function save() {
-      localStorage.setItem("rimurugram_full_v13", JSON.stringify(state));
+      localStorage.setItem("rimurugram_full_v14", JSON.stringify(state));
       try { await setDoc(docRef, state, { merge: true }); } catch {}
     }
 
@@ -697,7 +716,7 @@
             activeTab: keepTab,
             activeChatId: keepChat
           };
-          localStorage.setItem("rimurugram_full_v13", JSON.stringify(state));
+          localStorage.setItem("rimurugram_full_v14", JSON.stringify(state));
           render();
           if (state.activeChatId) renderFullChat();
           if (viewedProfileId) renderFullProfile(viewedProfileId);
@@ -707,6 +726,12 @@
 
     function me() { return state.users.find(u => u.id === state.currentUserId) || null; }
     function currentChat() { return state.chats.find(c => c.id === state.activeChatId) || null; }
+
+    function displayNameForUser(user) {
+      if (!user) return "";
+      const nickMap = state.nicknames?.[state.currentUserId] || {};
+      return nickMap[user.id] || user.name;
+    }
 
     function isMutual(userA, userBId) {
       if (!userA || !userBId) return false;
@@ -737,6 +762,107 @@
       return Array.from(new Set(tokens)).map(t => "#" + t);
     }
 
+    /* PRESS & HOLD + CLICK SUPPORT ON MESSAGES */
+    window.onBubbleTouchStart = (msgId) => {
+      touchMoved = false;
+      suppressNextClick = false;
+      clearTimeout(pressTimer);
+      pressTimer = setTimeout(() => {
+        if (!touchMoved) {
+          suppressNextClick = true;
+          openMsgMenu(msgId);
+        }
+      }, 450);
+    };
+
+    window.onBubbleTouchMove = () => {
+      touchMoved = true;
+      clearTimeout(pressTimer);
+    };
+
+    window.onBubbleTouchEnd = () => {
+      clearTimeout(pressTimer);
+    };
+
+    window.onBubbleClick = (msgId) => {
+      if (suppressNextClick) {
+        suppressNextClick = false;
+        return;
+      }
+      openMsgMenu(msgId);
+    };
+
+    /* CHAT INFO SHEET */
+    window.openChatInfoModal = () => {
+      const chat = currentChat();
+      const user = me();
+      if (!chat || !user) return;
+      const peerId = chat.type === "dm" ? chat.members.find(id => id !== user.id) : null;
+      const peer = peerId ? state.users.find(u => u.id === peerId) : null;
+      const isBlocked = peer ? (state.blockedUsers || []).includes(peer.id) : false;
+      const isMuted = (state.mutedChats || []).includes(chat.id);
+      const photos = chat.messages.filter(m => m.type === "photo" && m.mediaSrc);
+
+      document.getElementById("chatInfoSheet").innerHTML = `
+        <div style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:6px 0;">
+          <div class="pfp-circle">${peer?.pfp ? `<img src="${escAttr(peer.pfp)}" />` : esc(chat.title[0]?.toUpperCase() || "C")}</div>
+          <div style="font-size:17px;font-weight:700;">${esc(chat.title)}</div>
+          ${peer ? `<span class="handle-pill" style="cursor:pointer;" onclick="closeModal(); openUserProfile('${peer.id}')">@${esc(peer.username)}</span>` : ""}
+        </div>
+
+        <div class="quick-actions-grid">
+          ${peer ? `<button class="quick-action-tile" onclick="closeModal(); openUserProfile('${peer.id}')"><span>👤</span><span>Profile</span></button>` : `<button class="quick-action-tile" onclick="closeModal(); openPollModal()"><span>📊</span><span>Poll</span></button>`}
+          <button class="quick-action-tile" onclick="closeModal(); openThemeModal()"><span>🎨</span><span>Theme</span></button>
+          <button class="quick-action-tile" onclick="toggleMuteCurrentChat()"><span>${isMuted ? "🔔" : "🔕"}</span><span>${isMuted ? "Unmute" : "Mute"}</span></button>
+          ${peer ? `<button class="quick-action-tile" onclick="setNicknameForUser('${peer.id}')"><span>🏷️</span><span>Nickname</span></button>` : `<button class="quick-action-tile" onclick="closeModal(); openCreateGroupModal()"><span>👥</span><span>Groups</span></button>`}
+        </div>
+
+        ${peer ? `
+          <button class="${isBlocked ? "primary-btn" : "btn-logout"}" onclick="toggleBlockUser('${peer.id}')">
+            ${isBlocked ? "✅ Unblock @" + esc(peer.username) : "🚫 Block @" + esc(peer.username)}
+          </button>
+        ` : ""}
+
+        <div class="section-label">Shared media (${photos.length})</div>
+        ${photos.length
+          ? `<div class="shared-grid">${photos.map(p => `<img class="shared-thumb" src="${escAttr(p.mediaSrc)}" />`).join("")}</div>`
+          : `<div style="color:var(--muted);font-size:12px;">Photos shared in this chat will appear here.</div>`
+        }
+      `;
+      document.getElementById("chatInfoModal").classList.add("show");
+    };
+
+    window.toggleMuteCurrentChat = async () => {
+      const chat = currentChat();
+      if (!chat) return;
+      state.mutedChats = state.mutedChats || [];
+      state.mutedChats = state.mutedChats.includes(chat.id)
+        ? state.mutedChats.filter(id => id !== chat.id)
+        : [...state.mutedChats, chat.id];
+      await save();
+      openChatInfoModal();
+    };
+
+    window.setNicknameForUser = async (userId) => {
+      const user = me();
+      const target = state.users.find(u => u.id === userId);
+      if (!user || !target) return;
+      const currentNick = state.nicknames?.[user.id]?.[userId] || target.name;
+      const nextNick = prompt(`Set nickname for @${target.username} (leave blank to reset):`, currentNick);
+      if (nextNick === null) return;
+      state.nicknames = state.nicknames || {};
+      state.nicknames[user.id] = state.nicknames[user.id] || {};
+      if (nextNick.trim()) {
+        state.nicknames[user.id][userId] = nextNick.trim();
+      } else {
+        delete state.nicknames[user.id][userId];
+      }
+      await save();
+      render();
+      if (state.activeChatId) renderFullChat();
+      openChatInfoModal();
+    };
+
     /* STORIES */
     window.addMyStory = () => {
       const user = me();
@@ -762,7 +888,7 @@
       if (!target || !user) return;
       document.getElementById("storySheet").innerHTML = `
         <div class="inbox-top">
-          <strong style="cursor:pointer;" onclick="closeModal(); openUserProfile('${target.id}')">@${esc(target.username)} • ${esc(target.name)}</strong>
+          <strong style="cursor:pointer;" onclick="closeModal(); openUserProfile('${target.id}')">@${esc(target.username)} • ${esc(displayNameForUser(target))}</strong>
           <button class="secondary-pill-btn" onclick="closeModal()">Close</button>
         </div>
         <div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:24px;text-align:center;font-size:16px;">
@@ -804,6 +930,7 @@
       document.getElementById("fpHeaderHandle").textContent = target.username;
       const iFollow = (current.followingList || []).includes(target.id);
       const theyFollowMe = (target.followingList || []).includes(current.id);
+      const isBlocked = (state.blockedUsers || []).includes(target.id);
       const mut = isMutual(current, target.id);
       const userReels = state.reels.filter(r => r.authorId === target.id);
       const followersCount = (target.followersList || []).length;
@@ -822,7 +949,7 @@
           </div>
         </div>
         <div class="bio-block">
-          <div class="bio-name">${esc(target.name)}</div>
+          <div class="bio-name">${esc(displayNameForUser(target))}</div>
           <div class="bio-text">${esc(target.bio || "No bio yet.")}</div>
           <span class="handle-pill">@${esc(target.username)}</span>
           <div class="meta-chips">
@@ -836,6 +963,9 @@
             <button class="${iFollow ? "btn-edit" : "primary-btn"}" onclick="toggleFollowUser('${target.id}')">${followBtnLabel}</button>
             <button class="btn-edit" onclick="closeFullProfile(); startDmWith('${target.id}')">Message</button>
           </div>
+          <button class="${isBlocked ? "btn-edit" : "btn-logout"}" onclick="toggleBlockUser('${target.id}')">
+            ${isBlocked ? "✅ Unblock User" : "🚫 Block User"}
+          </button>
         ` : ""}
         <div class="section-label">Reels (${userReels.length})</div>
         <div class="reels-grid">
@@ -1099,12 +1229,15 @@
       const user = me();
       if (!chat || !user) return;
 
-      document.getElementById("fcTitle").textContent = chat.title;
-      const memberNames = chat.members.map(id => state.users.find(u => u.id === id)?.name || "").filter(Boolean).join(", ");
-      document.getElementById("fcSub").textContent = chat.type === "group" ? `Group • ${memberNames}` : "Tap for profile";
+      const peerId = chat.type === "dm" ? chat.members.find(id => id !== user.id) : null;
+      const peer = peerId ? state.users.find(u => u.id === peerId) : null;
+      const titleText = peer ? displayNameForUser(peer) : chat.title;
+
+      document.getElementById("fcTitle").textContent = titleText;
+      const memberNames = chat.members.map(id => displayNameForUser(state.users.find(u => u.id === id)) || "").filter(Boolean).join(", ");
+      document.getElementById("fcSub").textContent = chat.type === "group" ? `Group • ${memberNames}` : (peer ? `@${peer.username} • Tap for profile` : "Tap for profile");
       document.getElementById("fcPollBtn").style.display = chat.type === "group" ? "inline-block" : "none";
 
-      const peerId = chat.type === "dm" ? chat.members.find(id => id !== user.id) : null;
       const badge = document.getElementById("fcMutualBadge");
       const lockBar = document.getElementById("mutualLockBar");
       const composer = document.getElementById("chatComposer");
@@ -1113,7 +1246,7 @@
       if (chat.type === "dm" && peerId) {
         const mutual = isMutual(user, peerId);
         const iFollow = (user.followingList || []).includes(peerId);
-        const isBlocked = state.blockedUsers.includes(peerId);
+        const isBlocked = (state.blockedUsers || []).includes(peerId);
 
         badge.style.display = "inline-block";
         badge.textContent = mutual ? "Mutual" : "Not Mutual";
@@ -1148,12 +1281,12 @@
       const box = document.getElementById("fcMessages");
       box.innerHTML = chat.messages.map(m => {
         const isMe = m.senderId === user.id;
-        if (!isMe && state.blockedUsers.includes(m.senderId)) {
+        if (!isMe && (state.blockedUsers || []).includes(m.senderId)) {
           return `<div class="msg-row other"><div class="bubble">🚫 Blocked user message</div></div>`;
         }
         let body = "";
         if (m.forwarded) body += `<div style="font-size:11px;opacity:.75;">↪ Forwarded</div>`;
-        if (m.replyTo) body += `<div class="quote-box"><strong style="cursor:pointer;" onclick="openUserProfile('${m.replyTo.senderId || ""}')">${esc(m.replyTo.senderName)}</strong>: ${esc(m.replyTo.text)}</div>`;
+        if (m.replyTo) body += `<div class="quote-box"><strong style="cursor:pointer;" onclick="event.stopPropagation(); openUserProfile('${m.replyTo.senderId || ""}')">${esc(m.replyTo.senderName)}</strong>: ${esc(m.replyTo.text)}</div>`;
 
         if (m.type === "photo" && m.mediaSrc) {
           body += `<img class="msg-photo" src="${escAttr(m.mediaSrc)}" alt="photo" />`;
@@ -1182,11 +1315,18 @@
         }
 
         const reactionsHtml = m.reaction ? `<div class="reaction-chip">${esc(m.reaction)}</div>` : "";
+        const senderObj = state.users.find(u => u.id === m.senderId);
 
         return `
           <div class="msg-row ${isMe ? "me" : "other"}">
-            ${chat.type === "group" && !isMe ? `<div class="msg-sender" onclick="openUserProfile('${m.senderId}')">@${esc(state.users.find(u => u.id === m.senderId)?.username || m.senderName)}</div>` : ""}
-            <div class="bubble" onclick="openMsgMenu('${m.id}')">${body}</div>
+            ${chat.type === "group" && !isMe ? `<div class="msg-sender" onclick="openUserProfile('${m.senderId}')">@${esc(senderObj?.username || m.senderName)}</div>` : ""}
+            <div
+              class="bubble"
+              ontouchstart="onBubbleTouchStart('${m.id}')"
+              ontouchmove="onBubbleTouchMove()"
+              ontouchend="onBubbleTouchEnd()"
+              onclick="onBubbleClick('${m.id}')"
+            >${body}</div>
             ${reactionsHtml}
           </div>
         `;
@@ -1366,17 +1506,24 @@
       openFullChat(targetChatId);
     };
 
+    window.toggleBlockUser = async (targetId) => {
+      if (!targetId) return;
+      state.blockedUsers = state.blockedUsers || [];
+      state.blockedUsers = state.blockedUsers.includes(targetId)
+        ? state.blockedUsers.filter(x => x !== targetId)
+        : [...state.blockedUsers, targetId];
+      await save();
+      if (state.activeChatId) renderFullChat();
+      if (viewedProfileId === targetId) renderFullProfile(targetId);
+      if (document.getElementById("chatInfoModal").classList.contains("show")) openChatInfoModal();
+    };
+
     window.toggleBlockCurrentPeer = async () => {
       const chat = currentChat();
       const user = me();
       if (!chat || !user) return;
       const peerId = chat.members.find(id => id !== user.id);
-      if (!peerId) return;
-      state.blockedUsers = state.blockedUsers.includes(peerId)
-        ? state.blockedUsers.filter(x => x !== peerId)
-        : [...state.blockedUsers, peerId];
-      await save();
-      renderFullChat();
+      if (peerId) await toggleBlockUser(peerId);
     };
 
     /* NEW DM & GROUP */
@@ -1387,7 +1534,7 @@
       document.getElementById("dmUserList").innerHTML = others.length
         ? others.map(u => {
           const mut = isMutual(user, u.id);
-          return `<button class="btn-edit" onclick="startDmWith('${u.id}')">💬 ${esc(u.name)} (@${esc(u.username)}) ${mut ? "• Mutual" : "• Not Mutual"}</button>`;
+          return `<button class="btn-edit" onclick="startDmWith('${u.id}')">💬 ${esc(displayNameForUser(u))} (@${esc(u.username)}) ${mut ? "• Mutual" : "• Not Mutual"}</button>`;
         }).join("")
         : `<div style="color:var(--muted);font-size:13px;">No other users found.</div>`;
       document.getElementById("newDmModal").classList.add("show");
@@ -1417,7 +1564,7 @@
       document.getElementById("groupMemberList").innerHTML = others.length
         ? others.map(u => `
           <label class="member-check">
-            <span><strong>${esc(u.name)}</strong> <span style="color:var(--muted);cursor:pointer;" onclick="event.preventDefault(); openUserProfile('${u.id}')">@${esc(u.username)}</span></span>
+            <span><strong>${esc(displayNameForUser(u))}</strong> <span style="color:var(--accent);cursor:pointer;" onclick="event.preventDefault(); openUserProfile('${u.id}')">@${esc(u.username)}</span></span>
             <input type="checkbox" onchange="toggleGroupMember('${u.id}')" />
           </label>
         `).join("")
@@ -1676,14 +1823,16 @@
             </div>
             ${state.chats.length ? state.chats.map(c => {
               const peerId = c.type === "dm" ? c.members.find(id => id !== user.id) : null;
+              const peer = peerId ? state.users.find(u => u.id === peerId) : null;
+              const rowTitle = peer ? displayNameForUser(peer) : c.title;
               const mut = peerId ? isMutual(user, peerId) : false;
               const last = c.messages[c.messages.length - 1];
               return `
                 <div class="chat-row-item" onclick="openFullChat('${c.id}')">
                   <div class="chat-row-left">
-                    <div class="row-avatar" onclick="${peerId ? `event.stopPropagation(); openUserProfile('${peerId}')` : ""}">${c.type === "group" ? "👥" : esc(c.title.slice(0,2).toUpperCase())}</div>
+                    <div class="row-avatar" onclick="${peerId ? `event.stopPropagation(); openUserProfile('${peerId}')` : ""}">${c.type === "group" ? "👥" : esc(rowTitle.slice(0,2).toUpperCase())}</div>
                     <div>
-                      <div class="row-title">${esc(c.title)}</div>
+                      <div class="row-title">${esc(rowTitle)}</div>
                       <div class="row-sub">${esc(last?.text || (last?.type === "sticker" ? "Sticker" : last?.type === "photo" ? "Photo" : "Tap to open"))}</div>
                     </div>
                   </div>
@@ -1698,7 +1847,7 @@
         const qNoAt = q.replace(/^@+/, "");
         const matchedUsers = state.users
           .filter(u => u.id !== user.id)
-          .filter(u => !qNoAt || u.name.toLowerCase().includes(qNoAt) || u.username.toLowerCase().includes(qNoAt));
+          .filter(u => !qNoAt || u.name.toLowerCase().includes(qNoAt) || u.username.toLowerCase().includes(qNoAt) || displayNameForUser(u).toLowerCase().includes(qNoAt));
 
         const matchedReels = state.reels.filter(r => {
           if (!q) return true;
@@ -1734,7 +1883,7 @@
               return `
                 <div class="chat-row-item">
                   <div onclick="openUserProfile('${u.id}')">
-                    <strong>${esc(u.name)}</strong> <span style="color:var(--accent);cursor:pointer;">@${esc(u.username)}</span>
+                    <strong>${esc(displayNameForUser(u))}</strong> <span style="color:var(--accent);cursor:pointer;">@${esc(u.username)}</span>
                     <div class="row-sub">${mut ? "Mutual Follow • Tap for profile" : "Tap for profile • Mutual follow required for DM"}</div>
                   </div>
                   <button class="${iFollow ? "secondary-pill-btn" : "action-pill-btn"}" onclick="event.stopPropagation(); toggleFollowUser('${u.id}')">
