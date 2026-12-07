@@ -2278,14 +2278,16 @@
     window.renderNotificationsScreen = () => {
       const user = me(), body = document.getElementById("igNotifBody");
       if (!user || !body) return;
-      const list = Array.isArray(user.notifications) ? user.notifications : [];
+      const liveUser = state.users.find(u => u.id === user.id) || user;
+      const list = Array.isArray(liveUser.notifications) ? liveUser.notifications : [];
       const startOfToday = new Date(); startOfToday.setHours(0, 0, 0, 0);
 
       const renderNotifRow = (n) => {
-        const fromUser = n.fromUserId ? state.users.find(u => u.id === n.fromUserId) : null;
+        const fromUser = (n.fromUserId && state.users.find(u => u.id === n.fromUserId)) ||
+          (n.username && state.users.find(u => String(u.username || "").toLowerCase() === String(n.username || "").toLowerCase())) || null;
         const pfpSrc = (fromUser && fromUser.pfp) || n.pfp || "";
-        const handle = (fromUser && fromUser.username) || n.username || "user";
-        const iFollowBack = fromUser ? (user.followingList || []).includes(fromUser.id) : false;
+        const handle = (fromUser && fromUser.username) || n.username || n.fromUser || "someone";
+        const iFollowBack = fromUser ? (liveUser.followingList || []).includes(fromUser.id) : false;
         const isFollowType = n.type === "follow" || String(n.text || "").toLowerCase().includes("follow");
         const pfpHtml = pfpSrc ? `<img src="${escAttr(pfpSrc)}" alt="${escAttr(handle)}" />` : esc((handle[0] || "U").toUpperCase());
         const badgeHtml = isFollowType ? `<span class="ig-notif-badge" style="background:var(--accent);">+</span>` : `<span class="ig-notif-badge">♥</span>`;
@@ -2294,7 +2296,7 @@
             ? `<button type="button" class="ig-notif-msg-btn follow-action" onclick="event.stopPropagation(); toggleFollowUser('${fromUser.id}')">Follow Back</button>`
             : `<button type="button" class="ig-notif-msg-btn" onclick="event.stopPropagation(); closeNotificationsScreen(); startDmWith('${fromUser.id}')">Message</button>`)
           : "";
-        return `<div class="ig-notif-row"><div class="ig-notif-main" onclick="${fromUser ? `closeNotificationsScreen(); openUserProfile('${fromUser.id}')` : ""}"><div class="ig-notif-pfp-wrap"><div class="ig-notif-pfp">${pfpHtml}</div>${badgeHtml}</div><div class="ig-notif-copy"><strong>${esc(handle)}</strong> ${esc(n.text || "interacted with your account.")}<span class="ig-notif-time">${esc(formatCompactTime(n))}</span></div></div>${actionBtn}</div>`;
+        return `<div class="ig-notif-row"><div class="ig-notif-main" onclick="${fromUser ? `closeNotificationsScreen(); openUserProfile('${fromUser.id}')` : ""}"><div class="ig-notif-pfp-wrap"><div class="ig-notif-pfp">${pfpHtml}</div>${badgeHtml}</div><div class="ig-notif-copy"><strong>${esc(handle)}</strong> ${esc(n.text || "started following you.")}<span class="ig-notif-time">${esc(formatCompactTime(n))}</span></div></div>${actionBtn}</div>`;
       };
 
       const todayList = list.filter(n => (n.createdAt || Date.now()) >= startOfToday.getTime());
@@ -2306,7 +2308,13 @@
       body.innerHTML = html;
     };
 
-    window.clearNotifications = async () => { const user = me(); if (!user) return; user.notifications = []; renderNotificationsScreen(); render(); await save(); };
+    window.clearNotifications = async () => {
+      const user = me();
+      if (!user) return;
+      const liveUser = state.users.find(u => u.id === user.id) || user;
+      liveUser.notifications = [];
+      renderNotificationsScreen(); render(); await save();
+    };
 
     function getSearchResultsHtml(user) {
       const q = searchQuery, qNoAt = q.replace(/^@+/, "");
@@ -2392,7 +2400,9 @@
     window.toggleFollowUser = async (targetId) => {
       const user = me(), target = state.users.find(u => u.id === targetId);
       if (!user || !target || user.id === target.id) return;
-      user.followingList = user.followingList || []; target.followersList = target.followersList || []; target.notifications = target.notifications || [];
+      user.followingList = Array.isArray(user.followingList) ? user.followingList : [];
+      target.followersList = Array.isArray(target.followersList) ? target.followersList : [];
+      target.notifications = Array.isArray(target.notifications) ? target.notifications : [];
       const already = user.followingList.includes(targetId);
       if (already) {
         user.followingList = user.followingList.filter(id => id !== targetId);
@@ -2400,13 +2410,22 @@
       } else {
         user.followingList.push(targetId);
         if (!target.followersList.includes(user.id)) target.followersList.push(user.id);
-        target.notifications.unshift({ id: "n_" + Date.now(), type: "follow", fromUserId: user.id, username: user.username, pfp: user.pfp || "", text: "started following you.", createdAt: Date.now(), time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) });
+        target.notifications.unshift({
+          id: "n_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          type: "follow",
+          fromUserId: user.id,
+          username: user.username,
+          pfp: user.pfp || "",
+          text: "started following you.",
+          createdAt: Date.now(),
+          time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+        });
       }
       render();
       if (state.activeChatId) renderFullChat();
       if (viewedProfileId) renderFullProfile(viewedProfileId);
-      if (document.getElementById("followListModal").classList.contains("show")) renderFollowListModal();
-      if (document.getElementById("igNotifScreen").classList.contains("open")) renderNotificationsScreen();
+      if (document.getElementById("followListModal")?.classList.contains("show")) renderFollowListModal();
+      if (document.getElementById("igNotifScreen")?.classList.contains("open")) renderNotificationsScreen();
       await save();
     };
 
