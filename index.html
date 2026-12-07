@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="midnight">
+<html lang="en" data-mode="dark" data-chat-theme="default">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Rimurugram</title>
   <style>
-    :root, [data-theme="midnight"] {
+    :root, [data-mode="dark"] {
       --bg: #05070a;
       --surface: #0b0e11;
       --card: #12171f;
@@ -22,38 +22,61 @@
       --danger-text: #fb7185;
     }
 
-    [data-theme="crimson"] {
-      --bg: #090507;
-      --surface: #12090d;
-      --card: #1a0d13;
-      --border: #2e1721;
-      --text: #fff1f2;
-      --muted: #9f7a84;
-      --accent: #f43f5e;
-      --accent-soft: rgba(244, 63, 94, 0.16);
-      --bubble-in: #1f1118;
-      --bubble-out: #5b182c;
-      --badge-bg: #3b1020;
-      --badge-text: #fda4af;
-      --danger-bg: #3b0d16;
-      --danger-text: #fb7185;
+    [data-mode="light"] {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --card: #eef2f6;
+      --border: #d8e0e8;
+      --text: #0f172a;
+      --muted: #526071;
+      --accent: #1d9bf0;
+      --accent-soft: rgba(29, 155, 240, 0.14);
+      --bubble-in: #eef2f6;
+      --bubble-out: #d6effc;
+      --badge-bg: #dcfce7;
+      --badge-text: #15803d;
+      --danger-bg: #ffe4e6;
+      --danger-text: #be123c;
     }
 
-    [data-theme="emerald"] {
+    /* Per-Chat Themes (applied inside Personal DM & Group chat views) */
+    .fullscreen-chat[data-chat-theme="midnight"] {
+      --bg: #05070a;
+      --surface: #0a0f18;
+      --card: #111827;
+      --border: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.18);
+      --bubble-in: #131c2e;
+      --bubble-out: #075985;
+    }
+
+    .fullscreen-chat[data-chat-theme="crimson"] {
+      --bg: #090507;
+      --surface: #14090e;
+      --card: #1e0d15;
+      --border: #331623;
+      --text: #fff1f2;
+      --muted: #b38894;
+      --accent: #f43f5e;
+      --accent-soft: rgba(244, 63, 94, 0.18);
+      --bubble-in: #221018;
+      --bubble-out: #6b1730;
+    }
+
+    .fullscreen-chat[data-chat-theme="emerald"] {
       --bg: #040a08;
-      --surface: #091410;
-      --card: #0e1f19;
-      --border: #19362c;
+      --surface: #081510;
+      --card: #0d211a;
+      --border: #173a2e;
       --text: #ecfdf5;
-      --muted: #76998c;
+      --muted: #7da193;
       --accent: #10b981;
-      --accent-soft: rgba(16, 185, 129, 0.16);
-      --bubble-in: #12261f;
-      --bubble-out: #115e46;
-      --badge-bg: #0f3d2e;
-      --badge-text: #6ee7b7;
-      --danger-bg: #2e1114;
-      --danger-text: #f87171;
+      --accent-soft: rgba(16, 185, 129, 0.18);
+      --bubble-in: #10281f;
+      --bubble-out: #0f6349;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
@@ -331,7 +354,7 @@
       cursor: pointer; word-break: break-word; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
     }
     .msg-row.other .bubble { background: var(--bubble-in); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
-    .msg-row.me .bubble { background: var(--bubble-out); color: #fff; border-bottom-right-radius: 4px; }
+    .msg-row.me .bubble { background: var(--bubble-out); color: var(--text); border: 1px solid var(--border); border-bottom-right-radius: 4px; }
 
     .msg-photo { max-width: 210px; max-height: 220px; border-radius: 10px; display: block; object-fit: cover; }
     .msg-sticker {
@@ -507,7 +530,7 @@
       <div class="topbar">
         <div class="brand"><span class="brand-drop">💧</span> Rimurugram</div>
         <div class="topbar-actions">
-          <button class="pill-btn" onclick="openThemeModal()">🎨 Theme</button>
+          <button class="pill-btn" id="modeToggleBtn" onclick="toggleLightDarkMode()">☀️ Light</button>
           <button class="icon-btn" title="Notifications" onclick="openNotificationsModal()">
             🔔<span class="notif-dot" id="notifDot" style="display:none;"></span>
           </button>
@@ -551,7 +574,7 @@
     </div>
 
     <!-- FULL SCREEN CHAT -->
-    <div class="fullscreen-chat" id="fullChatView">
+    <div class="fullscreen-chat" id="fullChatView" data-chat-theme="default">
       <div class="chat-header">
         <div class="chat-header-left" onclick="openChatPeerProfile()">
           <button class="icon-btn" onclick="event.stopPropagation(); closeFullChat()">←</button>
@@ -632,13 +655,14 @@
       </div>
     </div>
 
-    <!-- THEME MODAL -->
-    <div class="modal-bg" id="themeModal" onclick="closeModal(event)">
+    <!-- PER-CHAT THEME MODAL (ONLY FOR PERSONAL DM & GROUP) -->
+    <div class="modal-bg" id="chatThemeModal" onclick="closeModal(event)">
       <div class="modal-sheet" onclick="event.stopPropagation()">
-        <h3>Choose Theme</h3>
-        <button class="btn-edit" onclick="selectAppTheme('midnight')">🌌 Midnight Dark</button>
-        <button class="btn-edit" onclick="selectAppTheme('crimson')">🌹 Crimson Dark</button>
-        <button class="btn-edit" onclick="selectAppTheme('emerald')">🌿 Emerald Dark</button>
+        <h3 id="chatThemeTitle">Choose Chat Theme</h3>
+        <button class="btn-edit" onclick="selectChatTheme('default')">⚪ Default (App Mode)</button>
+        <button class="btn-edit" onclick="selectChatTheme('midnight')">🌌 Midnight Chat</button>
+        <button class="btn-edit" onclick="selectChatTheme('crimson')">🌹 Crimson Chat</button>
+        <button class="btn-edit" onclick="selectChatTheme('emerald')">🌿 Emerald Chat</button>
       </div>
     </div>
 
@@ -718,10 +742,11 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
-    const docRef = doc(db, "rimurugram", "state_full_v16");
+    const docRef = doc(db, "rimurugram", "state_full_v18");
 
     const INIT_STATE = {
-      theme: "midnight",
+      mode: "dark",
+      chatThemes: {},
       activeTab: "profile",
       activeChatId: null,
       currentUserId: null,
@@ -735,7 +760,7 @@
       chats: []
     };
 
-    let state = JSON.parse(localStorage.getItem("rimurugram_full_v16")) || structuredClone(INIT_STATE);
+    let state = JSON.parse(localStorage.getItem("rimurugram_full_v18")) || structuredClone(INIT_STATE);
     let selectedGender = "Male";
     let tempPfp = "";
     let tempReelData = { src: "", kind: "" };
@@ -752,7 +777,7 @@
     let suppressNextClick = false;
 
     async function save() {
-      localStorage.setItem("rimurugram_full_v16", JSON.stringify(state));
+      localStorage.setItem("rimurugram_full_v18", JSON.stringify(state));
       try { await setDoc(docRef, state, { merge: true }); } catch {}
     }
 
@@ -770,7 +795,7 @@
             activeTab: keepTab,
             activeChatId: keepChat
           };
-          localStorage.setItem("rimurugram_full_v16", JSON.stringify(state));
+          localStorage.setItem("rimurugram_full_v18", JSON.stringify(state));
           render();
           if (state.activeChatId) renderFullChat();
           if (viewedProfileId) renderFullProfile(viewedProfileId);
@@ -816,6 +841,36 @@
       return Array.from(new Set(tokens)).map(t => "#" + t);
     }
 
+    /* GLOBAL LIGHT / DARK MODE (OUTSIDE CHATS) */
+    window.toggleLightDarkMode = async () => {
+      state.mode = state.mode === "light" ? "dark" : "light";
+      await save();
+      render();
+    };
+
+    /* PER-CHAT THEME (INSIDE PERSONAL DM & GROUP CHATS ONLY) */
+    window.openChatThemeModal = () => {
+      const chat = currentChat();
+      if (!chat) return;
+      document.getElementById("chatThemeTitle").textContent = `Chat Theme • ${chat.title}`;
+      document.getElementById("chatThemeModal").classList.add("show");
+    };
+
+    window.selectChatTheme = async (themeName) => {
+      const chat = currentChat();
+      if (!chat) return;
+      state.chatThemes = state.chatThemes || {};
+      if (themeName === "default") {
+        delete state.chatThemes[chat.id];
+      } else {
+        state.chatThemes[chat.id] = themeName;
+      }
+      closeModal();
+      await save();
+      renderFullChat();
+      if (document.getElementById("chatInfoModal").classList.contains("show")) openChatInfoModal();
+    };
+
     /* REEL SHARE SHEET (GROUPS, DMs & ADD TO STORY) */
     window.openReelShareModal = (reelId) => {
       sharingReelId = reelId;
@@ -835,7 +890,7 @@
       if (!user || !reel) return;
 
       const targets = [];
-      state.chats.filter(c => c.type === "group").forEach(g => {
+      state.chats.filter(c => c.type === "group" && (c.members || []).includes(user.id)).forEach(g => {
         targets.push({
           kind: "group",
           id: g.id,
@@ -998,7 +1053,7 @@
       openMsgMenu(msgId);
     };
 
-    /* CHAT INFO SHEET */
+    /* CHAT INFO SHEET (PER-CHAT THEME + FOLLOWERS/NON-FOLLOWERS LIST + LEAVE GROUP) */
     window.openChatInfoModal = () => {
       const chat = currentChat();
       const user = me();
@@ -1008,34 +1063,111 @@
       const isBlocked = peer ? (state.blockedUsers || []).includes(peer.id) : false;
       const isMuted = (state.mutedChats || []).includes(chat.id);
       const photos = chat.messages.filter(m => m.type === "photo" && m.mediaSrc);
+      const activeChatTheme = state.chatThemes?.[chat.id] || "default";
 
-      document.getElementById("chatInfoSheet").innerHTML = `
-        <div style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:6px 0;">
-          <div class="pfp-circle">${peer?.pfp ? `<img src="${escAttr(peer.pfp)}" />` : esc(chat.title[0]?.toUpperCase() || "C")}</div>
-          <div style="font-size:17px;font-weight:700;">${esc(chat.title)}</div>
-          ${peer ? `<span class="handle-pill" style="cursor:pointer;" onclick="closeModal(); openUserProfile('${peer.id}')">@${esc(peer.username)}</span>` : ""}
-        </div>
+      if (chat.type === "group") {
+        const members = (chat.members || [])
+          .map(id => state.users.find(u => u.id === id))
+          .filter(Boolean);
 
-        <div class="quick-actions-grid">
-          ${peer ? `<button class="quick-action-tile" onclick="closeModal(); openUserProfile('${peer.id}')"><span>👤</span><span>Profile</span></button>` : `<button class="quick-action-tile" onclick="closeModal(); openPollModal()"><span>📊</span><span>Poll</span></button>`}
-          <button class="quick-action-tile" onclick="closeModal(); openThemeModal()"><span>🎨</span><span>Theme</span></button>
-          <button class="quick-action-tile" onclick="toggleMuteCurrentChat()"><span>${isMuted ? "🔔" : "🔕"}</span><span>${isMuted ? "Unmute" : "Mute"}</span></button>
-          ${peer ? `<button class="quick-action-tile" onclick="setNicknameForUser('${peer.id}')"><span>🏷️</span><span>Nickname</span></button>` : `<button class="quick-action-tile" onclick="closeModal(); openCreateGroupModal()"><span>👥</span><span>Groups</span></button>`}
-        </div>
+        const otherMembers = members.filter(m => m.id !== user.id);
+        const followerMembers = otherMembers.filter(m => (m.followingList || []).includes(user.id));
+        const nonFollowerMembers = otherMembers.filter(m => !(m.followingList || []).includes(user.id));
 
-        ${peer ? `
-          <button class="${isBlocked ? "primary-btn" : "btn-logout"}" onclick="toggleBlockUser('${peer.id}')">
-            ${isBlocked ? "✅ Unblock @" + esc(peer.username) : "🚫 Block @" + esc(peer.username)}
-          </button>
-        ` : ""}
+        const renderMemberRow = (m, isFollower) => `
+          <div class="chat-row-item" onclick="closeModal(); openUserProfile('${m.id}')">
+            <div class="chat-row-left">
+              <div class="row-avatar">${m.pfp ? `<img src="${escAttr(m.pfp)}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" />` : esc(displayNameForUser(m)[0]?.toUpperCase() || "U")}</div>
+              <div>
+                <div class="row-title">${esc(displayNameForUser(m))}</div>
+                <div class="row-sub">@${esc(m.username)}</div>
+              </div>
+            </div>
+            <span class="${isFollower ? "mutual-badge" : "not-mutual-badge"}">${isFollower ? "Follower" : "Non-Follower"}</span>
+          </div>
+        `;
 
-        <div class="section-label">Shared media (${photos.length})</div>
-        ${photos.length
-          ? `<div class="shared-grid">${photos.map(p => `<img class="shared-thumb" src="${escAttr(p.mediaSrc)}" />`).join("")}</div>`
-          : `<div style="color:var(--muted);font-size:12px;">Photos shared in this chat will appear here.</div>`
-        }
-      `;
+        document.getElementById("chatInfoSheet").innerHTML = `
+          <div style="display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px 0;">
+            <div class="pfp-circle">👥</div>
+            <div style="font-size:17px;font-weight:700;">${esc(chat.title)}</div>
+            <span class="handle-pill">Group • ${members.length} ${members.length === 1 ? "Member" : "Members"} • Theme: ${esc(activeChatTheme)}</span>
+          </div>
+
+          <div class="quick-actions-grid">
+            <button class="quick-action-tile" onclick="openChatThemeModal()"><span>🎨</span><span>Theme</span></button>
+            <button class="quick-action-tile" onclick="closeModal(); openPollModal()"><span>📊</span><span>Poll</span></button>
+            <button class="quick-action-tile" onclick="toggleMuteCurrentChat()"><span>${isMuted ? "🔔" : "🔕"}</span><span>${isMuted ? "Unmute" : "Mute"}</span></button>
+            <button class="quick-action-tile" onclick="closeModal(); openCreateGroupModal()"><span>➕</span><span>New Group</span></button>
+          </div>
+
+          <div class="section-label">Followers in Group (${followerMembers.length})</div>
+          ${followerMembers.length
+            ? `<div style="display:flex;flex-direction:column;gap:8px;">${followerMembers.map(m => renderMemberRow(m, true)).join("")}</div>`
+            : `<div style="color:var(--muted);font-size:12px;">No group members following you yet.</div>`
+          }
+
+          <div class="section-label">Non-Followers in Group (${nonFollowerMembers.length})</div>
+          ${nonFollowerMembers.length
+            ? `<div style="display:flex;flex-direction:column;gap:8px;">${nonFollowerMembers.map(m => renderMemberRow(m, false)).join("")}</div>`
+            : `<div style="color:var(--muted);font-size:12px;">No non-follower members in this group.</div>`
+          }
+
+          <div class="section-label">Shared media (${photos.length})</div>
+          ${photos.length
+            ? `<div class="shared-grid">${photos.map(p => `<img class="shared-thumb" src="${escAttr(p.mediaSrc)}" />`).join("")}</div>`
+            : `<div style="color:var(--muted);font-size:12px;">Photos shared in this chat will appear here.</div>`
+          }
+
+          <button class="btn-logout" style="margin-top:6px;" onclick="leaveCurrentGroup()">🚪 Leave Group</button>
+        `;
+      } else {
+        document.getElementById("chatInfoSheet").innerHTML = `
+          <div style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:6px 0;">
+            <div class="pfp-circle">${peer?.pfp ? `<img src="${escAttr(peer.pfp)}" />` : esc(chat.title[0]?.toUpperCase() || "C")}</div>
+            <div style="font-size:17px;font-weight:700;">${esc(chat.title)}</div>
+            ${peer ? `<span class="handle-pill" style="cursor:pointer;" onclick="closeModal(); openUserProfile('${peer.id}')">@${esc(peer.username)} • Theme: ${esc(activeChatTheme)}</span>` : ""}
+          </div>
+
+          <div class="quick-actions-grid">
+            ${peer ? `<button class="quick-action-tile" onclick="closeModal(); openUserProfile('${peer.id}')"><span>👤</span><span>Profile</span></button>` : ""}
+            <button class="quick-action-tile" onclick="openChatThemeModal()"><span>🎨</span><span>Theme</span></button>
+            <button class="quick-action-tile" onclick="toggleMuteCurrentChat()"><span>${isMuted ? "🔔" : "🔕"}</span><span>${isMuted ? "Unmute" : "Mute"}</span></button>
+            ${peer ? `<button class="quick-action-tile" onclick="setNicknameForUser('${peer.id}')"><span>🏷️</span><span>Nickname</span></button>` : ""}
+          </div>
+
+          ${peer ? `
+            <button class="${isBlocked ? "primary-btn" : "btn-logout"}" onclick="toggleBlockUser('${peer.id}')">
+              ${isBlocked ? "✅ Unblock @" + esc(peer.username) : "🚫 Block @" + esc(peer.username)}
+            </button>
+          ` : ""}
+
+          <div class="section-label">Shared media (${photos.length})</div>
+          ${photos.length
+            ? `<div class="shared-grid">${photos.map(p => `<img class="shared-thumb" src="${escAttr(p.mediaSrc)}" />`).join("")}</div>`
+            : `<div style="color:var(--muted);font-size:12px;">Photos shared in this chat will appear here.</div>`
+          }
+        `;
+      }
+
       document.getElementById("chatInfoModal").classList.add("show");
+    };
+
+    window.leaveCurrentGroup = async () => {
+      const chat = currentChat();
+      const user = me();
+      if (!chat || !user || chat.type !== "group") return;
+      if (!confirm(`Leave "${chat.title}"?`)) return;
+
+      chat.members = (chat.members || []).filter(id => id !== user.id);
+      if (chat.members.length === 0) {
+        state.chats = state.chats.filter(c => c.id !== chat.id);
+      }
+
+      closeModal();
+      closeFullChat();
+      await save();
+      render();
     };
 
     window.toggleMuteCurrentChat = async () => {
@@ -1409,15 +1541,6 @@
       if (peerId) await toggleFollowUser(peerId);
     };
 
-    /* THEME */
-    window.openThemeModal = () => document.getElementById("themeModal").classList.add("show");
-    window.selectAppTheme = async (t) => {
-      state.theme = t;
-      closeModal();
-      await save();
-      render();
-    };
-
     /* FULL SCREEN CHAT */
     window.openFullChat = (chatId) => {
       state.activeChatId = chatId;
@@ -1437,13 +1560,19 @@
       const user = me();
       if (!chat || !user) return;
 
+      const fcEl = document.getElementById("fullChatView");
+      const chatTheme = state.chatThemes?.[chat.id] || "default";
+      fcEl.setAttribute("data-chat-theme", chatTheme);
+
       const peerId = chat.type === "dm" ? chat.members.find(id => id !== user.id) : null;
       const peer = peerId ? state.users.find(u => u.id === peerId) : null;
       const titleText = peer ? displayNameForUser(peer) : chat.title;
 
       document.getElementById("fcTitle").textContent = titleText;
-      const memberNames = chat.members.map(id => displayNameForUser(state.users.find(u => u.id === id)) || "").filter(Boolean).join(", ");
-      document.getElementById("fcSub").textContent = chat.type === "group" ? `Group • ${memberNames}` : (peer ? `@${peer.username} • Tap for profile` : "Tap for profile");
+      const memberCount = (chat.members || []).length;
+      document.getElementById("fcSub").textContent = chat.type === "group"
+        ? `Group • ${memberCount} ${memberCount === 1 ? "Member" : "Members"} • Tap Info`
+        : (peer ? `@${peer.username} • Tap for profile` : "Tap for profile");
       document.getElementById("fcPollBtn").style.display = chat.type === "group" ? "inline-block" : "none";
 
       const badge = document.getElementById("fcMutualBadge");
@@ -1672,7 +1801,8 @@
       if (!user || !msg) return;
       selectedMsgId = msgId;
       document.getElementById("unsendMsgBtn").style.display = msg.senderId === user.id ? "block" : "none";
-      document.getElementById("forwardTargets").innerHTML = state.chats.map(c => `
+      const forwardableChats = state.chats.filter(c => c.type === "dm" || (c.members || []).includes(user.id));
+      document.getElementById("forwardTargets").innerHTML = forwardableChats.map(c => `
         <button class="btn-edit" onclick="forwardMsg('${c.id}')">↪️ Forward to ${esc(c.title)}</button>
       `).join("");
       document.getElementById("msgActionModal").classList.add("show");
@@ -1987,7 +2117,13 @@
     }
 
     function render() {
-      document.documentElement.setAttribute("data-theme", state.theme);
+      const currentMode = state.mode === "light" ? "light" : "dark";
+      document.documentElement.setAttribute("data-mode", currentMode);
+      const modeBtn = document.getElementById("modeToggleBtn");
+      if (modeBtn) {
+        modeBtn.textContent = currentMode === "dark" ? "☀️ Light" : "🌙 Dark";
+      }
+
       const user = me();
       document.getElementById("authScreen").style.display = user ? "none" : "flex";
       document.getElementById("mainShell").style.display = user ? "flex" : "none";
@@ -2041,6 +2177,7 @@
           </div>
         `;
       } else if (state.activeTab === "chats") {
+        const visibleChats = state.chats.filter(c => c.type === "dm" || (c.members || []).includes(user.id));
         content.innerHTML = `
           <div class="inbox-wrap">
             <div class="inbox-top">
@@ -2050,7 +2187,7 @@
                 <button class="action-pill-btn" onclick="openCreateGroupModal()">+ New Group</button>
               </div>
             </div>
-            ${state.chats.length ? state.chats.map(c => {
+            ${visibleChats.length ? visibleChats.map(c => {
               const peerId = c.type === "dm" ? c.members.find(id => id !== user.id) : null;
               const peer = peerId ? state.users.find(u => u.id === peerId) : null;
               const rowTitle = peer ? displayNameForUser(peer) : c.title;
@@ -2066,7 +2203,7 @@
                       <div class="row-sub">${esc(previewText)}</div>
                     </div>
                   </div>
-                  ${c.type === "dm" ? `<span class="${mut ? "mutual-badge" : "not-mutual-badge"}">${mut ? "Mutual" : "Not Mutual"}</span>` : `<span class="mutual-badge">Group</span>`}
+                  ${c.type === "dm" ? `<span class="${mut ? "mutual-badge" : "not-mutual-badge"}">${mut ? "Mutual" : "Not Mutual"}</span>` : `<span class="mutual-badge">Group • ${(c.members || []).length}</span>`}
                 </div>
               `;
             }).join("") : `<div style="color:var(--muted);font-size:13px;">No chats yet. Tap + New DM or + New Group.</div>`}
