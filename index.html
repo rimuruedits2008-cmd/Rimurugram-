@@ -1255,15 +1255,15 @@
     }
 
     function isMutual(userA, userBId) {
-      if (!userA || !userBId || userA.id === userBId) return false;
-      const other = state.users.find(u => u.id === userBId);
-      if (!other) return false;
-      const aFollowing = normalizeUniqueIds(userA.followingList);
-      const aFollowers = normalizeUniqueIds(userA.followersList);
-      const bFollowing = normalizeUniqueIds(other.followingList);
-      const bFollowers = normalizeUniqueIds(other.followersList);
-      return aFollowing.includes(userBId) && bFollowing.includes(userA.id) && aFollowers.includes(userBId) && bFollowers.includes(userA.id);
-    }
+  if (!userA || !userBId || userA.id === userBId) return false;
+  const other = state.users.find(u => u.id === userBId);
+  if (!other) return false;
+
+  const aFollowing = normalizeUniqueIds(userA.followingList);
+  const bFollowing = normalizeUniqueIds(other.followingList);
+  return aFollowing.includes(userBId) && bFollowing.includes(userA.id);
+}
+
 
     function mutualCountWith(userA, otherUser) {
       if (!userA || !otherUser) return 0;
