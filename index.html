@@ -179,6 +179,20 @@
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
 
+    .highlights-row {
+      display: flex; gap: 12px; overflow-x: auto; padding: 4px 0 8px; scrollbar-width: none;
+    }
+    .highlights-row::-webkit-scrollbar { display: none; }
+    .highlight-chip {
+      width: 64px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer;
+    }
+    .highlight-circle {
+      width: 56px; height: 56px; border-radius: 50%; border: 2px solid var(--border);
+      background: var(--card); display: flex; align-items: center; justify-content: center;
+      font-size: 18px; font-weight: 700; overflow: hidden;
+    }
+    .highlight-circle img { width: 100%; height: 100%; object-fit: cover; }
+
     .online-strip {
       display: flex; gap: 14px; padding: 8px 4px 10px; overflow-x: auto;
       border-bottom: 1px solid var(--border); scrollbar-width: none;
@@ -298,13 +312,13 @@
       flex-direction: column; align-items: center; justify-content: center;
       overflow: hidden; padding: 14px; gap: 12px;
     }
-    .sv-tap-left { position: absolute; left: 0; top: 0; bottom: 0; width: 32%; z-index: 3; cursor: pointer; }
-    .sv-tap-right { position: absolute; right: 0; top: 0; bottom: 0; width: 68%; z-index: 3; cursor: pointer; }
+    .sv-tap-left { position: absolute; left: 0; top: 0; bottom: 0; width: 24%; z-index: 3; cursor: pointer; }
+    .sv-tap-right { position: absolute; right: 0; top: 0; bottom: 0; width: 24%; z-index: 3; cursor: pointer; }
     .sv-media-box {
-      position: relative; z-index: 2; max-width: 100%; max-height: 70%;
+      position: relative; z-index: 2; max-width: 100%; max-height: 62%;
       display: flex; align-items: center; justify-content: center; overflow: hidden; border-radius: 12px;
     }
-    .sv-media-box img, .sv-media-box video { max-width: 100%; max-height: 56dvh; object-fit: contain; display: block; }
+    .sv-media-box img, .sv-media-box video { max-width: 100%; max-height: 48dvh; object-fit: contain; display: block; }
     .sv-music-card {
       position: relative; z-index: 4; width: 100%; max-width: 340px;
       background: rgba(12, 14, 18, 0.88); border: 1px solid rgba(255,255,255,0.14);
@@ -312,6 +326,17 @@
     }
     .sv-music-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; }
     .sv-music-lyric { text-align: center; font-size: 14px; font-weight: 700; padding: 4px 0; color: #fff; }
+    .sv-poll-card {
+      position: relative; z-index: 5; width: 100%; max-width: 320px;
+      background: rgba(15, 18, 25, 0.92); border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .sv-poll-choice {
+      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.18);
+      color: #fff; padding: 7px 10px; border-radius: 9px; font-size: 12px; font-weight: 600;
+      cursor: pointer; display: flex; justify-content: space-between;
+    }
+    .sv-poll-choice.picked { border-color: var(--accent); background: rgba(29, 155, 240, 0.28); }
     .sv-caption-box { position: relative; z-index: 4; text-align: center; font-size: 14px; font-weight: 700; color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,0.8); }
     .sv-bottom-bar { padding: 10px 12px; background: #090b0f; display: flex; align-items: center; gap: 10px; z-index: 5; }
     .sv-msg-input { flex: 1; background: transparent; border: 1px solid rgba(255,255,255,0.25); color: #fff; padding: 10px 14px; border-radius: 999px; font-size: 13px; outline: none; }
@@ -384,6 +409,23 @@
     .btn-edit { background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 10px; border-radius: 10px; font-weight: 600; font-size: 13px; cursor: pointer; }
     .btn-logout { background: var(--danger-bg); border: 1px solid rgba(251, 113, 133, 0.35); color: var(--danger-text); padding: 10px; border-radius: 10px; font-weight: 600; font-size: 13px; cursor: pointer; }
 
+    .profile-subtabs {
+      display: grid; grid-template-columns: repeat(3, 1fr); background: var(--surface);
+      border: 1px solid var(--border); border-radius: 12px; padding: 4px; gap: 4px;
+    }
+    .profile-subtabs button {
+      background: transparent; border: none; color: var(--muted); padding: 8px;
+      border-radius: 9px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .profile-subtabs button.active { background: var(--accent); color: #fff; }
+
+    .explore-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+    .explore-tile {
+      aspect-ratio: 1 / 1; background: var(--card); border: 1px solid var(--border);
+      overflow: hidden; position: relative; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+    .explore-tile img, .explore-tile video { width: 100%; height: 100%; object-fit: cover; }
+
     .reels-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
     .reel-card {
       background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
@@ -399,12 +441,13 @@
       display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: var(--accent); flex-shrink: 0;
     }
     .reel-media {
-      width: 100%; min-height: 320px; max-height: 460px; border-radius: 0; object-fit: cover;
+      width: 100%; min-height: 300px; max-height: 440px; border-radius: 0; object-fit: cover;
       background: var(--card); display: flex; align-items: center; justify-content: center; font-size: 40px;
     }
     .reel-engagement-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .reel-eng-btn { background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 6px 11px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer; }
     .reel-eng-btn.liked { border-color: #f43f5e; color: #f43f5e; background: rgba(244, 63, 94, 0.12); }
+    .reel-eng-btn.saved { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
     .reel-footer-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .reel-share-btn { background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer; }
     .tags-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -418,7 +461,7 @@
     }
     .ad-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .ad-badge { background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent); padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; }
-    .ad-banner { width: 100%; min-height: 150px; max-height: 220px; border-radius: 12px; background: var(--bg); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 36px; }
+    .ad-banner { width: 100%; min-height: 140px; max-height: 210px; border-radius: 12px; background: var(--bg); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 36px; }
     .ad-cta-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
 
     .share-targets-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding: 6px 0; }
@@ -470,6 +513,10 @@
       display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;
     }
     .chat-header-left { display: flex; align-items: center; gap: 8px; min-width: 0; cursor: pointer; }
+    .chat-search-bar {
+      display: none; padding: 6px 10px; background: var(--surface); border-bottom: 1px solid var(--border); gap: 6px;
+    }
+    .chat-search-bar.show { display: flex; }
 
     .chat-messages { flex: 1; overflow-y: auto; padding: 14px 12px; display: flex; flex-direction: column; gap: 12px; }
     .system-log-row {
@@ -481,6 +528,7 @@
     .msg-row.me { align-self: flex-end; align-items: flex-end; }
     .msg-row.other { align-self: flex-start; align-items: flex-start; }
     .msg-sender { font-size: 11px; color: var(--accent); font-weight: 600; cursor: pointer; }
+    .msg-meta-line { font-size: 10px; color: var(--muted); padding: 0 4px; }
 
     .bubble {
       padding: 9px 13px; border-radius: 16px; font-size: 14px; line-height: 1.4;
@@ -523,6 +571,7 @@
 
     .composer { padding: 8px 10px; background: var(--surface); border-top: 1px solid var(--border); display: flex; align-items: center; gap: 6px; }
     .tool-btn { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border); background: var(--card); color: var(--accent); font-size: 15px; cursor: pointer; flex-shrink: 0; }
+    .tool-btn.recording { background: var(--danger-bg); color: var(--danger-text); border-color: var(--danger-text); }
     .composer input { flex: 1; min-width: 0; background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 9px 12px; border-radius: 999px; font-size: 14px; outline: none; }
     .send-btn { width: 38px; height: 38px; border-radius: 50%; border: none; background: var(--accent); color: #fff; font-size: 15px; cursor: pointer; flex-shrink: 0; }
 
@@ -698,6 +747,11 @@
           <input type="text" class="se-caption-input" id="seMentionInput" placeholder="Mention @username (optional)" oninput="syncStoryEditorPreview()" />
           <input type="text" class="se-caption-input" id="seCaptionInput" placeholder="Add a caption..." oninput="syncStoryEditorPreview()" />
         </div>
+        <div style="display:flex;gap:8px;">
+          <input type="text" class="se-caption-input" id="sePollQInput" placeholder="Story Poll question (optional)" />
+          <input type="text" class="se-caption-input" id="sePollOpt1Input" placeholder="Opt 1" style="max-width:86px;" />
+          <input type="text" class="se-caption-input" id="sePollOpt2Input" placeholder="Opt 2" style="max-width:86px;" />
+        </div>
       </div>
       <input type="file" id="seMediaFile" accept="image/*,video/*" style="display:none;" onchange="onStoryEditorMediaPick(event)" />
       <div class="se-bottom-bar">
@@ -718,6 +772,7 @@
           </div>
         </div>
         <div style="display:flex;align-items:center;gap:6px;">
+          <button type="button" class="pill-btn" id="svHighlightSaveBtn" onclick="saveCurrentStoryToHighlight()">📌 Highlight</button>
           <button type="button" class="pill-btn" id="svInsightsBtn" onclick="toggleStoryViewerInsights()">👁️ <span id="svViewCount">0</span></button>
           <button type="button" class="sv-icon-btn" onclick="closeStoryViewer()">✕</button>
         </div>
@@ -726,6 +781,7 @@
         <div class="sv-tap-left" onclick="prevStoryInQueue()"></div>
         <div class="sv-tap-right" onclick="nextStoryInQueue()"></div>
         <div class="sv-media-box" id="svMediaBox"></div>
+        <div class="sv-poll-card" id="svPollCard" style="display:none;" onclick="event.stopPropagation()"></div>
         <div class="sv-music-card" id="svMusicCard" style="display:none;" onclick="event.stopPropagation()">
           <div class="sv-music-top">
             <strong id="svMusicTitle">🎵 Track</strong>
@@ -763,6 +819,7 @@
     <div class="modal-bg" id="profileSettingsModal" onclick="closeModal(event)">
       <div class="modal-sheet" onclick="event.stopPropagation()">
         <div class="inbox-top"><h3>Settings</h3><button class="secondary-pill-btn" onclick="closeModal()">Close</button></div>
+        <button class="btn-edit" id="privateAccToggleBtn" onclick="togglePrivateAccount()">🔒 Private Account: OFF</button>
         <button class="btn-edit" onclick="openChangePasswordModal()">🔐 Change Password</button>
         <button class="btn-edit" onclick="openYourActivityModal('likes')">📊 Your Activity (Likes & Comments)</button>
       </div>
@@ -827,10 +884,16 @@
         </div>
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
           <span id="fcMutualBadge" class="mutual-badge" style="display:none;">Mutual</span>
+          <button class="pill-btn" onclick="toggleChatSearchBar()">🔍</button>
           <button class="pill-btn" onclick="openChatInfoModal()">⚙️ Info</button>
           <button class="pill-btn" id="fcPollBtn" onclick="openPollModal()">📊 Poll</button>
           <button class="pill-btn" id="fcBlockBtn" onclick="toggleBlockCurrentPeer()">🚫 Block</button>
         </div>
+      </div>
+
+      <div class="chat-search-bar" id="chatSearchBar">
+        <input type="text" class="search-box" id="chatSearchInput" placeholder="Search messages in chat..." oninput="renderFullChat()" />
+        <button class="pill-btn" onclick="toggleChatSearchBar()">✕</button>
       </div>
 
       <div class="chat-messages" id="fcMessages"></div>
@@ -860,7 +923,8 @@
         <input type="file" id="chatPhotoInput" accept="image/*" style="display:none;" onchange="onChatPhotoPick(event)" />
         <button class="tool-btn" title="Send Photo" onclick="document.getElementById('chatPhotoInput').click()">🖼️</button>
         <button class="tool-btn" title="Photo to Sticker" onclick="triggerPhotoToSticker()">✨</button>
-        <input type="text" id="fcInput" placeholder="Message..." onkeydown="if(event.key==='Enter') sendChatMsg()" />
+        <button class="tool-btn" id="voiceRecordBtn" title="Voice Note" onclick="toggleVoiceRecording()">🎙️</button>
+        <input type="text" id="fcInput" placeholder="Message..." oninput="onChatTypingInput()" onkeydown="if(event.key==='Enter') sendChatMsg()" />
         <button class="send-btn" onclick="sendChatMsg()">➤</button>
       </div>
     </div>
@@ -869,7 +933,19 @@
       <div class="modal-sheet" onclick="event.stopPropagation()">
         <h3>Create</h3>
         <button class="primary-btn" onclick="openUploadReelModal()">🎬 Upload Reel</button>
+        <button class="btn-edit" onclick="openCreatePostModal()">🖼️ Create Photo / Feed Post</button>
         <button class="btn-edit" onclick="openCreateGroupModal()">👥 Create Group & Add Members</button>
+      </div>
+    </div>
+
+    <div class="modal-bg" id="createPostModal" onclick="closeModal(event)">
+      <div class="modal-sheet" onclick="event.stopPropagation()">
+        <h3>Create Feed Post</h3>
+        <input type="text" id="postCaption" placeholder="Write a caption..." />
+        <input type="text" id="postHashtags" placeholder="Hashtags (e.g. #rimurugram #photography)" />
+        <input type="file" id="postMediaFile" accept="image/*,video/*" onchange="onPostFilePick(event)" />
+        <div id="postPreviewBox" style="font-size:12px;color:var(--muted);">Choose a photo or video</div>
+        <button class="primary-btn" onclick="publishFeedPost()">Share Post</button>
       </div>
     </div>
 
@@ -1022,21 +1098,25 @@
       adClicks: cachedData.adClicks && typeof cachedData.adClicks === "object" ? cachedData.adClicks : {},
       users: Array.isArray(cachedData.users) ? cachedData.users : [],
       reels: Array.isArray(cachedData.reels) ? cachedData.reels : [],
+      posts: Array.isArray(cachedData.posts) ? cachedData.posts : [],
       stories: Array.isArray(cachedData.stories) ? cachedData.stories : [],
       chats: Array.isArray(cachedData.chats) ? cachedData.chats : []
     };
 
-    let selectedGender = "Male", tempPfp = "", tempGroupPfp = "", tempReelData = { src: "", kind: "" };
+    let selectedGender = "Male", tempPfp = "", tempGroupPfp = "", tempReelData = { src: "", kind: "" }, tempPostData = { src: "", kind: "" };
     let mediaDraft = null, selectedMemberIds = new Set(), replyDraft = null, selectedMsgId = null;
     let sharingReelId = null, commentingReelId = null, shareFilterQuery = "", searchQuery = "";
     let viewedProfileId = null, followModalUserId = null, followModalTab = "followers";
+    let profileTab = "posts";
     let pressTimer = null, touchMoved = false, suppressNextClick = false, isSaving = false;
     let activitySubTab = "likes", showLikedReelsDrawer = false, pendingOtpCode = "", pendingOtpEmail = "";
+    let mediaRecorderRef = null, audioChunksRef = [], isRecordingVoice = false, typingClearTimer = null;
 
     let editorDraft = {
       mediaSrc: "", mediaKind: "image", filterId: "none", scale: 1, panX: 0, panY: 0,
       musicId: "lofi_chill", musicTitle: "Midnight Chill Beat", musicAudioSrc: "", musicStartSec: 0,
-      mention: "", caption: "", audience: "story", mentionedByUsername: "", mentionedByUserId: ""
+      mention: "", caption: "", pollQ: "", pollOpt1: "", pollOpt2: "",
+      audience: "story", mentionedByUsername: "", mentionedByUserId: ""
     };
 
     let viewerQueue = [], viewerIndex = 0, viewerInsightsOpen = false;
@@ -1078,7 +1158,7 @@
           mode: state.mode, chatThemes: state.chatThemes, activeTab: state.activeTab,
           blockedUsers: state.blockedUsers, mutedChats: state.mutedChats, nicknames: state.nicknames,
           dismissedSuggested: state.dismissedSuggested, adClicks: state.adClicks,
-          users: state.users, reels: state.reels, stories: state.stories, chats: state.chats
+          users: state.users, reels: state.reels, posts: state.posts, stories: state.stories, chats: state.chats
         }));
       } catch {}
     }
@@ -1089,7 +1169,13 @@
       persistLocalCache();
       isSaving = true;
       try {
-        await setDoc(docRef, { users: state.users, reels: state.reels, stories: state.stories, chats: state.chats }, { merge: true });
+        await setDoc(docRef, {
+          users: state.users,
+          reels: state.reels,
+          posts: state.posts,
+          stories: state.stories,
+          chats: state.chats
+        }, { merge: true });
       } catch {}
       setTimeout(() => { isSaving = false; }, 250);
     }
@@ -1102,9 +1188,14 @@
         ...u,
         followingList: normalizeUniqueIds(u.followingList),
         followersList: normalizeUniqueIds(u.followersList),
+        followRequests: normalizeUniqueIds(u.followRequests),
+        savedReels: normalizeUniqueIds(u.savedReels),
+        savedPosts: normalizeUniqueIds(u.savedPosts),
+        highlights: Array.isArray(u.highlights) ? u.highlights : [],
         notifications: Array.isArray(u.notifications) ? u.notifications : []
       }));
       state.reels = Array.isArray(remote.reels) ? remote.reels : [];
+      state.posts = Array.isArray(remote.posts) ? remote.posts : [];
       state.stories = Array.isArray(remote.stories) ? remote.stories : [];
       state.chats = Array.isArray(remote.chats) ? remote.chats : [];
 
@@ -1114,6 +1205,7 @@
 
       persistLocalCache();
 
+      if (state.activeChatId) markChatMessagesSeen(state.activeChatId);
       if (state.activeChatId) renderFullChat();
       if (viewedProfileId) renderFullProfile(viewedProfileId);
       if (document.getElementById("igNotifScreen")?.classList.contains("open")) renderNotificationsScreen();
@@ -1308,7 +1400,7 @@
 
     window.addMyStory = () => {
       if (!me()) return;
-      editorDraft = { mediaSrc: "", mediaKind: "image", filterId: "none", scale: 1, panX: 0, panY: 0, musicId: "lofi_chill", musicTitle: "Midnight Chill Beat", musicAudioSrc: "", musicStartSec: 0, mention: "", caption: "", audience: "story", mentionedByUsername: "", mentionedByUserId: "" };
+      editorDraft = { mediaSrc: "", mediaKind: "image", filterId: "none", scale: 1, panX: 0, panY: 0, musicId: "lofi_chill", musicTitle: "Midnight Chill Beat", musicAudioSrc: "", musicStartSec: 0, mention: "", caption: "", pollQ: "", pollOpt1: "", pollOpt2: "", audience: "story", mentionedByUsername: "", mentionedByUserId: "" };
       openStoryEditorScreen();
     };
 
@@ -1318,7 +1410,7 @@
       const msg = chat.messages.find(m => m.id === msgId);
       if (!msg?.storyMentionData) return;
       const sm = msg.storyMentionData;
-      editorDraft = { mediaSrc: sm.mediaSrc || "", mediaKind: sm.mediaKind || "image", filterId: sm.filterId || "none", scale: sm.scale || 1, panX: sm.panX || 0, panY: sm.panY || 0, musicId: sm.musicId || "lofi_chill", musicTitle: sm.musicTitle || "Midnight Chill Beat", musicAudioSrc: sm.musicAudioSrc || "", musicStartSec: sm.musicStartSec || 0, mention: "", caption: sm.text || "", audience: "story", mentionedByUsername: sm.fromUsername || "", mentionedByUserId: sm.fromUserId || "" };
+      editorDraft = { mediaSrc: sm.mediaSrc || "", mediaKind: sm.mediaKind || "image", filterId: sm.filterId || "none", scale: sm.scale || 1, panX: sm.panX || 0, panY: sm.panY || 0, musicId: sm.musicId || "lofi_chill", musicTitle: sm.musicTitle || "Midnight Chill Beat", musicAudioSrc: sm.musicAudioSrc || "", musicStartSec: sm.musicStartSec || 0, mention: "", caption: sm.text || "", pollQ: "", pollOpt1: "", pollOpt2: "", audience: "story", mentionedByUsername: sm.fromUsername || "", mentionedByUserId: sm.fromUserId || "" };
       openStoryEditorScreen();
     };
 
@@ -1326,6 +1418,9 @@
       stopStoryAudio();
       document.getElementById("seMentionInput").value = editorDraft.mention || "";
       document.getElementById("seCaptionInput").value = editorDraft.caption || "";
+      document.getElementById("sePollQInput").value = editorDraft.pollQ || "";
+      document.getElementById("sePollOpt1Input").value = editorDraft.pollOpt1 || "";
+      document.getElementById("sePollOpt2Input").value = editorDraft.pollOpt2 || "";
       document.getElementById("seZoomSlider").value = String(editorDraft.scale || 1);
       document.getElementById("seStartSlider").value = String(editorDraft.musicStartSec || 0);
       document.getElementById("seStartLabel").textContent = `Clip Start: ${formatSec(editorDraft.musicStartSec || 0)}`;
@@ -1382,6 +1477,11 @@
         mentionedUser = state.users.find(u => u.username.toLowerCase() === rawMention);
         if (!mentionedUser) { alert(`User @${rawMention} not found.`); return; }
       }
+      const pq = (document.getElementById("sePollQInput")?.value || "").trim();
+      const po1 = (document.getElementById("sePollOpt1Input")?.value || "").trim();
+      const po2 = (document.getElementById("sePollOpt2Input")?.value || "").trim();
+      const storyPoll = (pq && po1 && po2) ? { q: pq, opts: [{ text: po1, votes: [] }, { text: po2, votes: [] }] } : null;
+
       const storyObj = {
         id: "st_" + Date.now(), userId: user.id, username: user.username, name: user.name, pfp: user.pfp || "",
         timeLabel: "Just now", audience: editorDraft.audience || "story", text: editorDraft.caption || "",
@@ -1390,6 +1490,7 @@
         musicStartSec: Number(editorDraft.musicStartSec) || 0,
         mentionedUsername: mentionedUser ? mentionedUser.username : "", mentionedUserId: mentionedUser ? mentionedUser.id : "",
         mentionedByUsername: editorDraft.mentionedByUsername || "", mentionedByUserId: editorDraft.mentionedByUserId || "",
+        storyPoll,
         reelMedia: editorDraft.mediaSrc, reelKind: editorDraft.mediaKind || "image", views: [], likes: []
       };
       state.stories.unshift(storyObj);
@@ -1398,7 +1499,7 @@
         mentionedUser.notifications.unshift({ id: "n_st_" + Date.now(), type: "mention", fromUserId: user.id, username: user.username, pfp: user.pfp || "", text: "mentioned you in their story.", createdAt: Date.now(), time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) });
         let dmChat = state.chats.find(c => c.type === "dm" && c.members.includes(user.id) && c.members.includes(mentionedUser.id));
         if (!dmChat) { dmChat = { id: "dm_" + Date.now(), type: "dm", title: mentionedUser.name, members: [user.id, mentionedUser.id], messages: [] }; state.chats.unshift(dmChat); }
-        dmChat.messages.push({ id: "stmsg_" + Date.now(), senderId: user.id, senderName: user.name, type: "story_mention", text: storyObj.text || `@${user.username} mentioned you in their story`, storyMentionData: { fromUserId: user.id, fromUsername: user.username, fromName: user.name, toUserId: mentionedUser.id, toUsername: mentionedUser.username, text: storyObj.text, mediaSrc: storyObj.reelMedia, mediaKind: storyObj.reelKind, filterId: storyObj.filterId, scale: storyObj.scale, panX: storyObj.panX, panY: storyObj.panY, musicId: storyObj.musicId, musicTitle: storyObj.musicTitle, musicAudioSrc: storyObj.musicAudioSrc, musicStartSec: storyObj.musicStartSec }, hiddenFor: [] });
+        dmChat.messages.push({ id: "stmsg_" + Date.now(), senderId: user.id, senderName: user.name, type: "story_mention", text: storyObj.text || `@${user.username} mentioned you in their story`, storyMentionData: { fromUserId: user.id, fromUsername: user.username, fromName: user.name, toUserId: mentionedUser.id, toUsername: mentionedUser.username, text: storyObj.text, mediaSrc: storyObj.reelMedia, mediaKind: storyObj.reelKind, filterId: storyObj.filterId, scale: storyObj.scale, panX: storyObj.panX, panY: storyObj.panY, musicId: storyObj.musicId, musicTitle: storyObj.musicTitle, musicAudioSrc: storyObj.musicAudioSrc, musicStartSec: storyObj.musicStartSec }, hiddenFor: [], seenBy: [user.id] });
       }
       closeStoryEditor(); render(); await save();
     };
@@ -1411,6 +1512,37 @@
       document.getElementById("storyViewerScreen").classList.add("open");
       await renderStoryViewerSlide();
     };
+
+    window.openHighlightView = async (userId, highlightId) => {
+      const targetUser = state.users.find(u => u.id === userId);
+      const hl = (targetUser?.highlights || []).find(h => h.id === highlightId);
+      if (!hl?.items?.length) return;
+      viewerQueue = hl.items; viewerIndex = 0; viewerInsightsOpen = false;
+      document.getElementById("storyViewerScreen").classList.add("open");
+      await renderStoryViewerSlide();
+    };
+
+    window.saveCurrentStoryToHighlight = async () => {
+      const user = me(), s = viewerQueue[viewerIndex];
+      if (!user || !s) return;
+      const title = prompt("Highlight title:", s.text?.slice(0, 14) || "Highlight");
+      if (!title || !title.trim()) return;
+      user.highlights = Array.isArray(user.highlights) ? user.highlights : [];
+      user.highlights.push({ id: "hl_" + Date.now(), title: title.trim(), cover: s.reelKind === "image" ? s.reelMedia : "", items: [s] });
+      render(); await save();
+      alert("Saved to Profile Highlights!");
+    };
+
+    window.voteStoryPoll = async (optIdx) => {
+      const user = me(), s = viewerQueue[viewerIndex];
+      if (!user || !s) return;
+      const stored = state.stories.find(x => x.id === s.id) || s;
+      if (!stored.storyPoll) return;
+      stored.storyPoll.opts.forEach(o => { o.votes = normalizeUniqueIds(o.votes).filter(id => id !== user.id); });
+      if (stored.storyPoll.opts[optIdx]) stored.storyPoll.opts[optIdx].votes.push(user.id);
+      await renderStoryViewerSlide(); await save();
+    };
+
     window.closeStoryViewer = () => { stopStoryAudio(); document.getElementById("storyViewerScreen").classList.remove("open"); };
     window.nextStoryInQueue = async () => { if (viewerIndex + 1 < viewerQueue.length) { viewerIndex++; viewerInsightsOpen = false; await renderStoryViewerSlide(); } else closeStoryViewer(); };
     window.prevStoryInQueue = async () => { if (viewerIndex > 0) { viewerIndex--; viewerInsightsOpen = false; await renderStoryViewerSlide(); } };
@@ -1432,6 +1564,21 @@
       document.getElementById("svViewCount").textContent = String(storedStory.views.length);
       const filterCss = getFilterCss(story.filterId || "none"), transformCss = `translate(${story.panX || 0}px, ${story.panY || 0}px) scale(${story.scale || 1})`;
       document.getElementById("svMediaBox").innerHTML = story.reelKind === "video" ? `<video src="${escAttr(story.reelMedia)}" autoplay playsinline style="filter:${escAttr(filterCss)};transform:${escAttr(transformCss)};"></video>` : `<img src="${escAttr(story.reelMedia)}" alt="story" style="filter:${escAttr(filterCss)};transform:${escAttr(transformCss)};" />`;
+
+      const pollCard = document.getElementById("svPollCard");
+      if (storedStory.storyPoll) {
+        const totalV = storedStory.storyPoll.opts.reduce((sum, o) => sum + normalizeUniqueIds(o.votes).length, 0);
+        pollCard.style.display = "flex";
+        pollCard.innerHTML = `<strong style="font-size:13px;">📊 ${esc(storedStory.storyPoll.q)}</strong>` + storedStory.storyPoll.opts.map((o, idx) => {
+          const votes = normalizeUniqueIds(o.votes);
+          const pct = totalV ? Math.round((votes.length / totalV) * 100) : 0;
+          const picked = votes.includes(current.id);
+          return `<button type="button" class="sv-poll-choice ${picked ? "picked" : ""}" onclick="voteStoryPoll(${idx})"><span>${picked ? "✓ " : ""}${esc(o.text)}</span><span>${pct}% (${votes.length})</span></button>`;
+        }).join("");
+      } else {
+        pollCard.style.display = "none";
+      }
+
       const musicCard = document.getElementById("svMusicCard");
       if (story.musicId && story.musicId !== "none") {
         musicCard.style.display = "flex";
@@ -1455,11 +1602,25 @@
 
     window.toggleStoryViewerInsights = () => { viewerInsightsOpen = !viewerInsightsOpen; renderStoryViewerSlide(); };
     window.toggleCurrentStoryLike = async () => { const current = me(), story = viewerQueue[viewerIndex]; if (!current || !story) return; const stored = state.stories.find(s => s.id === story.id) || story; stored.likes = normalizeUniqueIds(stored.likes); stored.likes = stored.likes.includes(current.id) ? stored.likes.filter(id => id !== current.id) : [...stored.likes, current.id]; await renderStoryViewerSlide(); await save(); };
-    window.sendStoryQuickReply = async () => { const current = me(), story = viewerQueue[viewerIndex], inp = document.getElementById("svQuickReplyInput"), text = inp?.value.trim() || ""; if (!current || !story || !text || story.userId === current.id) { if (inp) inp.value = ""; return; } const peer = state.users.find(u => u.id === story.userId); if (!peer) return; let dm = state.chats.find(c => c.type === "dm" && c.members.includes(current.id) && c.members.includes(peer.id)); if (!dm) { dm = { id: "dm_" + Date.now(), type: "dm", title: peer.name, members: [current.id, peer.id], messages: [] }; state.chats.unshift(dm); } dm.messages.push({ id: "strep_" + Date.now(), senderId: current.id, senderName: current.name, text, replyTo: { senderId: peer.id, senderName: peer.name, text: `Story: ${story.text || story.musicTitle || "Photo/Video"}` }, reaction: "", hiddenFor: [] }); inp.value = ""; closeStoryViewer(); openFullChat(dm.id); await save(); };
+    window.sendStoryQuickReply = async () => { const current = me(), story = viewerQueue[viewerIndex], inp = document.getElementById("svQuickReplyInput"), text = inp?.value.trim() || ""; if (!current || !story || !text || story.userId === current.id) { if (inp) inp.value = ""; return; } const peer = state.users.find(u => u.id === story.userId); if (!peer) return; let dm = state.chats.find(c => c.type === "dm" && c.members.includes(current.id) && c.members.includes(peer.id)); if (!dm) { dm = { id: "dm_" + Date.now(), type: "dm", title: peer.name, members: [current.id, peer.id], messages: [] }; state.chats.unshift(dm); } dm.messages.push({ id: "strep_" + Date.now(), senderId: current.id, senderName: current.name, text, replyTo: { senderId: peer.id, senderName: peer.name, text: `Story: ${story.text || story.musicTitle || "Photo/Video"}` }, reaction: "", hiddenFor: [], seenBy: [current.id] }); inp.value = ""; closeStoryViewer(); openFullChat(dm.id); await save(); };
 
     window.onAdClick = async (adId) => { state.adClicks[adId] = (state.adClicks[adId] || 0) + 1; const ad = FEED_ADS.find(a => a.id === adId); await save(); render(); if (ad) alert(`${ad.sponsor}: ${ad.title} (Clicks: ${state.adClicks[adId]})`); };
 
-    window.openProfileSettingsModal = () => document.getElementById("profileSettingsModal").classList.add("show");
+    window.openProfileSettingsModal = () => {
+      const user = me();
+      const pBtn = document.getElementById("privateAccToggleBtn");
+      if (pBtn && user) pBtn.textContent = user.isPrivate ? "🔒 Private Account: ON" : "🔓 Private Account: OFF";
+      document.getElementById("profileSettingsModal").classList.add("show");
+    };
+
+    window.togglePrivateAccount = async () => {
+      const user = me(); if (!user) return;
+      user.isPrivate = !user.isPrivate;
+      openProfileSettingsModal();
+      render();
+      await save();
+    };
+
     window.openChangePasswordModal = () => { closeModal(); ["cpCurrentPassword", "cpNewPassword", "cpConfirmPassword"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; }); ["cpError", "cpSuccess"].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = ""; }); document.getElementById("changePasswordModal").classList.add("show"); };
     window.submitChangePassword = async () => { const user = me(), cur = document.getElementById("cpCurrentPassword").value, next = document.getElementById("cpNewPassword").value, conf = document.getElementById("cpConfirmPassword").value, errEl = document.getElementById("cpError"), okEl = document.getElementById("cpSuccess"); errEl.textContent = ""; okEl.textContent = ""; if (!user) return; if (cur !== user.password) { errEl.textContent = "Current password is incorrect."; return; } if (next.length < 6) { errEl.textContent = "New password must be at least 6 characters."; return; } if (next !== conf) { errEl.textContent = "New password and confirm password do not match."; return; } user.password = next; okEl.textContent = "Password updated successfully!"; await save(); setTimeout(() => closeModal(), 650); };
 
@@ -1479,6 +1640,20 @@
     }
 
     window.toggleReelLike = async (reelId) => { const user = me(), reel = state.reels.find(r => r.id === reelId); if (!user || !reel) return; reel.likes = normalizeUniqueIds(reel.likes); reel.likes = reel.likes.includes(user.id) ? reel.likes.filter(id => id !== user.id) : [...reel.likes, user.id]; render(); if (viewedProfileId) renderFullProfile(viewedProfileId); if (document.getElementById("yourActivityModal").classList.contains("show")) renderYourActivitySheet(); await save(); };
+    window.toggleSaveReel = async (reelId) => { const user = me(); if (!user) return; user.savedReels = normalizeUniqueIds(user.savedReels); user.savedReels = user.savedReels.includes(reelId) ? user.savedReels.filter(id => id !== reelId) : [...user.savedReels, reelId]; render(); await save(); };
+
+    window.togglePostLike = async (postId) => { const user = me(), post = state.posts.find(p => p.id === postId); if (!user || !post) return; post.likes = normalizeUniqueIds(post.likes); post.likes = post.likes.includes(user.id) ? post.likes.filter(id => id !== user.id) : [...post.likes, user.id]; render(); if (viewedProfileId) renderFullProfile(viewedProfileId); await save(); };
+    window.toggleSavePost = async (postId) => { const user = me(); if (!user) return; user.savedPosts = normalizeUniqueIds(user.savedPosts); user.savedPosts = user.savedPosts.includes(postId) ? user.savedPosts.filter(id => id !== postId) : [...user.savedPosts, postId]; render(); await save(); };
+
+    window.openCreatePostModal = () => { closeModal(); tempPostData = { src: "", kind: "" }; ["postCaption", "postHashtags", "postMediaFile"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; }); document.getElementById("postPreviewBox").textContent = "Choose a photo or video"; document.getElementById("createPostModal").classList.add("show"); };
+    window.onPostFilePick = (e) => { const file = e.target.files?.[0]; if (!file) return; const isVideo = file.type.startsWith("video/"), r = new FileReader(); r.onload = () => { tempPostData = { src: String(r.result || ""), kind: isVideo ? "video" : "image" }; document.getElementById("postPreviewBox").textContent = `Selected: ${file.name} (${tempPostData.kind})`; }; r.readAsDataURL(file); };
+    window.publishFeedPost = async () => {
+      const user = me(), caption = document.getElementById("postCaption").value.trim(), tags = parseHashtags(document.getElementById("postHashtags").value);
+      if (!user || (!caption && !tempPostData.src)) { alert("Please add a caption or media."); return; }
+      state.posts.unshift({ id: "p_" + Date.now(), authorId: user.id, author: user.name, username: user.username, title: caption || "New Post", hashtags: tags, mediaSrc: tempPostData.src || "", kind: tempPostData.kind || "text", likes: [] });
+      profileTab = "posts"; state.activeTab = "profile"; closeModal(); render(); await save();
+    };
+
     window.openReelCommentsModal = (reelId) => { commentingReelId = reelId; renderReelCommentsSheet(); document.getElementById("reelCommentsModal").classList.add("show"); setTimeout(() => document.getElementById("reelCommentInput")?.focus(), 50); };
 
     function renderReelCommentsSheet() {
@@ -1497,8 +1672,9 @@
       if (pwdInp.value !== user.password) { errEl.textContent = "Incorrect password."; return; }
       const delId = user.id;
       state.users = state.users.filter(u => u.id !== delId);
-      state.users.forEach(u => { u.followingList = normalizeUniqueIds(u.followingList).filter(id => id !== delId); u.followersList = normalizeUniqueIds(u.followersList).filter(id => id !== delId); u.notifications = (u.notifications || []).filter(n => n.fromUserId !== delId); });
+      state.users.forEach(u => { u.followingList = normalizeUniqueIds(u.followingList).filter(id => id !== delId); u.followersList = normalizeUniqueIds(u.followersList).filter(id => id !== delId); u.followRequests = normalizeUniqueIds(u.followRequests).filter(id => id !== delId); u.notifications = (u.notifications || []).filter(n => n.fromUserId !== delId); });
       state.reels = state.reels.filter(r => r.authorId !== delId).map(r => ({ ...r, likes: normalizeUniqueIds(r.likes).filter(id => id !== delId), comments: (r.comments || []).filter(c => c.userId !== delId) }));
+      state.posts = state.posts.filter(p => p.authorId !== delId).map(p => ({ ...p, likes: normalizeUniqueIds(p.likes).filter(id => id !== delId) }));
       state.stories = state.stories.filter(s => s.userId !== delId);
       state.blockedUsers = state.blockedUsers.filter(id => id !== delId);
       if (state.nicknames[delId]) delete state.nicknames[delId];
@@ -1525,8 +1701,8 @@
       document.getElementById("reelShareSheet").innerHTML = `<div class="inbox-top"><div><strong>Share Reel</strong><div class="row-sub">${esc(reel.title)}</div></div><button class="secondary-pill-btn" onclick="closeModal()">Close</button></div><input type="text" placeholder="Search groups or friends..." value="${escAttr(shareFilterQuery)}" oninput="onShareFilterInput(this.value)" /><div class="share-targets-grid">${filtered.length ? filtered.map(t => `<div class="share-target-item" onclick="shareReelToTarget('${t.kind}', '${escAttr(t.id)}', '${escAttr(t.userId || "")}')"><div class="share-avatar">${t.pfp ? `<img src="${escAttr(t.pfp)}" />` : (t.kind === "group" ? "👥" : esc(t.label[0]?.toUpperCase() || "U"))}</div><div class="share-target-name">${esc(t.label)}</div></div>`).join("") : `<div style="color:var(--muted);font-size:12px;grid-column:span 3;">No matching chats or friends.</div>`}</div><div class="share-bottom-row"><button class="share-action-tile" onclick="addReelToMyStory()"><span>(+)</span><span>Add to story</span></button><button class="share-action-tile" onclick="copyReelShareText()"><span>🔗</span><span>Copy caption</span></button></div>`;
     }
 
-    window.shareReelToTarget = async (kind, chatId, peerUserId) => { const user = me(), reel = state.reels.find(r => r.id === sharingReelId); if (!user || !reel) return; let targetChat = chatId ? state.chats.find(c => c.id === chatId) : null; if (!targetChat && kind === "dm" && peerUserId) { const peer = state.users.find(u => u.id === peerUserId); if (!peer) return; targetChat = { id: "dm_" + Date.now(), type: "dm", title: peer.name, members: [user.id, peer.id], messages: [] }; state.chats.unshift(targetChat); } if (!targetChat) return; targetChat.messages.push({ id: "reelmsg_" + Date.now(), senderId: user.id, senderName: user.name, type: "reel", text: reel.title, reelData: { id: reel.id, title: reel.title, author: reel.username || reel.author, mediaSrc: reel.mediaSrc || "", kind: reel.kind || "image", hashtags: reel.hashtags || [] } }); closeModal(); openFullChat(targetChat.id); await save(); };
-    window.addReelToMyStory = async () => { const user = me(), reel = state.reels.find(r => r.id === sharingReelId); if (!user || !reel || !reel.mediaSrc) { alert("Please pick a reel with photo/video to add to story."); return; } closeModal(); editorDraft = { mediaSrc: reel.mediaSrc, mediaKind: reel.kind || "image", filterId: "none", scale: 1, panX: 0, panY: 0, musicId: "lofi_chill", musicTitle: "Midnight Chill Beat", musicAudioSrc: "", musicStartSec: 0, mention: "", caption: reel.title || "", audience: "story", mentionedByUsername: reel.username && reel.username !== user.username ? reel.username : "", mentionedByUserId: reel.authorId && reel.authorId !== user.id ? reel.authorId : "" }; openStoryEditorScreen(); };
+    window.shareReelToTarget = async (kind, chatId, peerUserId) => { const user = me(), reel = state.reels.find(r => r.id === sharingReelId); if (!user || !reel) return; let targetChat = chatId ? state.chats.find(c => c.id === chatId) : null; if (!targetChat && kind === "dm" && peerUserId) { const peer = state.users.find(u => u.id === peerUserId); if (!peer) return; targetChat = { id: "dm_" + Date.now(), type: "dm", title: peer.name, members: [user.id, peer.id], messages: [] }; state.chats.unshift(targetChat); } if (!targetChat) return; targetChat.messages.push({ id: "reelmsg_" + Date.now(), senderId: user.id, senderName: user.name, type: "reel", text: reel.title, reelData: { id: reel.id, title: reel.title, author: reel.username || reel.author, mediaSrc: reel.mediaSrc || "", kind: reel.kind || "image", hashtags: reel.hashtags || [] }, seenBy: [user.id] }); closeModal(); openFullChat(targetChat.id); await save(); };
+    window.addReelToMyStory = async () => { const user = me(), reel = state.reels.find(r => r.id === sharingReelId); if (!user || !reel || !reel.mediaSrc) { alert("Please pick a reel with photo/video to add to story."); return; } closeModal(); editorDraft = { mediaSrc: reel.mediaSrc, mediaKind: reel.kind || "image", filterId: "none", scale: 1, panX: 0, panY: 0, musicId: "lofi_chill", musicTitle: "Midnight Chill Beat", musicAudioSrc: "", musicStartSec: 0, mention: "", caption: reel.title || "", pollQ: "", pollOpt1: "", pollOpt2: "", audience: "story", mentionedByUsername: reel.username && reel.username !== user.username ? reel.username : "", mentionedByUserId: reel.authorId && reel.authorId !== user.id ? reel.authorId : "" }; openStoryEditorScreen(); };
     window.copyReelShareText = () => { const reel = state.reels.find(r => r.id === sharingReelId); if (!reel) return; navigator.clipboard?.writeText(`${reel.title} ${(reel.hashtags || []).join(" ")}`.trim()).catch(() => {}); alert("Reel caption copied!"); };
 
     window.onBubbleTouchStart = (msgId) => { touchMoved = false; suppressNextClick = false; clearTimeout(pressTimer); pressTimer = setTimeout(() => { if (!touchMoved) { suppressNextClick = true; openMsgMenu(msgId); } }, 450); };
@@ -1574,8 +1750,11 @@
       const myFollowing = normalizeUniqueIds(current.followingList);
       const targetFollowing = normalizeUniqueIds(target.followingList);
       const targetFollowers = normalizeUniqueIds(target.followersList);
-      const iFollow = myFollowing.includes(target.id), theyFollowMe = targetFollowing.includes(current.id), isBlocked = state.blockedUsers.includes(target.id), mut = isMutual(current, target.id), userReels = state.reels.filter(r => r.authorId === target.id), followersCount = targetFollowers.length, followingCount = targetFollowing.length, followBtnLabel = iFollow ? "Following" : (theyFollowMe ? "Follow Back" : "Follow");
-      document.getElementById("fpBody").innerHTML = `<div class="profile-top"><div class="pfp-circle-wrap"><div class="pfp-circle">${target.pfp ? `<img src="${escAttr(target.pfp)}" />` : esc(target.name[0]?.toUpperCase() || "U")}</div></div><div class="stats-row"><div class="stat-box"><strong>${userReels.length}</strong><span>reels</span></div><div class="stat-box" onclick="openFollowListModal('${escAttr(target.id)}', 'followers')"><strong>${followersCount}</strong><span>followers</span></div><div class="stat-box" onclick="openFollowListModal('${escAttr(target.id)}', 'following')"><strong>${followingCount}</strong><span>following</span></div></div></div><div class="bio-block"><div class="bio-name">${esc(displayNameForUser(target))}</div><div class="bio-text">${renderBioWithMentions(target.bio || "")}</div><span class="handle-pill">@${esc(target.username)}</span><div class="meta-chips"><span class="meta-chip">⚧ ${esc(target.gender)}</span>${target.dob ? `<span class="meta-chip">🎂 ${getAge(target.dob)} yrs</span>` : ""}<span class="${mut ? "mutual-badge" : "not-mutual-badge"}">${mut ? "Mutual" : "Not Mutual"}</span></div></div>${target.id !== current.id ? `<div class="profile-btns"><button class="${iFollow ? "btn-edit" : "primary-btn"}" onclick="toggleFollowUser('${escAttr(target.id)}')">${followBtnLabel}</button><button class="btn-edit" onclick="closeFullProfile(); startDmWith('${escAttr(target.id)}')">Message</button></div><button class="${isBlocked ? "btn-edit" : "btn-logout"}" onclick="toggleBlockUser('${escAttr(target.id)}')">${isBlocked ? "✅ Unblock User" : "🚫 Block User"}</button>` : ""}<div class="section-label">Reels (${userReels.length})</div><div class="reels-grid">${userReels.length ? userReels.map(renderReelCard).join("") : `<div style="color:var(--muted);font-size:13px;">No reels by this user.</div>`}</div>`;
+      const targetRequests = normalizeUniqueIds(target.followRequests);
+      const iFollow = myFollowing.includes(target.id), isRequested = targetRequests.includes(current.id), theyFollowMe = targetFollowing.includes(current.id), isBlocked = state.blockedUsers.includes(target.id), mut = isMutual(current, target.id), userReels = state.reels.filter(r => r.authorId === target.id), userPosts = state.posts.filter(p => p.authorId === target.id), followersCount = targetFollowers.length, followingCount = targetFollowing.length;
+      const followBtnLabel = iFollow ? "Following" : (isRequested ? "Requested" : (theyFollowMe ? "Follow Back" : "Follow"));
+      const highlightsHtml = (target.highlights || []).length ? `<div class="highlights-row">${(target.highlights || []).map(h => `<div class="highlight-chip" onclick="closeFullProfile(); openHighlightView('${escAttr(target.id)}', '${escAttr(h.id)}')"><div class="highlight-circle">${h.cover ? `<img src="${escAttr(h.cover)}" />` : "📌"}</div><span class="story-label">${esc(h.title)}</span></div>`).join("")}</div>` : "";
+      document.getElementById("fpBody").innerHTML = `<div class="profile-top"><div class="pfp-circle-wrap"><div class="pfp-circle">${target.pfp ? `<img src="${escAttr(target.pfp)}" />` : esc(target.name[0]?.toUpperCase() || "U")}</div></div><div class="stats-row"><div class="stat-box"><strong>${userPosts.length + userReels.length}</strong><span>posts</span></div><div class="stat-box" onclick="openFollowListModal('${escAttr(target.id)}', 'followers')"><strong>${followersCount}</strong><span>followers</span></div><div class="stat-box" onclick="openFollowListModal('${escAttr(target.id)}', 'following')"><strong>${followingCount}</strong><span>following</span></div></div></div><div class="bio-block"><div class="bio-name">${esc(displayNameForUser(target))}</div><div class="bio-text">${renderBioWithMentions(target.bio || "")}</div><span class="handle-pill">@${esc(target.username)}</span><div class="meta-chips"><span class="meta-chip">⚧ ${esc(target.gender)}</span>${target.isPrivate ? `<span class="meta-chip">🔒 Private</span>` : `<span class="meta-chip">🌐 Public</span>`}${target.dob ? `<span class="meta-chip">🎂 ${getAge(target.dob)} yrs</span>` : ""}<span class="${mut ? "mutual-badge" : "not-mutual-badge"}">${mut ? "Mutual" : "Not Mutual"}</span></div></div>${highlightsHtml}${target.id !== current.id ? `<div class="profile-btns"><button class="${iFollow || isRequested ? "btn-edit" : "primary-btn"}" onclick="toggleFollowUser('${escAttr(target.id)}')">${followBtnLabel}</button><button class="btn-edit" onclick="closeFullProfile(); startDmWith('${escAttr(target.id)}')">Message</button></div><button class="${isBlocked ? "btn-edit" : "btn-logout"}" onclick="toggleBlockUser('${escAttr(target.id)}')">${isBlocked ? "✅ Unblock User" : "🚫 Block User"}</button>` : ""}<div class="section-label">Posts & Reels (${userPosts.length + userReels.length})</div><div class="reels-grid">${[...userPosts.map(renderPostCard), ...userReels.map(renderReelCard)].join("") || `<div style="color:var(--muted);font-size:13px;">No posts or reels by this user.</div>`}</div>`;
     }
 
     window.openChatPeerProfile = () => { const chat = currentChat(), user = me(); if (!chat || !user || chat.type !== "dm") return; const peerId = chat.members.find(id => id !== user.id); if (peerId) openUserProfile(peerId); };
@@ -1594,11 +1773,31 @@
     window.openNotificationsScreen = () => { if (!me()) return; renderNotificationsScreen(); document.getElementById("igNotifScreen").classList.add("open"); };
     window.closeNotificationsScreen = () => document.getElementById("igNotifScreen").classList.remove("open");
 
+    window.approveFollowRequest = async (requesterId) => {
+      const user = me(), requester = state.users.find(u => u.id === requesterId);
+      if (!user || !requester) return;
+      user.followRequests = normalizeUniqueIds(user.followRequests).filter(id => id !== requesterId);
+      user.followersList = normalizeUniqueIds([...(user.followersList || []), requesterId]);
+      requester.followingList = normalizeUniqueIds([...(requester.followingList || []), user.id]);
+      renderNotificationsScreen(); render(); await save();
+    };
+
+    window.declineFollowRequest = async (requesterId) => {
+      const user = me(); if (!user) return;
+      user.followRequests = normalizeUniqueIds(user.followRequests).filter(id => id !== requesterId);
+      renderNotificationsScreen(); render(); await save();
+    };
+
     window.renderNotificationsScreen = () => {
       const user = me(), body = document.getElementById("igNotifBody");
       if (!user || !body) return;
       const liveUser = state.users.find(u => u.id === user.id) || user, list = Array.isArray(liveUser.notifications) ? liveUser.notifications : [], startOfToday = new Date(); startOfToday.setHours(0, 0, 0, 0);
       const myFollowing = normalizeUniqueIds(liveUser.followingList);
+      const reqIds = normalizeUniqueIds(liveUser.followRequests);
+      const reqUsers = reqIds.map(id => state.users.find(u => u.id === id)).filter(Boolean);
+
+      const reqHtml = reqUsers.length ? `<div class="ig-notif-section">Follow Requests (${reqUsers.length})</div>` + reqUsers.map(ru => `<div class="ig-notif-row"><div class="ig-notif-main" onclick="closeNotificationsScreen(); openUserProfile('${escAttr(ru.id)}')"><div class="ig-notif-pfp-wrap"><div class="ig-notif-pfp">${ru.pfp ? `<img src="${escAttr(ru.pfp)}" />` : esc((ru.username[0] || "U").toUpperCase())}</div></div><div class="ig-notif-copy"><strong>${esc(ru.username)}</strong> requested to follow you.</div></div><div style="display:flex;gap:6px;"><button type="button" class="ig-notif-msg-btn follow-action" onclick="event.stopPropagation(); approveFollowRequest('${escAttr(ru.id)}')">Accept</button><button type="button" class="ig-notif-msg-btn" onclick="event.stopPropagation(); declineFollowRequest('${escAttr(ru.id)}')">Decline</button></div></div>`).join("") : "";
+
       const renderNotifRow = (n) => {
         const fromUser = (n.fromUserId && state.users.find(u => u.id === n.fromUserId)) || (n.username && state.users.find(u => String(u.username || "").toLowerCase() === String(n.username || "").toLowerCase())) || null;
         const pfpSrc = (fromUser && fromUser.pfp) || n.pfp || "", handle = (fromUser && fromUser.username) || n.username || n.fromUser || "someone", iFollowBack = fromUser ? myFollowing.includes(fromUser.id) : false, isFollowType = n.type === "follow" || String(n.text || "").toLowerCase().includes("follow");
@@ -1608,8 +1807,8 @@
         return `<div class="ig-notif-row"><div class="ig-notif-main" onclick="${fromUser ? `closeNotificationsScreen(); openUserProfile('${escAttr(fromUser.id)}')` : ""}"><div class="ig-notif-pfp-wrap"><div class="ig-notif-pfp">${pfpHtml}</div>${badgeHtml}</div><div class="ig-notif-copy"><strong>${esc(handle)}</strong> ${esc(n.text || "started following you.")}<span class="ig-notif-time">${esc(formatCompactTime(n))}</span></div></div>${actionBtn}</div>`;
       };
       const todayList = list.filter(n => (n.createdAt || Date.now()) >= startOfToday.getTime()), earlierList = list.filter(n => (n.createdAt || Date.now()) < startOfToday.getTime());
-      if (!list.length) { body.innerHTML = `<div style="padding:28px 16px;color:var(--muted);font-size:13px;text-align:center;">No new notifications.</div>`; return; }
-      let html = "";
+      if (!reqUsers.length && !list.length) { body.innerHTML = `<div style="padding:28px 16px;color:var(--muted);font-size:13px;text-align:center;">No new notifications.</div>`; return; }
+      let html = reqHtml;
       if (todayList.length) html += `<div class="ig-notif-section">Today</div>` + todayList.map(renderNotifRow).join("");
       if (earlierList.length) html += `<div class="ig-notif-section">Earlier</div>` + earlierList.map(renderNotifRow).join("");
       body.innerHTML = html;
@@ -1622,7 +1821,11 @@
       const myFollowing = normalizeUniqueIds(user.followingList);
       const matchedUsers = state.users.filter(u => u.id !== user.id && (!qNoAt || u.name.toLowerCase().includes(qNoAt) || u.username.toLowerCase().includes(qNoAt) || displayNameForUser(u).toLowerCase().includes(qNoAt)));
       const matchedReels = state.reels.filter(r => !q || (r.title || "").toLowerCase().includes(q) || (r.username || r.author || "").toLowerCase().includes(qNoAt) || (r.hashtags || []).some(t => t.toLowerCase().includes(q) || t.toLowerCase().includes(q.replace(/^#+/, ""))));
-      return `<div class="section-label">Reels & Edits (${matchedReels.length})</div>${matchedReels.length ? `<div class="reels-grid">${matchedReels.map(renderReelCard).join("")}</div>` : `<div style="color:var(--muted);font-size:13px;">${q ? `No reels matched "${esc(searchQuery)}".` : "No reels yet. Tap + Upload Reel to add one with hashtags."}</div>`}<div class="section-label">People (${matchedUsers.length})</div>${matchedUsers.length ? matchedUsers.map(u => { const iFollow = myFollowing.includes(u.id), theyFollowMe = normalizeUniqueIds(u.followingList).includes(user.id), mut = isMutual(user, u.id); return `<div class="chat-row-item"><div onclick="openUserProfile('${escAttr(u.id)}')"><strong>${esc(displayNameForUser(u))}</strong> <span style="color:var(--accent);cursor:pointer;">@${esc(u.username)}</span><div class="row-sub">${mut ? "Mutual Follow • Tap for profile" : "Tap for profile • Mutual follow required for DM"}</div></div><button class="${iFollow ? "secondary-pill-btn" : "action-pill-btn"}" onclick="event.stopPropagation(); toggleFollowUser('${escAttr(u.id)}')">${iFollow ? "Following" : (theyFollowMe ? "Follow Back" : "Follow")}</button></div>`; }).join("") : `<div style="color:var(--muted);font-size:13px;">${qNoAt ? "No matching users found." : "No other accounts registered yet."}</div>`}`;
+      const exploreMedia = [...state.posts, ...state.reels].filter(item => item.mediaSrc);
+
+      const exploreHtml = exploreMedia.length ? `<div class="section-label">Explore Grid</div><div class="explore-grid">${exploreMedia.map(item => `<div class="explore-tile" onclick="applyTagSearch('${escAttr(item.hashtags?.[0] || item.title || "")}')">${item.kind === "video" ? `<video src="${escAttr(item.mediaSrc)}" muted playsinline></video>` : `<img src="${escAttr(item.mediaSrc)}" alt="explore" />`}</div>`).join("")}</div>` : "";
+
+      return `${exploreHtml}<div class="section-label">Reels & Edits (${matchedReels.length})</div>${matchedReels.length ? `<div class="reels-grid">${matchedReels.map(renderReelCard).join("")}</div>` : `<div style="color:var(--muted);font-size:13px;">${q ? `No reels matched "${esc(searchQuery)}".` : "No reels yet. Tap + Upload Reel to add one with hashtags."}</div>`}<div class="section-label">People (${matchedUsers.length})</div>${matchedUsers.length ? matchedUsers.map(u => { const iFollow = myFollowing.includes(u.id), isReq = normalizeUniqueIds(u.followRequests).includes(user.id), theyFollowMe = normalizeUniqueIds(u.followingList).includes(user.id), mut = isMutual(user, u.id); return `<div class="chat-row-item"><div onclick="openUserProfile('${escAttr(u.id)}')"><strong>${esc(displayNameForUser(u))}</strong> <span style="color:var(--accent);cursor:pointer;">@${esc(u.username)}</span> ${u.isPrivate ? "🔒" : ""}<div class="row-sub">${mut ? "Mutual Follow • Tap for profile" : "Tap for profile • Mutual follow required for DM"}</div></div><button class="${iFollow || isReq ? "secondary-pill-btn" : "action-pill-btn"}" onclick="event.stopPropagation(); toggleFollowUser('${escAttr(u.id)}')">${iFollow ? "Following" : (isReq ? "Requested" : (theyFollowMe ? "Follow Back" : "Follow"))}</button></div>`; }).join("") : `<div style="color:var(--muted);font-size:13px;">${qNoAt ? "No matching users found." : "No other accounts registered yet."}</div>`}`;
     }
 
     window.onSearchInput = (val) => { searchQuery = val.trim().toLowerCase(); const user = me(), resultsEl = document.getElementById("searchResultsArea"); if (user && resultsEl) resultsEl.innerHTML = getSearchResultsHtml(user); else render(); };
@@ -1649,7 +1852,7 @@
       if (!gmail.endsWith("@gmail.com")) { errEl.textContent = "Please enter a valid @gmail.com address."; return; }
       if (password.length < 6) { errEl.textContent = "Password must be at least 6 characters."; return; }
       if (state.users.some(u => u.username === username || u.gmail === gmail)) { errEl.textContent = "This username or Gmail is already registered."; return; }
-      const u = { id: "u_" + Date.now(), name, username, gmail, password, gender: selectedGender, dob, bio: "", pfp: "", followingList: [], followersList: [], notifications: [], isOnline: true, lastSeen: Date.now() };
+      const u = { id: "u_" + Date.now(), name, username, gmail, password, gender: selectedGender, dob, bio: "", pfp: "", isPrivate: false, followingList: [], followersList: [], followRequests: [], savedReels: [], savedPosts: [], highlights: [], notifications: [], isOnline: true, lastSeen: Date.now() };
       state.users.push(u); setDeviceSessionUser(u.id); errEl.textContent = ""; document.getElementById("signupForm").reset();
       render(); await checkUrlGcInvite(); await save();
     };
@@ -1677,12 +1880,20 @@
       let myFollowers = normalizeUniqueIds(user.followersList);
       let targetFollowing = normalizeUniqueIds(target.followingList);
       let targetFollowers = normalizeUniqueIds(target.followersList);
+      let targetRequests = normalizeUniqueIds(target.followRequests);
       target.notifications = Array.isArray(target.notifications) ? target.notifications : [];
 
       const already = myFollowing.includes(targetId);
       if (already) {
         myFollowing = myFollowing.filter(id => id !== targetId);
         targetFollowers = targetFollowers.filter(id => id !== user.id);
+      } else if (target.isPrivate) {
+        if (targetRequests.includes(user.id)) {
+          targetRequests = targetRequests.filter(id => id !== user.id);
+        } else {
+          targetRequests.push(user.id);
+          target.notifications.unshift({ id: "n_req_" + Date.now(), type: "follow", fromUserId: user.id, username: user.username, pfp: user.pfp || "", text: "requested to follow you.", createdAt: Date.now(), time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) });
+        }
       } else {
         myFollowing.push(targetId);
         if (!targetFollowers.includes(user.id)) targetFollowers.push(user.id);
@@ -1702,6 +1913,7 @@
       user.followersList = normalizeUniqueIds(myFollowers);
       target.followingList = normalizeUniqueIds(targetFollowing);
       target.followersList = normalizeUniqueIds(targetFollowers);
+      target.followRequests = normalizeUniqueIds(targetRequests);
 
       render();
       if (state.activeChatId) renderFullChat();
@@ -1712,8 +1924,50 @@
     };
 
     window.toggleFollowPeerFromChat = async () => { const user = me(), chat = currentChat(); if (!user || !chat) return; const peerId = chat.members.find(id => id !== user.id); if (peerId) await toggleFollowUser(peerId); };
-    window.openFullChat = (chatId) => { state.activeChatId = chatId; clearReply(); clearMediaDraft(); document.getElementById("fullChatView").classList.add("open"); renderFullChat(); };
+
+    function markChatMessagesSeen(chatId) {
+      const user = me(), chat = state.chats.find(c => c.id === chatId);
+      if (!user || !chat) return false;
+      let changed = false;
+      (chat.messages || []).forEach(m => {
+        if (m.type === "system") return;
+        m.seenBy = normalizeUniqueIds(m.seenBy);
+        if (!m.seenBy.includes(user.id)) { m.seenBy.push(user.id); changed = true; }
+      });
+      return changed;
+    }
+
+    window.openFullChat = async (chatId) => {
+      state.activeChatId = chatId; clearReply(); clearMediaDraft();
+      const sb = document.getElementById("chatSearchBar"); if (sb) sb.classList.remove("show");
+      const si = document.getElementById("chatSearchInput"); if (si) si.value = "";
+      document.getElementById("fullChatView").classList.add("open");
+      const seenChanged = markChatMessagesSeen(chatId);
+      renderFullChat();
+      if (seenChanged) await save();
+    };
+
     window.closeFullChat = () => { state.activeChatId = null; document.getElementById("fullChatView").classList.remove("open"); };
+
+    window.toggleChatSearchBar = () => {
+      const bar = document.getElementById("chatSearchBar");
+      if (!bar) return;
+      bar.classList.toggle("show");
+      if (bar.classList.contains("show")) document.getElementById("chatSearchInput")?.focus();
+      else { const inp = document.getElementById("chatSearchInput"); if (inp) inp.value = ""; renderFullChat(); }
+    };
+
+    window.onChatTypingInput = async () => {
+      const chat = currentChat(), user = me();
+      if (!chat || !user) return;
+      chat.typingBy = chat.typingBy || {};
+      chat.typingBy[user.id] = Date.now();
+      clearTimeout(typingClearTimer);
+      typingClearTimer = setTimeout(async () => {
+        if (chat.typingBy) { delete chat.typingBy[user.id]; renderFullChat(); await save(); }
+      }, 2200);
+      await save();
+    };
 
     function renderFullChat() {
       const chat = currentChat(), user = me();
@@ -1724,7 +1978,16 @@
       const peerId = chat.type === "dm" ? chat.members.find(id => id !== user.id) : null, peer = peerId ? state.users.find(u => u.id === peerId) : null;
       document.getElementById("fcTitle").textContent = peer ? displayNameForUser(peer) : chat.title;
       const memberCount = (chat.members || []).length, subEl = document.getElementById("fcSub");
-      if (chat.type === "group") { subEl.className = ""; subEl.style.cssText = "font-size:11px;color:var(--muted);"; subEl.textContent = `Group • ${memberCount} ${memberCount === 1 ? "Member" : "Members"} • Tap Info`; }
+
+      const activeTypers = Object.entries(chat.typingBy || {})
+        .filter(([uid, ts]) => uid !== user.id && (Date.now() - Number(ts || 0)) <= 2600)
+        .map(([uid]) => state.users.find(u => u.id === uid)?.username).filter(Boolean);
+
+      if (activeTypers.length) {
+        subEl.className = "status-active-now";
+        subEl.style.cssText = "font-size:11px;";
+        subEl.textContent = `${activeTypers.map(u => "@" + u).join(", ")} typing...`;
+      } else if (chat.type === "group") { subEl.className = ""; subEl.style.cssText = "font-size:11px;color:var(--muted);"; subEl.textContent = `Group • ${memberCount} ${memberCount === 1 ? "Member" : "Members"} • Tap Info`; }
       else if (peer) { const pInfo = getPresenceInfo(peer); subEl.className = pInfo.isNow ? "status-active-now" : ""; subEl.style.cssText = pInfo.isNow ? "font-size:11px;" : "font-size:11px;color:var(--muted);"; subEl.textContent = `@${peer.username} • ${pInfo.text}`; }
       else { subEl.className = ""; subEl.style.cssText = "font-size:11px;color:var(--muted);"; subEl.textContent = "Tap for profile"; }
       document.getElementById("fcPollBtn").style.display = chat.type === "group" ? "inline-block" : "none";
@@ -1743,7 +2006,8 @@
         else { lockBar.classList.remove("show"); composer.style.display = "flex"; }
       }
 
-      const visibleMsgs = chat.messages.filter(m => !(m.hiddenFor || []).includes(user.id)), box = document.getElementById("fcMessages");
+      const q = (document.getElementById("chatSearchInput")?.value || "").trim().toLowerCase();
+      const visibleMsgs = chat.messages.filter(m => !(m.hiddenFor || []).includes(user.id) && (!q || String(m.text || "").toLowerCase().includes(q) || String(m.reelData?.title || "").toLowerCase().includes(q))), box = document.getElementById("fcMessages");
       box.innerHTML = visibleMsgs.map(m => {
         if (m.type === "system") return `<div class="system-log-row">${esc(m.text)}</div>`;
         const isMe = m.senderId === user.id;
@@ -1753,15 +2017,56 @@
         if (m.replyTo) body += `<div class="quote-box"><strong style="cursor:pointer;" onclick="event.stopPropagation(); openUserProfile('${escAttr(m.replyTo.senderId || "")}')">${esc(m.replyTo.senderName)}</strong>: ${esc(m.replyTo.text)}</div>`;
         if (m.type === "story_mention" && m.storyMentionData) { const sm = m.storyMentionData, canAddToStory = !isMe && sm.toUserId === user.id; body += `<div class="msg-reel-card">${sm.mediaSrc ? (sm.mediaKind === "video" ? `<video class="msg-reel-thumb" src="${escAttr(sm.mediaSrc)}" muted playsinline></video>` : `<img class="msg-reel-thumb" src="${escAttr(sm.mediaSrc)}" style="filter:${escAttr(getFilterCss(sm.filterId || "none"))};" />`) : `<div class="msg-reel-thumb" style="display:flex;align-items:center;justify-content:center;">✨</div>`}<div style="font-size:11px;color:var(--accent);font-weight:700;">Mentioned by @${esc(sm.fromUsername)}</div>${sm.text ? `<div style="font-size:12px;">${esc(sm.text)}</div>` : ""}${canAddToStory ? `<button type="button" class="primary-btn" style="padding:7px 10px;font-size:12px;margin-top:4px;" onclick="event.stopPropagation(); openEditMentionStoryModal('${escAttr(m.id)}')">➕ Add to Story</button>` : ""}</div>`; }
         else if (m.type === "reel" && m.reelData) { body += `<div class="msg-reel-card">${m.reelData.mediaSrc ? `<img class="msg-reel-thumb" src="${escAttr(m.reelData.mediaSrc)}" />` : `<div class="msg-reel-thumb" style="display:flex;align-items:center;justify-content:center;">🎬</div>`}<div style="font-size:11px;color:var(--accent);font-weight:700;">🎬 SHARED REEL</div><strong style="font-size:13px;">${esc(m.reelData.title)}</strong><span style="font-size:11px;color:var(--muted);">@${esc(m.reelData.author)}</span></div>`; }
+        else if (m.type === "audio" && m.mediaSrc) { body += `<div style="font-size:12px;font-weight:600;margin-bottom:4px;">🎙️ Voice Note</div><audio controls src="${escAttr(m.mediaSrc)}" style="max-width:210px;height:32px;"></audio>`; }
         else if (m.type === "photo" && m.mediaSrc) { body += `<img class="msg-photo" src="${escAttr(m.mediaSrc)}" alt="photo" />${m.text ? `<div style="margin-top:5px;">${esc(m.text)}</div>` : ""}`; }
         else if (m.type === "sticker" && m.mediaSrc) { body += `<img class="msg-sticker" src="${escAttr(m.mediaSrc)}" alt="sticker" />`; }
         else if (m.type === "poll") { const total = m.poll.options.reduce((s, o) => s + o.votes.length, 0); body += `<div class="poll-box"><div style="font-size:11px;color:var(--accent);font-weight:700;">GROUP POLL</div><div style="font-weight:600;margin:4px 0;">${esc(m.poll.q)}</div>${m.poll.options.map((o, idx) => { const pct = total ? Math.round((o.votes.length / total) * 100) : 0, voted = o.votes.includes(user.id); return `<div class="poll-opt ${voted ? "voted" : ""}" onclick="event.stopPropagation(); votePoll('${escAttr(m.id)}', ${idx})"><div class="poll-bar" style="width:${pct}%"></div><span>${voted ? "✓ " : ""}${esc(o.text)}</span><span>${pct}% (${o.votes.length})</span></div>`; }).join("")}</div>`; }
         else { body += `<div>${esc(m.text)}</div>`; }
         const reactionsHtml = m.reaction ? `<div class="reaction-chip">${esc(m.reaction)}</div>` : "", senderObj = state.users.find(u => u.id === m.senderId);
-        return `<div class="msg-row ${isMe ? "me" : "other"}">${chat.type === "group" && !isMe ? `<div class="msg-sender" onclick="openUserProfile('${escAttr(m.senderId)}')">@${esc(senderObj?.username || m.senderName)}</div>` : ""}<div class="bubble" ontouchstart="onBubbleTouchStart('${escAttr(m.id)}')" ontouchmove="onBubbleTouchMove()" ontouchend="onBubbleTouchEnd()" onclick="onBubbleClick('${escAttr(m.id)}')">${body}</div>${reactionsHtml}</div>`;
+        const seenList = normalizeUniqueIds(m.seenBy).filter(id => id !== m.senderId);
+        const seenMetaHtml = isMe ? `<div class="msg-meta-line">${seenList.length ? "✓✓ Seen" : "✓ Sent"}</div>` : "";
+        return `<div class="msg-row ${isMe ? "me" : "other"}">${chat.type === "group" && !isMe ? `<div class="msg-sender" onclick="openUserProfile('${escAttr(m.senderId)}')">@${esc(senderObj?.username || m.senderName)}</div>` : ""}<div class="bubble" ontouchstart="onBubbleTouchStart('${escAttr(m.id)}')" ontouchmove="onBubbleTouchMove()" ontouchend="onBubbleTouchEnd()" onclick="onBubbleClick('${escAttr(m.id)}')">${body}</div>${reactionsHtml}${seenMetaHtml}</div>`;
       }).join("");
       box.scrollTop = box.scrollHeight;
     }
+
+    window.toggleVoiceRecording = async () => {
+      const chat = currentChat(), user = me(), btn = document.getElementById("voiceRecordBtn");
+      if (!chat || !user || !btn) return;
+      if (!isRecordingVoice) {
+        if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
+          alert("Voice recording is not supported in this browser.");
+          return;
+        }
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          audioChunksRef = [];
+          mediaRecorderRef = new MediaRecorder(stream);
+          mediaRecorderRef.ondataavailable = (ev) => { if (ev.data.size > 0) audioChunksRef.push(ev.data); };
+          mediaRecorderRef.onstop = async () => {
+            stream.getTracks().forEach(t => t.stop());
+            const blob = new Blob(audioChunksRef, { type: "audio/webm" });
+            const reader = new FileReader();
+            reader.onload = async () => {
+              chat.messages.push({ id: "aud_" + Date.now(), senderId: user.id, senderName: user.name, type: "audio", text: "Voice note", mediaSrc: String(reader.result || ""), seenBy: [user.id] });
+              renderFullChat(); await save();
+            };
+            reader.readAsDataURL(blob);
+          };
+          mediaRecorderRef.start();
+          isRecordingVoice = true;
+          btn.classList.add("recording");
+          btn.textContent = "⏹️";
+        } catch {
+          alert("Microphone permission denied.");
+        }
+      } else {
+        isRecordingVoice = false;
+        btn.classList.remove("recording");
+        btn.textContent = "🎙️";
+        try { mediaRecorderRef?.stop(); } catch {}
+      }
+    };
 
     window.onChatPhotoPick = async (e) => { const file = e.target.files?.[0]; if (!file) return; const autoSticker = e.target.dataset.autoSticker === "1"; e.target.dataset.autoSticker = ""; const r = new FileReader(); r.onload = async () => { const rawSrc = String(r.result || ""); mediaDraft = autoSticker ? { type: "sticker", src: await makeStickerDataUrl(rawSrc) } : { type: "photo", src: rawSrc }; updateMediaDraftBar(); }; r.readAsDataURL(file); };
     window.triggerPhotoToSticker = () => { if (mediaDraft?.src) convertDraftToSticker(); else { const inp = document.getElementById("chatPhotoInput"); inp.dataset.autoSticker = "1"; inp.click(); } };
@@ -1797,7 +2102,8 @@
           return;
         }
       }
-      const msgObj = { id: "m_" + Date.now(), senderId: user.id, senderName: user.name, text, replyTo: replyDraft, reaction: "", hiddenFor: [] };
+      if (chat.typingBy) delete chat.typingBy[user.id];
+      const msgObj = { id: "m_" + Date.now(), senderId: user.id, senderName: user.name, text, replyTo: replyDraft, reaction: "", hiddenFor: [], seenBy: [user.id] };
       if (mediaDraft) { msgObj.type = mediaDraft.type; msgObj.mediaSrc = mediaDraft.src; }
       chat.messages.push(msgObj); inp.value = ""; clearReply(); clearMediaDraft(); renderFullChat(); await save();
     };
@@ -1814,10 +2120,10 @@
 
     window.deleteMsgForMe = async () => { const user = me(), msg = currentChat()?.messages.find(m => m.id === selectedMsgId); if (!user || !msg) return; msg.hiddenFor = msg.hiddenFor || []; if (!msg.hiddenFor.includes(user.id)) msg.hiddenFor.push(user.id); selectedMsgId = null; closeModal(); renderFullChat(); await save(); };
     window.reactToSelected = async (emoji) => { const msg = currentChat()?.messages.find(m => m.id === selectedMsgId); if (!msg) return; msg.reaction = msg.reaction === emoji ? "" : emoji; closeModal(); renderFullChat(); await save(); };
-    window.setReplyToSelected = () => { const msg = currentChat()?.messages.find(m => m.id === selectedMsgId); if (!msg) return; replyDraft = { senderId: msg.senderId, senderName: msg.senderName, text: msg.text || (msg.type === "reel" ? `Reel: ${msg.reelData?.title || ""}` : msg.type === "story_mention" ? `Story Mention: ${msg.storyMentionData?.text || ""}` : msg.type === "sticker" ? "Sticker" : msg.type === "photo" ? "Photo" : msg.poll?.q || "Message") }; document.getElementById("replyStripText").textContent = `Replying to ${replyDraft.senderName}: ${replyDraft.text}`; document.getElementById("replyStrip").classList.add("show"); closeModal(); };
+    window.setReplyToSelected = () => { const msg = currentChat()?.messages.find(m => m.id === selectedMsgId); if (!msg) return; replyDraft = { senderId: msg.senderId, senderName: msg.senderName, text: msg.text || (msg.type === "reel" ? `Reel: ${msg.reelData?.title || ""}` : msg.type === "story_mention" ? `Story Mention: ${msg.storyMentionData?.text || ""}` : msg.type === "audio" ? "Voice Note" : msg.type === "sticker" ? "Sticker" : msg.type === "photo" ? "Photo" : msg.poll?.q || "Message") }; document.getElementById("replyStripText").textContent = `Replying to ${replyDraft.senderName}: ${replyDraft.text}`; document.getElementById("replyStrip").classList.add("show"); closeModal(); };
     window.clearReply = () => { replyDraft = null; document.getElementById("replyStrip").classList.remove("show"); };
     window.unsendSelectedMsg = async () => { const chat = currentChat(); if (!chat || !selectedMsgId) return; chat.messages = chat.messages.filter(m => m.id !== selectedMsgId); selectedMsgId = null; closeModal(); renderFullChat(); await save(); };
-    window.forwardMsg = async (targetChatId) => { const user = me(), src = currentChat()?.messages.find(m => m.id === selectedMsgId), dest = state.chats.find(c => c.id === targetChatId); if (!user || !src || !dest) return; const copy = structuredClone(src); copy.id = "fwd_" + Date.now(); copy.senderId = user.id; copy.senderName = user.name; copy.forwarded = true; copy.replyTo = null; copy.hiddenFor = []; dest.messages.push(copy); closeModal(); openFullChat(targetChatId); await save(); };
+    window.forwardMsg = async (targetChatId) => { const user = me(), src = currentChat()?.messages.find(m => m.id === selectedMsgId), dest = state.chats.find(c => c.id === targetChatId); if (!user || !src || !dest) return; const copy = structuredClone(src); copy.id = "fwd_" + Date.now(); copy.senderId = user.id; copy.senderName = user.name; copy.forwarded = true; copy.replyTo = null; copy.hiddenFor = []; copy.seenBy = [user.id]; dest.messages.push(copy); closeModal(); openFullChat(targetChatId); await save(); };
 
     window.toggleBlockUser = async (targetId) => { if (!targetId) return; state.blockedUsers = state.blockedUsers.includes(targetId) ? state.blockedUsers.filter(x => x !== targetId) : [...state.blockedUsers, targetId]; if (state.activeChatId) renderFullChat(); if (viewedProfileId === targetId) renderFullProfile(targetId); if (document.getElementById("chatInfoModal").classList.contains("show")) openChatInfoModal(); await save(); };
     window.toggleBlockCurrentPeer = async () => { const chat = currentChat(), user = me(); if (!chat || !user) return; const peerId = chat.members.find(id => id !== user.id); if (peerId) await toggleBlockUser(peerId); };
@@ -1839,13 +2145,14 @@
     };
 
     window.openPollModal = () => { document.getElementById("pollQ").value = ""; document.querySelectorAll(".p-opt").forEach(i => i.value = ""); document.getElementById("pollModal").classList.add("show"); };
-    window.postPoll = async () => { const chat = currentChat(), user = me(), q = document.getElementById("pollQ").value.trim(), opts = Array.from(document.querySelectorAll(".p-opt")).map(i => i.value.trim()).filter(Boolean); if (!chat || !user || !q || opts.length < 2) { alert("Enter a question and at least 2 options."); return; } chat.messages.push({ id: "poll_" + Date.now(), senderId: user.id, senderName: user.name, type: "poll", poll: { q, options: opts.map(text => ({ text, votes: [] })) }, hiddenFor: [] }); closeModal(); renderFullChat(); await save(); };
+    window.postPoll = async () => { const chat = currentChat(), user = me(), q = document.getElementById("pollQ").value.trim(), opts = Array.from(document.querySelectorAll(".p-opt")).map(i => i.value.trim()).filter(Boolean); if (!chat || !user || !q || opts.length < 2) { alert("Enter a question and at least 2 options."); return; } chat.messages.push({ id: "poll_" + Date.now(), senderId: user.id, senderName: user.name, type: "poll", poll: { q, options: opts.map(text => ({ text, votes: [] })) }, hiddenFor: [], seenBy: [user.id] }); closeModal(); renderFullChat(); await save(); };
     window.votePoll = async (msgId, idx) => { const chat = currentChat(), user = me(), msg = chat?.messages.find(m => m.id === msgId); if (!msg?.poll || !user) return; msg.poll.options.forEach(o => { o.votes = o.votes.filter(id => id !== user.id); }); msg.poll.options[idx].votes.push(user.id); renderFullChat(); await save(); };
 
     window.openEditProfile = () => { const user = me(); if (!user) return; tempPfp = user.pfp || ""; document.getElementById("editName").value = user.name; document.getElementById("editBio").value = user.bio || ""; document.getElementById("editPfpUrl").value = user.pfp.startsWith("http") ? user.pfp : ""; document.getElementById("editProfileModal").classList.add("show"); };
     window.onPfpPick = (e) => { const file = e.target.files?.[0]; if (!file) return; const r = new FileReader(); r.onload = () => { tempPfp = String(r.result || ""); }; r.readAsDataURL(file); };
     window.saveProfileEdit = async () => { const user = me(); if (!user) return; const urlVal = document.getElementById("editPfpUrl").value.trim(); if (urlVal) tempPfp = urlVal; user.name = document.getElementById("editName").value.trim() || user.name; user.bio = document.getElementById("editBio").value.trim(); user.pfp = tempPfp; closeModal(); render(); await save(); };
 
+    window.switchProfileTab = (tab) => { profileTab = tab; render(); };
     window.switchTab = async (tab) => { state.activeTab = tab; render(); await save(); };
     window.closeModal = (e) => { if (!e || e.target.classList.contains("modal-bg")) document.querySelectorAll(".modal-bg").forEach(m => m.classList.remove("show")); };
 
@@ -1867,7 +2174,7 @@
       const dismissed = new Set(state.dismissedSuggested || []), candidates = state.users.filter(u => u.id !== currentUser.id && !dismissed.has(u.id));
       if (!candidates.length) return "";
       const myFollowing = normalizeUniqueIds(currentUser.followingList);
-      return `<div class="suggested-section"><div class="suggested-header"><h3>Suggested for you</h3><span onclick="switchTab('search')">See all</span></div><div class="suggested-track">${candidates.map(u => { const iFollow = myFollowing.includes(u.id), theyFollowMe = normalizeUniqueIds(u.followingList).includes(currentUser.id), mutCount = mutualCountWith(currentUser, u); return `<div class="suggest-card"><button class="suggest-close" title="Dismiss" onclick="dismissSuggested('${escAttr(u.id)}')">✕</button><div class="suggest-pfp" onclick="openUserProfile('${escAttr(u.id)}')">${u.pfp ? `<img src="${escAttr(u.pfp)}" />` : esc(u.name[0]?.toUpperCase() || "U")}</div><div class="suggest-name" onclick="openUserProfile('${escAttr(u.id)}')">@${esc(u.username)}</div><div class="suggest-sub">${mutCount} mutual${mutCount === 1 ? "" : "s"}</div><button class="suggest-follow-btn ${iFollow ? "following" : ""}" onclick="toggleFollowUser('${escAttr(u.id)}')">${iFollow ? "Following" : (theyFollowMe ? "Follow Back" : "Follow")}</button></div>`; }).join("")}</div></div>`;
+      return `<div class="suggested-section"><div class="suggested-header"><h3>Suggested for you</h3><span onclick="switchTab('search')">See all</span></div><div class="suggested-track">${candidates.map(u => { const iFollow = myFollowing.includes(u.id), isReq = normalizeUniqueIds(u.followRequests).includes(currentUser.id), theyFollowMe = normalizeUniqueIds(u.followingList).includes(currentUser.id), mutCount = mutualCountWith(currentUser, u); return `<div class="suggest-card"><button class="suggest-close" title="Dismiss" onclick="dismissSuggested('${escAttr(u.id)}')">✕</button><div class="suggest-pfp" onclick="openUserProfile('${escAttr(u.id)}')">${u.pfp ? `<img src="${escAttr(u.pfp)}" />` : esc(u.name[0]?.toUpperCase() || "U")}</div><div class="suggest-name" onclick="openUserProfile('${escAttr(u.id)}')">@${esc(u.username)}</div><div class="suggest-sub">${mutCount} mutual${mutCount === 1 ? "" : "s"}</div><button class="suggest-follow-btn ${iFollow || isReq ? "following" : ""}" onclick="toggleFollowUser('${escAttr(u.id)}')">${iFollow ? "Following" : (isReq ? "Requested" : (theyFollowMe ? "Follow Back" : "Follow"))}</button></div>`; }).join("")}</div></div>`;
     }
 
     function renderAdCard(ad) {
@@ -1875,18 +2182,28 @@
       return `<div class="ad-card"><div class="ad-top"><div><strong style="font-size:13px;">${esc(ad.sponsor)}</strong><div style="font-size:11px;color:var(--muted);">Sponsored placement • ${clicks} clicks</div></div><span class="ad-badge">Sponsored</span></div><div class="ad-banner">${esc(ad.icon)}</div><div style="font-size:14px;font-weight:700;">${esc(ad.title)}</div><div style="font-size:12px;color:var(--muted);line-height:1.4;">${esc(ad.desc)}</div><div class="ad-cta-row"><span style="font-size:12px;color:var(--muted);">Featured in Reels Feed</span><button type="button" class="action-pill-btn" onclick="onAdClick('${escAttr(ad.id)}')">${esc(ad.cta)}</button></div></div>`;
     }
 
+    function renderPostCard(p) {
+      const currentUser = me(), likes = normalizeUniqueIds(p.likes), isLiked = currentUser ? likes.includes(currentUser.id) : false, isSaved = currentUser ? normalizeUniqueIds(currentUser.savedPosts).includes(p.id) : false, tags = Array.isArray(p.hashtags) ? p.hashtags : [], authorHandle = p.username || p.author || "user";
+      const mediaHtml = p.kind === "video" && p.mediaSrc ? `<video class="reel-media" src="${escAttr(p.mediaSrc)}" controls playsinline></video>` : (p.mediaSrc ? `<img class="reel-media" src="${escAttr(p.mediaSrc)}" alt="post media" />` : `<div class="reel-media">🖼️</div>`);
+      return `<div class="reel-card"><div class="reel-card-head"><div class="reel-card-author" onclick="openUserProfile('${escAttr(p.authorId)}')"><div class="reel-mini-avatar">${esc(authorHandle[0]?.toUpperCase() || "U")}</div><div><div style="font-size:13px;font-weight:700;">@${esc(authorHandle)}</div><div style="font-size:11px;color:var(--muted);">Feed Post</div></div></div></div>${mediaHtml}<div class="reel-footer-row"><div class="reel-engagement-row"><button class="reel-eng-btn ${isLiked ? "liked" : ""}" onclick="togglePostLike('${escAttr(p.id)}')">${isLiked ? "❤️" : "🤍"} ${likes.length}</button></div><button class="reel-eng-btn ${isSaved ? "saved" : ""}" onclick="toggleSavePost('${escAttr(p.id)}')">${isSaved ? "🔖 Saved" : "📑 Save"}</button></div><div style="font-size:14px;line-height:1.35;"><strong style="cursor:pointer;margin-right:6px;" onclick="openUserProfile('${escAttr(p.authorId)}')">@${esc(authorHandle)}</strong><span>${esc(p.title)}</span></div>${tags.length ? `<div class="tags-wrap">${tags.map(t => `<span class="tag-pill" onclick="applyTagSearch('${escAttr(t)}')">${esc(t)}</span>`).join("")}</div>` : ""}</div>`;
+    }
+
     function renderReelsScrollFeed(reels) {
-      if (!reels.length) return `<div style="color:var(--muted);font-size:13px;">No reels yet. Tap + Upload Reel to post your first reel with hashtags.</div>`;
+      const combined = [...state.posts.map(p => ({ ...p, __isPost: true })), ...reels.map(r => ({ ...r, __isPost: false }))];
+      if (!combined.length) return `<div style="color:var(--muted);font-size:13px;">No posts or reels yet. Tap + to create one!</div>`;
       const chunks = []; let adIdx = 0;
-      reels.forEach((r, idx) => { chunks.push(renderReelCard(r)); if ((idx + 1) % 2 === 0 && idx < reels.length - 1) { chunks.push(renderAdCard(FEED_ADS[adIdx % FEED_ADS.length])); adIdx++; } });
-      if (reels.length === 1) chunks.push(renderAdCard(FEED_ADS[0]));
+      combined.forEach((item, idx) => {
+        chunks.push(item.__isPost ? renderPostCard(item) : renderReelCard(item));
+        if ((idx + 1) % 2 === 0 && idx < combined.length - 1) { chunks.push(renderAdCard(FEED_ADS[adIdx % FEED_ADS.length])); adIdx++; }
+      });
+      if (combined.length === 1) chunks.push(renderAdCard(FEED_ADS[0]));
       return `<div class="reels-grid">${chunks.join("")}</div>`;
     }
 
     function renderReelCard(r) {
-      const currentUser = me(), likes = normalizeUniqueIds(r.likes), comments = Array.isArray(r.comments) ? r.comments : [], isLiked = currentUser ? likes.includes(currentUser.id) : false, tags = Array.isArray(r.hashtags) ? r.hashtags : [], authorHandle = r.username || r.author || "user", iFollowAuthor = currentUser ? normalizeUniqueIds(currentUser.followingList).includes(r.authorId) : false, isOwnReel = currentUser ? r.authorId === currentUser.id : true;
+      const currentUser = me(), likes = normalizeUniqueIds(r.likes), comments = Array.isArray(r.comments) ? r.comments : [], isLiked = currentUser ? likes.includes(currentUser.id) : false, isSaved = currentUser ? normalizeUniqueIds(currentUser.savedReels).includes(r.id) : false, tags = Array.isArray(r.hashtags) ? r.hashtags : [], authorHandle = r.username || r.author || "user", iFollowAuthor = currentUser ? normalizeUniqueIds(currentUser.followingList).includes(r.authorId) : false, isOwnReel = currentUser ? r.authorId === currentUser.id : true;
       const mediaHtml = r.kind === "video" && r.mediaSrc ? `<video class="reel-media" src="${escAttr(r.mediaSrc)}" controls playsinline></video>` : (r.mediaSrc ? `<img class="reel-media" src="${escAttr(r.mediaSrc)}" alt="reel media" />` : `<div class="reel-media">🎬</div>`);
-      return `<div class="reel-card"><div class="reel-card-head"><div class="reel-card-author" onclick="openUserProfile('${escAttr(r.authorId)}')"><div class="reel-mini-avatar">${esc(authorHandle[0]?.toUpperCase() || "U")}</div><div><div style="font-size:13px;font-weight:700;">@${esc(authorHandle)}</div><div style="font-size:11px;color:var(--muted);">Suggested for you</div></div></div>${!isOwnReel ? `<button class="${iFollowAuthor ? "secondary-pill-btn" : "action-pill-btn"}" onclick="toggleFollowUser('${escAttr(r.authorId)}')">${iFollowAuthor ? "Following" : "Follow"}</button>` : ""}</div>${mediaHtml}<div class="reel-footer-row"><div class="reel-engagement-row"><button class="reel-eng-btn ${isLiked ? "liked" : ""}" onclick="toggleReelLike('${escAttr(r.id)}')">${isLiked ? "❤️" : "🤍"} ${likes.length}</button><button class="reel-eng-btn" onclick="openReelCommentsModal('${escAttr(r.id)}')">💬 ${comments.length}</button></div><button class="reel-share-btn" onclick="openReelShareModal('${escAttr(r.id)}')">📤 Share</button></div><div style="font-size:14px;line-height:1.35;"><strong style="cursor:pointer;margin-right:6px;" onclick="openUserProfile('${escAttr(r.authorId)}')">@${esc(authorHandle)}</strong><span>${esc(r.title)}</span></div>${tags.length ? `<div class="tags-wrap">${tags.map(t => `<span class="tag-pill" onclick="applyTagSearch('${escAttr(t)}')">${esc(t)}</span>`).join("")}</div>` : ""}</div>`;
+      return `<div class="reel-card"><div class="reel-card-head"><div class="reel-card-author" onclick="openUserProfile('${escAttr(r.authorId)}')"><div class="reel-mini-avatar">${esc(authorHandle[0]?.toUpperCase() || "U")}</div><div><div style="font-size:13px;font-weight:700;">@${esc(authorHandle)}</div><div style="font-size:11px;color:var(--muted);">Suggested for you</div></div></div>${!isOwnReel ? `<button class="${iFollowAuthor ? "secondary-pill-btn" : "action-pill-btn"}" onclick="toggleFollowUser('${escAttr(r.authorId)}')">${iFollowAuthor ? "Following" : "Follow"}</button>` : ""}</div>${mediaHtml}<div class="reel-footer-row"><div class="reel-engagement-row"><button class="reel-eng-btn ${isLiked ? "liked" : ""}" onclick="toggleReelLike('${escAttr(r.id)}')">${isLiked ? "❤️" : "🤍"} ${likes.length}</button><button class="reel-eng-btn" onclick="openReelCommentsModal('${escAttr(r.id)}')">💬 ${comments.length}</button><button class="reel-eng-btn ${isSaved ? "saved" : ""}" onclick="toggleSaveReel('${escAttr(r.id)}')">${isSaved ? "🔖" : "📑"}</button></div><button class="reel-share-btn" onclick="openReelShareModal('${escAttr(r.id)}')">📤 Share</button></div><div style="font-size:14px;line-height:1.35;"><strong style="cursor:pointer;margin-right:6px;" onclick="openUserProfile('${escAttr(r.authorId)}')">@${esc(authorHandle)}</strong><span>${esc(r.title)}</span></div>${tags.length ? `<div class="tags-wrap">${tags.map(t => `<span class="tag-pill" onclick="applyTagSearch('${escAttr(t)}')">${esc(t)}</span>`).join("")}</div>` : ""}</div>`;
     }
 
     function render() {
@@ -1900,20 +2217,31 @@
       document.getElementById("mainShell").style.display = user ? "flex" : "none";
       if (!user) return;
 
-      document.getElementById("notifDot").style.display = Array.isArray(user.notifications) && user.notifications.length > 0 ? "block" : "none";
+      const hasNotifs = (Array.isArray(user.notifications) && user.notifications.length > 0) || (Array.isArray(user.followRequests) && user.followRequests.length > 0);
+      document.getElementById("notifDot").style.display = hasNotifs ? "block" : "none";
       ["navReels","navSearch","navChats","navProfile"].forEach(id => document.getElementById(id).classList.toggle("active", id === "nav" + state.activeTab[0].toUpperCase() + state.activeTab.slice(1)));
 
       const content = document.getElementById("mainContent");
       if (state.activeTab === "profile") {
-        const followingCount = normalizeUniqueIds(user.followingList).length, followersCount = normalizeUniqueIds(user.followersList).length, myReels = state.reels.filter(r => r.authorId === user.id);
-        content.innerHTML = `<div class="profile-wrap"><div class="profile-top"><div class="pfp-circle-wrap"><div class="pfp-circle">${user.pfp ? `<img src="${escAttr(user.pfp)}" />` : esc(user.name[0]?.toUpperCase() || "U")}</div><div class="cam-badge" onclick="openEditProfile()">📷</div></div><div class="stats-row"><div class="stat-box"><strong>${myReels.length}</strong><span>reels</span></div><div class="stat-box" onclick="openFollowListModal('${escAttr(user.id)}', 'followers')"><strong>${followersCount}</strong><span>followers</span></div><div class="stat-box" onclick="openFollowListModal('${escAttr(user.id)}', 'following')"><strong>${followingCount}</strong><span>following</span></div></div><button class="pill-btn" onclick="openProfileSettingsModal()">⚙️ Settings</button></div><div class="bio-block"><div class="bio-name">${esc(user.name)} <span class="bio-handle" onclick="openUserProfile('${escAttr(user.id)}')">@${esc(user.username)}</span></div><div class="bio-text">${renderBioWithMentions(user.bio || "")}</div><div class="meta-chips"><span class="meta-chip">⚧ ${esc(user.gender)}</span><span class="meta-chip">🎂 ${getAge(user.dob)} yrs</span><span class="meta-chip">📅 ${esc(user.dob)}</span></div></div><div class="profile-btns"><button class="btn-edit" onclick="openEditProfile()">Edit Profile & PFP</button><button class="btn-logout" onclick="logoutAccount()">↪ Log Out</button></div><button class="btn-logout" onclick="openDeleteAccountModal()">🗑️ Delete Account</button><div class="inbox-top"><h3 style="font-size:15px;">Your Reels</h3><button class="action-pill-btn" onclick="openUploadReelModal()">+ Upload Reel</button></div><div class="reels-grid">${myReels.length ? myReels.map(renderReelCard).join("") : `<div style="color:var(--muted);font-size:13px;">No reels uploaded yet.</div>`}</div></div>`;
+        const followingCount = normalizeUniqueIds(user.followingList).length, followersCount = normalizeUniqueIds(user.followersList).length;
+        const myReels = state.reels.filter(r => r.authorId === user.id), myPosts = state.posts.filter(p => p.authorId === user.id);
+        const savedReelsList = state.reels.filter(r => normalizeUniqueIds(user.savedReels).includes(r.id));
+        const savedPostsList = state.posts.filter(p => normalizeUniqueIds(user.savedPosts).includes(p.id));
+        const highlightsHtml = (user.highlights || []).length ? `<div class="highlights-row">${(user.highlights || []).map(h => `<div class="highlight-chip" onclick="openHighlightView('${escAttr(user.id)}', '${escAttr(h.id)}')"><div class="highlight-circle">${h.cover ? `<img src="${escAttr(h.cover)}" />` : "📌"}</div><span class="story-label">${esc(h.title)}</span></div>`).join("")}</div>` : "";
+
+        let tabGridHtml = "";
+        if (profileTab === "posts") tabGridHtml = myPosts.length ? myPosts.map(renderPostCard).join("") : `<div style="color:var(--muted);font-size:13px;">No feed posts yet. Tap + to create a post.</div>`;
+        else if (profileTab === "reels") tabGridHtml = myReels.length ? myReels.map(renderReelCard).join("") : `<div style="color:var(--muted);font-size:13px;">No reels uploaded yet.</div>`;
+        else tabGridHtml = [...savedPostsList.map(renderPostCard), ...savedReelsList.map(renderReelCard)].join("") || `<div style="color:var(--muted);font-size:13px;">No saved posts or reels yet.</div>`;
+
+        content.innerHTML = `<div class="profile-wrap"><div class="profile-top"><div class="pfp-circle-wrap"><div class="pfp-circle">${user.pfp ? `<img src="${escAttr(user.pfp)}" />` : esc(user.name[0]?.toUpperCase() || "U")}</div><div class="cam-badge" onclick="openEditProfile()">📷</div></div><div class="stats-row"><div class="stat-box"><strong>${myPosts.length + myReels.length}</strong><span>posts</span></div><div class="stat-box" onclick="openFollowListModal('${escAttr(user.id)}', 'followers')"><strong>${followersCount}</strong><span>followers</span></div><div class="stat-box" onclick="openFollowListModal('${escAttr(user.id)}', 'following')"><strong>${followingCount}</strong><span>following</span></div></div><button class="pill-btn" onclick="openProfileSettingsModal()">⚙️ Settings</button></div><div class="bio-block"><div class="bio-name">${esc(user.name)} <span class="bio-handle" onclick="openUserProfile('${escAttr(user.id)}')">@${esc(user.username)}</span></div><div class="bio-text">${renderBioWithMentions(user.bio || "")}</div><div class="meta-chips"><span class="meta-chip">⚧ ${esc(user.gender)}</span>${user.isPrivate ? `<span class="meta-chip">🔒 Private</span>` : `<span class="meta-chip">🌐 Public</span>`}<span class="meta-chip">🎂 ${getAge(user.dob)} yrs</span><span class="meta-chip">📅 ${esc(user.dob)}</span></div></div>${highlightsHtml}<div class="profile-btns"><button class="btn-edit" onclick="openEditProfile()">Edit Profile & PFP</button><button class="btn-logout" onclick="logoutAccount()">↪ Log Out</button></div><button class="btn-logout" onclick="openDeleteAccountModal()">🗑️ Delete Account</button><div class="profile-subtabs"><button type="button" class="${profileTab === "posts" ? "active" : ""}" onclick="switchProfileTab('posts')">Posts (${myPosts.length})</button><button type="button" class="${profileTab === "reels" ? "active" : ""}" onclick="switchProfileTab('reels')">Reels (${myReels.length})</button><button type="button" class="${profileTab === "saved" ? "active" : ""}" onclick="switchProfileTab('saved')">Saved (${savedPostsList.length + savedReelsList.length})</button></div><div class="reels-grid">${tabGridHtml}</div></div>`;
       } else if (state.activeTab === "chats") {
         const visibleChats = state.chats.filter(c => c.type === "dm" || (c.members || []).includes(user.id));
-        content.innerHTML = `<div class="inbox-wrap"><div class="inbox-top"><h2>Messages & Groups</h2><div style="display:flex;gap:6px;"><button class="secondary-pill-btn" onclick="openNewDmModal()">+ New DM</button><button class="action-pill-btn" onclick="openCreateGroupModal()">+ New Group</button></div></div>${renderOnlineUsersStrip(user)}<div style="display:flex;gap:6px;"><input type="text" class="search-box" id="gcJoinInput" placeholder="Paste GC invite link or code to join..." onkeydown="if(event.key==='Enter') joinGroupByInviteInput()" /><button type="button" class="pill-btn" onclick="joinGroupByInviteInput()">Join</button></div>${visibleChats.length ? visibleChats.map(c => { const peerId = c.type === "dm" ? c.members.find(id => id !== user.id) : null, peer = peerId ? state.users.find(u => u.id === peerId) : null, rowTitle = peer ? displayNameForUser(peer) : c.title, mut = peerId ? isMutual(user, peerId) : false, pInfo = peer ? getPresenceInfo(peer) : null, visibleMsgs = c.messages.filter(m => !(m.hiddenFor || []).includes(user.id)), last = visibleMsgs[visibleMsgs.length - 1]; const lastPreview = last?.text || (last?.type === "story_mention" ? `Mentioned by @${last.storyMentionData?.fromUsername || "user"}` : last?.type === "reel" ? `🎬 Reel: ${last.reelData?.title || ""}` : last?.type === "sticker" ? "Sticker" : last?.type === "photo" ? "Photo" : "Tap to open"); const subLineHtml = c.type === "dm" && pInfo ? `<span class="${pInfo.isNow ? "status-active-now" : ""}">${esc(pInfo.text)}</span> • ${esc(lastPreview)}` : esc(lastPreview); const avatarHtml = c.type === "group" ? (c.pfp ? `<img src="${escAttr(c.pfp)}" alt="gc pfp" />` : "👥") : (peer?.pfp ? `<img src="${escAttr(peer.pfp)}" alt="pfp" />` : esc(rowTitle.slice(0,2).toUpperCase())); return `<div class="chat-row-item" onclick="openFullChat('${escAttr(c.id)}')"><div class="chat-row-left"><div class="row-avatar" onclick="${peerId ? `event.stopPropagation(); openUserProfile('${escAttr(peerId)}')` : ""}">${avatarHtml}</div><div><div class="row-title">${esc(rowTitle)}</div><div class="row-sub">${subLineHtml}</div></div></div>${c.type === "dm" ? `<span class="${mut ? "mutual-badge" : "not-mutual-badge"}">${mut ? "Mutual" : "Not Mutual"}</span>` : `<span class="mutual-badge">Group • ${(c.members || []).length}</span>`}</div>`; }).join("") : `<div style="color:var(--muted);font-size:13px;">No chats yet. Tap + New DM or + New Group.</div>`}</div>`;
+        content.innerHTML = `<div class="inbox-wrap"><div class="inbox-top"><h2>Messages & Groups</h2><div style="display:flex;gap:6px;"><button class="secondary-pill-btn" onclick="openNewDmModal()">+ New DM</button><button class="action-pill-btn" onclick="openCreateGroupModal()">+ New Group</button></div></div>${renderOnlineUsersStrip(user)}<div style="display:flex;gap:6px;"><input type="text" class="search-box" id="gcJoinInput" placeholder="Paste GC invite link or code to join..." onkeydown="if(event.key==='Enter') joinGroupByInviteInput()" /><button type="button" class="pill-btn" onclick="joinGroupByInviteInput()">Join</button></div>${visibleChats.length ? visibleChats.map(c => { const peerId = c.type === "dm" ? c.members.find(id => id !== user.id) : null, peer = peerId ? state.users.find(u => u.id === peerId) : null, rowTitle = peer ? displayNameForUser(peer) : c.title, mut = peerId ? isMutual(user, peerId) : false, pInfo = peer ? getPresenceInfo(peer) : null, visibleMsgs = c.messages.filter(m => !(m.hiddenFor || []).includes(user.id)), last = visibleMsgs[visibleMsgs.length - 1]; const lastPreview = last?.text || (last?.type === "story_mention" ? `Mentioned by @${last.storyMentionData?.fromUsername || "user"}` : last?.type === "reel" ? `🎬 Reel: ${last.reelData?.title || ""}` : last?.type === "audio" ? "🎙️ Voice Note" : last?.type === "sticker" ? "Sticker" : last?.type === "photo" ? "Photo" : "Tap to open"); const subLineHtml = c.type === "dm" && pInfo ? `<span class="${pInfo.isNow ? "status-active-now" : ""}">${esc(pInfo.text)}</span> • ${esc(lastPreview)}` : esc(lastPreview); const avatarHtml = c.type === "group" ? (c.pfp ? `<img src="${escAttr(c.pfp)}" alt="gc pfp" />` : "👥") : (peer?.pfp ? `<img src="${escAttr(peer.pfp)}" alt="pfp" />` : esc(rowTitle.slice(0,2).toUpperCase())); return `<div class="chat-row-item" onclick="openFullChat('${escAttr(c.id)}')"><div class="chat-row-left"><div class="row-avatar" onclick="${peerId ? `event.stopPropagation(); openUserProfile('${escAttr(peerId)}')` : ""}">${avatarHtml}</div><div><div class="row-title">${esc(rowTitle)}</div><div class="row-sub">${subLineHtml}</div></div></div>${c.type === "dm" ? `<span class="${mut ? "mutual-badge" : "not-mutual-badge"}">${mut ? "Mutual" : "Not Mutual"}</span>` : `<span class="mutual-badge">Group • ${(c.members || []).length}</span>`}</div>`; }).join("") : `<div style="color:var(--muted);font-size:13px;">No chats yet. Tap + New DM or + New Group.</div>`}</div>`;
       } else if (state.activeTab === "search") {
-        content.innerHTML = `<div class="inbox-wrap"><h2>Search People & Edits</h2><input type="text" class="search-box" placeholder="Search anime edit, #hashtag, or @username..." value="${escAttr(searchQuery)}" oninput="onSearchInput(this.value)" /><div id="searchResultsArea">${getSearchResultsHtml(user)}</div></div>`;
+        content.innerHTML = `<div class="inbox-wrap"><h2>Explore & Search</h2><input type="text" class="search-box" placeholder="Search anime edit, #hashtag, or @username..." value="${escAttr(searchQuery)}" oninput="onSearchInput(this.value)" /><div id="searchResultsArea">${getSearchResultsHtml(user)}</div></div>`;
       } else {
-        content.innerHTML = `${renderStoriesStrip(user)}${renderSuggestedSection(user)}<div class="inbox-wrap"><div class="inbox-top"><h2>Reels Feed</h2><button class="action-pill-btn" onclick="openUploadReelModal()">+ Upload Reel</button></div>${renderReelsScrollFeed(state.reels)}</div>`;
+        content.innerHTML = `${renderStoriesStrip(user)}${renderSuggestedSection(user)}<div class="inbox-wrap"><div class="inbox-top"><h2>Feed & Reels</h2><button class="action-pill-btn" onclick="openCreateMenuModal()">+ Create</button></div>${renderReelsScrollFeed(state.reels)}</div>`;
       }
     }
 
