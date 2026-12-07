@@ -214,6 +214,33 @@
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
 
+    /* ONLINE USERS STRIP IN MESSAGES (NO NOTES) */
+    .online-strip {
+      display: flex; gap: 14px; padding: 8px 4px 10px; overflow-x: auto;
+      border-bottom: 1px solid var(--border); scrollbar-width: none;
+    }
+    .online-strip::-webkit-scrollbar { display: none; }
+    .online-user-item {
+      width: 72px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer;
+    }
+    .online-pfp-box { position: relative; width: 58px; height: 58px; }
+    .online-pfp-circle {
+      width: 58px; height: 58px; border-radius: 50%; background: var(--card);
+      border: 2px solid #22c55e; display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 18px; color: var(--accent); overflow: hidden;
+    }
+    .online-pfp-circle img { width: 100%; height: 100%; object-fit: cover; }
+    .online-green-tick {
+      position: absolute; right: -1px; bottom: -1px; width: 19px; height: 19px;
+      border-radius: 50%; background: #22c55e; color: #052e16; font-size: 11px; font-weight: 900;
+      display: flex; align-items: center; justify-content: center; border: 2px solid var(--bg);
+    }
+    .online-user-handle {
+      width: 74px; text-align: center; font-size: 11px; font-weight: 600; color: var(--text);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .status-active-now { color: #22c55e; font-weight: 700; }
+
     /* STORY EDITOR FULLSCREEN */
     .story-editor-screen {
       position: absolute; inset: 0; background: #140d10; z-index: 35;
@@ -441,13 +468,16 @@
       background: var(--surface); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 12px; cursor: pointer;
     }
     .stats-row { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; gap: 6px; }
+    .stat-box { cursor: pointer; border-radius: 8px; padding: 4px 2px; }
+    .stat-box:hover { background: var(--card); }
     .stat-box strong { display: block; font-size: 16px; }
     .stat-box span { font-size: 12px; color: var(--muted); }
 
     .bio-block { display: flex; flex-direction: column; gap: 6px; }
     .bio-name { font-size: 15px; font-weight: 700; }
     .bio-handle { color: var(--muted); font-weight: 400; font-size: 13px; margin-left: 4px; cursor: pointer; }
-    .bio-text { font-size: 13px; color: var(--muted); }
+    .bio-text { font-size: 13px; color: var(--text); line-height: 1.45; white-space: pre-wrap; word-break: break-word; }
+    .bio-mention-link { color: var(--accent); font-weight: 600; cursor: pointer; text-decoration: none; }
     .meta-chips { display: flex; flex-wrap: wrap; gap: 8px; }
     .meta-chip { background: var(--card); border: 1px solid var(--border); padding: 4px 10px; border-radius: 8px; font-size: 12px; color: var(--muted); }
 
@@ -810,6 +840,11 @@
       <div class="ig-notif-body" id="igNotifBody"></div>
     </div>
 
+    <!-- FOLLOWERS / FOLLOWING LIST MODAL -->
+    <div class="modal-bg" id="followListModal" onclick="closeModal(event)">
+      <div class="modal-sheet" id="followListSheet" onclick="event.stopPropagation()"></div>
+    </div>
+
     <!-- STORY EDITOR FULLSCREEN -->
     <div class="story-editor-screen" id="storyEditorScreen">
       <div class="se-topbar">
@@ -1116,7 +1151,7 @@
       <div class="modal-sheet" onclick="event.stopPropagation()">
         <h3>Edit Profile & PFP</h3>
         <input type="text" id="editName" placeholder="Display Name" />
-        <input type="text" id="editBio" placeholder="Bio" />
+        <input type="text" id="editBio" placeholder="Bio (e.g. pfp match with @user)" />
         <input type="file" id="editPfpFile" accept="image/*" onchange="onPfpPick(event)" />
         <input type="text" id="editPfpUrl" placeholder="Or paste PFP image URL" />
         <button class="primary-btn" onclick="saveProfileEdit()">Save Changes</button>
@@ -1221,6 +1256,8 @@
     let shareFilterQuery = "";
     let searchQuery = "";
     let viewedProfileId = null;
+    let followModalUserId = null;
+    let followModalTab = "followers";
     let pressTimer = null;
     let touchMoved = false;
     let suppressNextClick = false;
@@ -1268,7 +1305,53 @@
       }
     }
 
+    function touchUserPresence(user, isOnline = true) {
+      if (!user) return;
+      const now = Date.now();
+      user.isOnline = Boolean(isOnline);
+      user.lastSeen = now;
+    }
+
+    function getPresenceInfo(user) {
+      if (!user) return { text: "", isNow: false };
+      const now = Date.now();
+      const lastSeen = Number(user.lastSeen || 0);
+      if (user.isOnline && (!lastSeen || (now - lastSeen) <= 65000)) {
+        return { text: "Active now", isNow: true };
+      }
+      if (!lastSeen) {
+        return { text: "Active today", isNow: false };
+      }
+      const diffMs = Math.max(0, now - lastSeen);
+      const diffMins = Math.floor(diffMs / 60000);
+      if (diffMins < 1) {
+        return { text: "Active now", isNow: true };
+      }
+      if (diffMins < 30) {
+        return { text: `Active ${diffMins} min ago`, isNow: false };
+      }
+
+      const seenDate = new Date(lastSeen);
+      const todayStart = new Date();
+      todayStart.setHours(0, 0, 0, 0);
+      const yesterdayStart = new Date(todayStart.getTime() - 86400000);
+
+      if (seenDate.getTime() >= todayStart.getTime()) {
+        return { text: "Active today", isNow: false };
+      }
+      if (seenDate.getTime() >= yesterdayStart.getTime()) {
+        return { text: "Active yesterday", isNow: false };
+      }
+      const diffDays = Math.floor((todayStart.getTime() - seenDate.getTime()) / 86400000) + 1;
+      return { text: `Active ${diffDays}d ago`, isNow: false };
+    }
+
     async function save() {
+      const activeUser = me();
+      if (activeUser && document.visibilityState !== "hidden") {
+        touchUserPresence(activeUser, true);
+      }
+
       localStorage.setItem(CACHE_KEY, JSON.stringify({
         mode: state.mode,
         chatThemes: state.chatThemes,
@@ -1331,6 +1414,7 @@
       if (state.activeChatId) renderFullChat();
       if (viewedProfileId) renderFullProfile(viewedProfileId);
       if (document.getElementById("igNotifScreen").classList.contains("open")) renderNotificationsScreen();
+      if (document.getElementById("followListModal").classList.contains("show")) renderFollowListModal();
       if (document.getElementById("storyViewerScreen").classList.contains("open")) renderStoryViewerSlide();
       if (commentingReelId && document.getElementById("reelCommentsModal").classList.contains("show")) renderReelCommentsSheet();
       if (document.getElementById("yourActivityModal").classList.contains("show")) renderYourActivitySheet();
@@ -1344,6 +1428,106 @@
       if (!user) return "";
       const nickMap = state.nicknames?.[state.currentUserId] || {};
       return nickMap[user.id] || user.name;
+    }
+
+    function renderBioWithMentions(bioText) {
+      const raw = String(bioText || "");
+      if (!raw.trim()) return `<span style="color:var(--muted);">No bio yet.</span>`;
+      const parts = raw.split(/(@[a-zA-Z0-9_]{1,30})/g);
+      return parts.map(part => {
+        if (/^@[a-zA-Z0-9_]{1,30}$/.test(part)) {
+          const handle = part.slice(1).toLowerCase();
+          const matchedUser = state.users.find(u => (u.username || "").toLowerCase() === handle);
+          if (matchedUser) {
+            return `<span class="bio-mention-link" onclick="event.stopPropagation(); openUserFromMention('${escAttr(matchedUser.id)}')">${esc(part)}</span>`;
+          }
+        }
+        return esc(part);
+      }).join("");
+    }
+
+    window.openUserFromMention = (userId) => {
+      if (!userId) return;
+      document.querySelectorAll(".modal-bg").forEach(m => m.classList.remove("show"));
+      openUserProfile(userId);
+    };
+
+    window.openFollowListModal = (targetUserId, tab = "followers") => {
+      const targetUser = state.users.find(u => u.id === targetUserId);
+      if (!targetUser) return;
+      followModalUserId = targetUserId;
+      followModalTab = tab === "following" ? "following" : "followers";
+      renderFollowListModal();
+      document.getElementById("followListModal").classList.add("show");
+    };
+
+    window.switchFollowListTab = (tab) => {
+      followModalTab = tab === "following" ? "following" : "followers";
+      renderFollowListModal();
+    };
+
+    function renderFollowListModal() {
+      const current = me();
+      const target = state.users.find(u => u.id === followModalUserId);
+      const sheet = document.getElementById("followListSheet");
+      if (!current || !target || !sheet) return;
+
+      const rawIds = followModalTab === "following"
+        ? (target.followingList || [])
+        : (target.followersList || []);
+
+      const uniqueIds = Array.from(new Set(rawIds));
+      const people = uniqueIds.map(id => state.users.find(u => u.id === id)).filter(Boolean);
+
+      sheet.innerHTML = `
+        <div class="inbox-top">
+          <div>
+            <strong>@${esc(target.username)}</strong>
+            <div class="row-sub">${followModalTab === "following" ? "Following" : "Followers"} (${people.length})</div>
+          </div>
+          <button class="secondary-pill-btn" onclick="closeModal()">Close</button>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button type="button" class="${followModalTab === "followers" ? "primary-btn" : "btn-edit"}" onclick="switchFollowListTab('followers')">
+            Followers (${Array.from(new Set(target.followersList || [])).length})
+          </button>
+          <button type="button" class="${followModalTab === "following" ? "primary-btn" : "btn-edit"}" onclick="switchFollowListTab('following')">
+            Following (${Array.from(new Set(target.followingList || [])).length})
+          </button>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:8px;max-height:360px;overflow-y:auto;">
+          ${people.length ? people.map(p => {
+            const isSelf = p.id === current.id;
+            const iFollow = (current.followingList || []).includes(p.id);
+            const theyFollowMe = (p.followingList || []).includes(current.id);
+            const btnLabel = iFollow ? "Following" : (theyFollowMe ? "Follow Back" : "Follow");
+            return `
+              <div class="chat-row-item" onclick="closeModal(); openUserProfile('${escAttr(p.id)}')">
+                <div class="chat-row-left">
+                  <div class="row-avatar">
+                    ${p.pfp ? `<img src="${escAttr(p.pfp)}" alt="${escAttr(p.username)}" />` : esc(displayNameForUser(p)[0]?.toUpperCase() || "U")}
+                  </div>
+                  <div>
+                    <div class="row-title">${esc(displayNameForUser(p))}</div>
+                    <div class="row-sub">@${esc(p.username)}</div>
+                  </div>
+                </div>
+                ${!isSelf ? `
+                  <button type="button" class="${iFollow ? "secondary-pill-btn" : "action-pill-btn"}" onclick="event.stopPropagation(); toggleFollowUser('${escAttr(p.id)}')">
+                    ${btnLabel}
+                  </button>
+                ` : `<span class="handle-pill">You</span>`}
+              </div>
+            `;
+          }).join("") : `
+            <div style="color:var(--muted);font-size:13px;padding:12px 2px;">
+              No ${followModalTab === "following" ? "following users" : "followers"} yet.
+            </div>
+          `}
+        </div>
+      `;
     }
 
     function isMutual(userA, userBId) {
@@ -2874,11 +3058,12 @@
           <button class="btn-logout" onclick="deleteCurrentChat()">🗑️ Delete Chat</button>
         `;
       } else {
+        const peerPresence = peer ? getPresenceInfo(peer) : null;
         document.getElementById("chatInfoSheet").innerHTML = `
           <div style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:6px 0;">
             <div class="pfp-circle">${peer?.pfp ? `<img src="${escAttr(peer.pfp)}" />` : esc(chat.title[0]?.toUpperCase() || "C")}</div>
             <div style="font-size:17px;font-weight:700;">${esc(chat.title)}</div>
-            ${peer ? `<span class="handle-pill" style="cursor:pointer;" onclick="closeModal(); openUserProfile('${peer.id}')">@${esc(peer.username)} • Theme: ${esc(activeChatTheme)}</span>` : ""}
+            ${peer ? `<span class="handle-pill" style="cursor:pointer;" onclick="closeModal(); openUserProfile('${peer.id}')">@${esc(peer.username)} • ${esc(peerPresence?.text || "")} • Theme: ${esc(activeChatTheme)}</span>` : ""}
           </div>
 
           <div class="quick-actions-grid">
@@ -3013,8 +3198,8 @@
       const isBlocked = (state.blockedUsers || []).includes(target.id);
       const mut = isMutual(current, target.id);
       const userReels = state.reels.filter(r => r.authorId === target.id);
-      const followersCount = (target.followersList || []).length;
-      const followingCount = (target.followingList || []).length;
+      const followersCount = Array.from(new Set(target.followersList || [])).length;
+      const followingCount = Array.from(new Set(target.followingList || [])).length;
       const followBtnLabel = iFollow ? "Following" : (theyFollowMe ? "Follow Back" : "Follow");
 
       document.getElementById("fpBody").innerHTML = `
@@ -3024,13 +3209,13 @@
           </div>
           <div class="stats-row">
             <div class="stat-box"><strong>${userReels.length}</strong><span>reels</span></div>
-            <div class="stat-box"><strong>${followersCount}</strong><span>followers</span></div>
-            <div class="stat-box"><strong>${followingCount}</strong><span>following</span></div>
+            <div class="stat-box" onclick="openFollowListModal('${escAttr(target.id)}', 'followers')"><strong>${followersCount}</strong><span>followers</span></div>
+            <div class="stat-box" onclick="openFollowListModal('${escAttr(target.id)}', 'following')"><strong>${followingCount}</strong><span>following</span></div>
           </div>
         </div>
         <div class="bio-block">
           <div class="bio-name">${esc(displayNameForUser(target))}</div>
-          <div class="bio-text">${esc(target.bio || "No bio yet.")}</div>
+          <div class="bio-text">${renderBioWithMentions(target.bio || "")}</div>
           <span class="handle-pill">@${esc(target.username)}</span>
           <div class="meta-chips">
             <span class="meta-chip">⚧ ${esc(target.gender)}</span>
@@ -3313,7 +3498,8 @@
 
       const u = {
         id: "u_" + Date.now(), name, username, gmail, password, gender: selectedGender, dob,
-        bio: "", pfp: "", followingList: [], followersList: [], notifications: []
+        bio: "", pfp: "", followingList: [], followersList: [], notifications: [],
+        isOnline: true, lastSeen: Date.now()
       };
       state.users.push(u);
       setDeviceSessionUser(u.id);
@@ -3335,6 +3521,7 @@
         return;
       }
       setDeviceSessionUser(found.id);
+      touchUserPresence(found, true);
       errEl.textContent = "";
       document.getElementById("loginForm").reset();
       render();
@@ -3343,6 +3530,11 @@
     };
 
     window.logoutAccount = async () => {
+      const current = me();
+      if (current) {
+        current.isOnline = false;
+        current.lastSeen = Date.now();
+      }
       setDeviceSessionUser(null);
       state.activeChatId = null;
       closeFullProfile();
@@ -3382,7 +3574,8 @@
 
       render();
       if (state.activeChatId) renderFullChat();
-      if (viewedProfileId === targetId) renderFullProfile(targetId);
+      if (viewedProfileId) renderFullProfile(viewedProfileId);
+      if (document.getElementById("followListModal").classList.contains("show")) renderFollowListModal();
       if (document.getElementById("igNotifScreen").classList.contains("open")) renderNotificationsScreen();
       await save();
     };
@@ -3428,9 +3621,21 @@
 
       document.getElementById("fcTitle").textContent = titleText;
       const memberCount = (chat.members || []).length;
-      document.getElementById("fcSub").textContent = chat.type === "group"
-        ? `Group • ${memberCount} ${memberCount === 1 ? "Member" : "Members"} • Tap Info`
-        : (peer ? `@${peer.username} • Tap for profile` : "Tap for profile");
+      const subEl = document.getElementById("fcSub");
+      if (chat.type === "group") {
+        subEl.className = "";
+        subEl.style.cssText = "font-size:11px;color:var(--muted);";
+        subEl.textContent = `Group • ${memberCount} ${memberCount === 1 ? "Member" : "Members"} • Tap Info`;
+      } else if (peer) {
+        const pInfo = getPresenceInfo(peer);
+        subEl.className = pInfo.isNow ? "status-active-now" : "";
+        subEl.style.cssText = pInfo.isNow ? "font-size:11px;" : "font-size:11px;color:var(--muted);";
+        subEl.textContent = `@${peer.username} • ${pInfo.text}`;
+      } else {
+        subEl.className = "";
+        subEl.style.cssText = "font-size:11px;color:var(--muted);";
+        subEl.textContent = "Tap for profile";
+      }
       document.getElementById("fcPollBtn").style.display = chat.type === "group" ? "inline-block" : "none";
 
       const badge = document.getElementById("fcMutualBadge");
@@ -3795,7 +4000,8 @@
       document.getElementById("dmUserList").innerHTML = others.length
         ? others.map(u => {
           const mut = isMutual(user, u.id);
-          return `<button class="btn-edit" onclick="startDmWith('${u.id}')">💬 ${esc(displayNameForUser(u))} (@${esc(u.username)}) ${mut ? "• Mutual" : "• Not Mutual"}</button>`;
+          const pInfo = getPresenceInfo(u);
+          return `<button class="btn-edit" onclick="startDmWith('${u.id}')">💬 ${esc(displayNameForUser(u))} (@${esc(u.username)}) • ${esc(pInfo.text)} ${mut ? "• Mutual" : "• Not Mutual"}</button>`;
         }).join("")
         : `<div style="color:var(--muted);font-size:13px;">No other users found.</div>`;
       document.getElementById("newDmModal").classList.add("show");
@@ -3969,8 +4175,30 @@
     function esc(s) { return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
     function escAttr(s) { return String(s).replace(/"/g,"&quot;"); }
 
+    function renderOnlineUsersStrip(currentUser) {
+      const onlineUsers = state.users.filter(u => u.id !== currentUser.id && getPresenceInfo(u).isNow);
+      if (!onlineUsers.length) return "";
+
+      return `
+        <div class="online-strip">
+          ${onlineUsers.map(u => `
+            <div class="online-user-item" onclick="startDmWith('${escAttr(u.id)}')">
+              <div class="online-pfp-box">
+                <div class="online-pfp-circle">
+                  ${u.pfp ? `<img src="${escAttr(u.pfp)}" alt="${escAttr(u.username)}" />` : esc(displayNameForUser(u)[0]?.toUpperCase() || "U")}
+                </div>
+                <span class="online-green-tick">✓</span>
+              </div>
+              <div class="online-user-handle">@${esc(u.username)}</div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
     function renderStoriesStrip(currentUser) {
-      const otherUsers = state.users.filter(u => u.id !== currentUser.id);
+      const followedIds = new Set(currentUser.followingList || []);
+      const followedUsers = state.users.filter(u => u.id !== currentUser.id && followedIds.has(u.id));
       const myHasStory = (state.stories || []).some(s => s.userId === currentUser.id && s.reelMedia);
 
       return `
@@ -3984,7 +4212,7 @@
             </div>
             <div class="story-label">Your story</div>
           </div>
-          ${otherUsers.map(u => {
+          ${followedUsers.map(u => {
             const userStories = (state.stories || []).filter(s => s.userId === u.id && s.reelMedia);
             const hasStory = userStories.length > 0;
             const isClose = hasStory && userStories[0].audience === "close";
@@ -4157,8 +4385,8 @@
 
       const content = document.getElementById("mainContent");
       if (state.activeTab === "profile") {
-        const followingCount = (user.followingList || []).length;
-        const followersCount = (user.followersList || []).length;
+        const followingCount = Array.from(new Set(user.followingList || [])).length;
+        const followersCount = Array.from(new Set(user.followersList || [])).length;
         const myReels = state.reels.filter(r => r.authorId === user.id);
         content.innerHTML = `
           <div class="profile-wrap">
@@ -4169,14 +4397,14 @@
               </div>
               <div class="stats-row">
                 <div class="stat-box"><strong>${myReels.length}</strong><span>reels</span></div>
-                <div class="stat-box"><strong>${followersCount}</strong><span>followers</span></div>
-                <div class="stat-box"><strong>${followingCount}</strong><span>following</span></div>
+                <div class="stat-box" onclick="openFollowListModal('${escAttr(user.id)}', 'followers')"><strong>${followersCount}</strong><span>followers</span></div>
+                <div class="stat-box" onclick="openFollowListModal('${escAttr(user.id)}', 'following')"><strong>${followingCount}</strong><span>following</span></div>
               </div>
               <button class="pill-btn" onclick="openProfileSettingsModal()">⚙️ Settings</button>
             </div>
             <div class="bio-block">
               <div class="bio-name">${esc(user.name)} <span class="bio-handle" onclick="openUserProfile('${user.id}')">@${esc(user.username)}</span></div>
-              <div class="bio-text">${esc(user.bio || "")}</div>
+              <div class="bio-text">${renderBioWithMentions(user.bio || "")}</div>
               <div class="meta-chips">
                 <span class="meta-chip">⚧ ${esc(user.gender)}</span>
                 <span class="meta-chip">🎂 ${getAge(user.dob)} yrs</span>
@@ -4208,6 +4436,7 @@
                 <button class="action-pill-btn" onclick="openCreateGroupModal()">+ New Group</button>
               </div>
             </div>
+            ${renderOnlineUsersStrip(user)}
             <div style="display:flex;gap:6px;">
               <input type="text" class="search-box" id="gcJoinInput" placeholder="Paste GC invite link or code to join..." onkeydown="if(event.key==='Enter') joinGroupByInviteInput()" />
               <button type="button" class="pill-btn" onclick="joinGroupByInviteInput()">Join</button>
@@ -4217,9 +4446,13 @@
               const peer = peerId ? state.users.find(u => u.id === peerId) : null;
               const rowTitle = peer ? displayNameForUser(peer) : c.title;
               const mut = peerId ? isMutual(user, peerId) : false;
+              const pInfo = peer ? getPresenceInfo(peer) : null;
               const visibleMsgs = c.messages.filter(m => !(m.hiddenFor || []).includes(user.id));
               const last = visibleMsgs[visibleMsgs.length - 1];
-              const previewText = last?.text || (last?.type === "story_mention" ? `Mentioned by @${last.storyMentionData?.fromUsername || "user"}` : last?.type === "reel" ? `🎬 Reel: ${last.reelData?.title || ""}` : last?.type === "sticker" ? "Sticker" : last?.type === "photo" ? "Photo" : "Tap to open");
+              const lastPreview = last?.text || (last?.type === "story_mention" ? `Mentioned by @${last.storyMentionData?.fromUsername || "user"}` : last?.type === "reel" ? `🎬 Reel: ${last.reelData?.title || ""}` : last?.type === "sticker" ? "Sticker" : last?.type === "photo" ? "Photo" : "Tap to open");
+              const subLineHtml = c.type === "dm" && pInfo
+                ? `<span class="${pInfo.isNow ? "status-active-now" : ""}">${esc(pInfo.text)}</span> • ${esc(lastPreview)}`
+                : esc(lastPreview);
               const avatarHtml = c.type === "group"
                 ? (c.pfp ? `<img src="${escAttr(c.pfp)}" alt="gc pfp" />` : "👥")
                 : (peer?.pfp ? `<img src="${escAttr(peer.pfp)}" alt="pfp" />` : esc(rowTitle.slice(0,2).toUpperCase()));
@@ -4229,7 +4462,7 @@
                     <div class="row-avatar" onclick="${peerId ? `event.stopPropagation(); openUserProfile('${peerId}')` : ""}">${avatarHtml}</div>
                     <div>
                       <div class="row-title">${esc(rowTitle)}</div>
-                      <div class="row-sub">${esc(previewText)}</div>
+                      <div class="row-sub">${subLineHtml}</div>
                     </div>
                   </div>
                   ${c.type === "dm" ? `<span class="${mut ? "mutual-badge" : "not-mutual-badge"}">${mut ? "Mutual" : "Not Mutual"}</span>` : `<span class="mutual-badge">Group • ${(c.members || []).length}</span>`}
@@ -4269,7 +4502,48 @@
       }
     }
 
+    function startPresenceHeartbeat() {
+      const active = me();
+      if (active) {
+        touchUserPresence(active, document.visibilityState !== "hidden");
+        save();
+      }
+
+      setInterval(() => {
+        const current = me();
+        if (current && document.visibilityState !== "hidden") {
+          touchUserPresence(current, true);
+          save();
+        } else if (!hasOpenModal()) {
+          render();
+          if (state.activeChatId) renderFullChat();
+        }
+      }, 25000);
+
+      setInterval(() => {
+        if (!hasOpenModal()) {
+          render();
+          if (state.activeChatId) renderFullChat();
+        }
+      }, 60000);
+
+      document.addEventListener("visibilitychange", async () => {
+        const current = me();
+        if (!current) return;
+        if (document.visibilityState === "hidden") {
+          current.isOnline = false;
+          current.lastSeen = Date.now();
+        } else {
+          touchUserPresence(current, true);
+        }
+        render();
+        if (state.activeChatId) renderFullChat();
+        await save();
+      });
+    }
+
     render();
+    startPresenceHeartbeat();
     checkUrlGcInvite();
   </script>
 </body>
