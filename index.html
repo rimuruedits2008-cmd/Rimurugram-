@@ -240,10 +240,40 @@
       width: 100%; height: 145px; border-radius: 10px; object-fit: cover;
       background: var(--card); display: flex; align-items: center; justify-content: center;
     }
+    .reel-footer-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: auto; }
+    .reel-share-btn {
+      background: var(--card); border: 1px solid var(--border); color: var(--text);
+      padding: 5px 9px; border-radius: 8px; font-size: 11px; font-weight: 600; cursor: pointer;
+    }
     .tags-wrap { display: flex; flex-wrap: wrap; gap: 5px; }
     .tag-pill {
       background: var(--accent-soft); color: var(--accent); font-size: 11px; font-weight: 600;
       padding: 2px 7px; border-radius: 999px; cursor: pointer;
+    }
+
+    /* REEL SHARE SHEET (INSTA STYLE) */
+    .share-targets-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding: 6px 0; }
+    .share-target-item {
+      display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; cursor: pointer;
+    }
+    .share-avatar {
+      width: 62px; height: 62px; border-radius: 50%; background: var(--card); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px;
+      color: var(--accent); overflow: hidden;
+    }
+    .share-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .share-target-name {
+      font-size: 12px; font-weight: 600; max-width: 100%;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .share-bottom-row {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+      border-top: 1px solid var(--border); padding-top: 10px;
+    }
+    .share-action-tile {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px; display: flex; flex-direction: column; align-items: center; gap: 5px;
+      font-size: 12px; font-weight: 600; cursor: pointer;
     }
 
     /* INBOX / SEARCH PEOPLE & REELS */
@@ -305,8 +335,22 @@
 
     .msg-photo { max-width: 210px; max-height: 220px; border-radius: 10px; display: block; object-fit: cover; }
     .msg-sticker {
-      width: 118px; height: 118px; object-fit: contain; border-radius: 14px;
+      width: 124px; height: 124px; object-fit: contain; border-radius: 16px;
       background: rgba(255,255,255,0.06); border: 2px dashed var(--accent); padding: 6px; display: block;
+    }
+    .msg-reel-card {
+      width: 205px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 8px; display: flex; flex-direction: column; gap: 5px; color: var(--text);
+    }
+    .msg-reel-thumb { width: 100%; height: 115px; object-fit: cover; border-radius: 8px; background: var(--card); }
+
+    .draft-sticker-thumb {
+      width: 44px; height: 44px; object-fit: contain; border-radius: 8px;
+      border: 1px dashed var(--accent); background: var(--card);
+    }
+    .draft-photo-thumb {
+      width: 44px; height: 44px; object-fit: cover; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--card);
     }
 
     .reaction-chip {
@@ -487,6 +531,11 @@
       <div class="modal-sheet" id="storySheet" onclick="event.stopPropagation()"></div>
     </div>
 
+    <!-- REEL SHARE MODAL (INSTA STYLE) -->
+    <div class="modal-bg" id="reelShareModal" onclick="closeModal(event)">
+      <div class="modal-sheet" id="reelShareSheet" onclick="event.stopPropagation()"></div>
+    </div>
+
     <!-- FULL SCREEN USER PROFILE PAGE -->
     <div class="fullscreen-profile" id="fullProfileView">
       <div class="fp-header">
@@ -496,7 +545,7 @@
       <div class="fp-body" id="fpBody"></div>
     </div>
 
-    <!-- CHAT INFO / SETTINGS MODAL (MR. FOOL STYLE) -->
+    <!-- CHAT INFO / SETTINGS MODAL -->
     <div class="modal-bg" id="chatInfoModal" onclick="closeModal(event)">
       <div class="modal-sheet" id="chatInfoSheet" onclick="event.stopPropagation()"></div>
     </div>
@@ -527,9 +576,12 @@
       </div>
 
       <div class="media-draft-bar" id="mediaDraftBar">
-        <span id="mediaDraftLabel">Photo selected</span>
+        <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+          <img id="mediaDraftPreview" class="draft-photo-thumb" alt="preview" />
+          <span id="mediaDraftLabel">Photo selected</span>
+        </div>
         <div style="display:flex;gap:6px;">
-          <button class="pill-btn" onclick="convertDraftToSticker()">✨ Photo → Sticker</button>
+          <button class="pill-btn" id="convertStickerBtn" onclick="convertDraftToSticker()">✨ Photo → Sticker</button>
           <button class="icon-btn" onclick="clearMediaDraft()">✕</button>
         </div>
       </div>
@@ -666,7 +718,7 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
-    const docRef = doc(db, "rimurugram", "state_full_v14");
+    const docRef = doc(db, "rimurugram", "state_full_v16");
 
     const INIT_STATE = {
       theme: "midnight",
@@ -683,7 +735,7 @@
       chats: []
     };
 
-    let state = JSON.parse(localStorage.getItem("rimurugram_full_v14")) || structuredClone(INIT_STATE);
+    let state = JSON.parse(localStorage.getItem("rimurugram_full_v16")) || structuredClone(INIT_STATE);
     let selectedGender = "Male";
     let tempPfp = "";
     let tempReelData = { src: "", kind: "" };
@@ -691,6 +743,8 @@
     let selectedMemberIds = new Set();
     let replyDraft = null;
     let selectedMsgId = null;
+    let sharingReelId = null;
+    let shareFilterQuery = "";
     let searchQuery = "";
     let viewedProfileId = null;
     let pressTimer = null;
@@ -698,7 +752,7 @@
     let suppressNextClick = false;
 
     async function save() {
-      localStorage.setItem("rimurugram_full_v14", JSON.stringify(state));
+      localStorage.setItem("rimurugram_full_v16", JSON.stringify(state));
       try { await setDoc(docRef, state, { merge: true }); } catch {}
     }
 
@@ -716,7 +770,7 @@
             activeTab: keepTab,
             activeChatId: keepChat
           };
-          localStorage.setItem("rimurugram_full_v14", JSON.stringify(state));
+          localStorage.setItem("rimurugram_full_v16", JSON.stringify(state));
           render();
           if (state.activeChatId) renderFullChat();
           if (viewedProfileId) renderFullProfile(viewedProfileId);
@@ -761,6 +815,158 @@
         .filter(Boolean);
       return Array.from(new Set(tokens)).map(t => "#" + t);
     }
+
+    /* REEL SHARE SHEET (GROUPS, DMs & ADD TO STORY) */
+    window.openReelShareModal = (reelId) => {
+      sharingReelId = reelId;
+      shareFilterQuery = "";
+      renderReelShareSheet();
+      document.getElementById("reelShareModal").classList.add("show");
+    };
+
+    window.onShareFilterInput = (val) => {
+      shareFilterQuery = val.trim().toLowerCase();
+      renderReelShareSheet();
+    };
+
+    function renderReelShareSheet() {
+      const user = me();
+      const reel = state.reels.find(r => r.id === sharingReelId);
+      if (!user || !reel) return;
+
+      const targets = [];
+      state.chats.filter(c => c.type === "group").forEach(g => {
+        targets.push({
+          kind: "group",
+          id: g.id,
+          label: g.title,
+          sub: "Group",
+          pfp: ""
+        });
+      });
+
+      state.users.filter(u => u.id !== user.id).forEach(u => {
+        const existingDm = state.chats.find(c => c.type === "dm" && c.members.includes(user.id) && c.members.includes(u.id));
+        targets.push({
+          kind: "dm",
+          id: existingDm ? existingDm.id : "",
+          userId: u.id,
+          label: displayNameForUser(u),
+          sub: "@" + u.username,
+          pfp: u.pfp || ""
+        });
+      });
+
+      const q = shareFilterQuery.replace(/^@+/, "");
+      const filtered = targets.filter(t => !q || t.label.toLowerCase().includes(q) || t.sub.toLowerCase().includes(q));
+
+      document.getElementById("reelShareSheet").innerHTML = `
+        <div class="inbox-top">
+          <div>
+            <strong>Share Reel</strong>
+            <div class="row-sub">${esc(reel.title)}</div>
+          </div>
+          <button class="secondary-pill-btn" onclick="closeModal()">Close</button>
+        </div>
+        <input
+          type="text"
+          placeholder="Search groups or friends..."
+          value="${escAttr(shareFilterQuery)}"
+          oninput="onShareFilterInput(this.value)"
+        />
+        <div class="share-targets-grid">
+          ${filtered.length ? filtered.map(t => `
+            <div class="share-target-item" onclick="shareReelToTarget('${t.kind}', '${escAttr(t.id)}', '${escAttr(t.userId || "")}')">
+              <div class="share-avatar">
+                ${t.pfp ? `<img src="${escAttr(t.pfp)}" />` : (t.kind === "group" ? "👥" : esc(t.label[0]?.toUpperCase() || "U"))}
+              </div>
+              <div class="share-target-name">${esc(t.label)}</div>
+            </div>
+          `).join("") : `<div style="color:var(--muted);font-size:12px;grid-column:span 3;">No matching chats or friends.</div>`}
+        </div>
+        <div class="share-bottom-row">
+          <button class="share-action-tile" onclick="addReelToMyStory()">
+            <span>(+)</span>
+            <span>Add to story</span>
+          </button>
+          <button class="share-action-tile" onclick="copyReelShareText()">
+            <span>🔗</span>
+            <span>Copy caption</span>
+          </button>
+        </div>
+      `;
+    }
+
+    window.shareReelToTarget = async (kind, chatId, peerUserId) => {
+      const user = me();
+      const reel = state.reels.find(r => r.id === sharingReelId);
+      if (!user || !reel) return;
+
+      let targetChat = chatId ? state.chats.find(c => c.id === chatId) : null;
+      if (!targetChat && kind === "dm" && peerUserId) {
+        const peer = state.users.find(u => u.id === peerUserId);
+        if (!peer) return;
+        targetChat = {
+          id: "dm_" + Date.now(),
+          type: "dm",
+          title: peer.name,
+          members: [user.id, peer.id],
+          messages: []
+        };
+        state.chats.unshift(targetChat);
+      }
+      if (!targetChat) return;
+
+      targetChat.messages.push({
+        id: "reelmsg_" + Date.now(),
+        senderId: user.id,
+        senderName: user.name,
+        type: "reel",
+        text: reel.title,
+        reelData: {
+          id: reel.id,
+          title: reel.title,
+          author: reel.username || reel.author,
+          mediaSrc: reel.mediaSrc || "",
+          kind: reel.kind || "text",
+          hashtags: reel.hashtags || []
+        }
+      });
+
+      closeModal();
+      await save();
+      openFullChat(targetChat.id);
+    };
+
+    window.addReelToMyStory = async () => {
+      const user = me();
+      const reel = state.reels.find(r => r.id === sharingReelId);
+      if (!user || !reel) return;
+
+      state.stories = state.stories || [];
+      state.stories.unshift({
+        id: "st_reel_" + Date.now(),
+        userId: user.id,
+        username: user.username,
+        name: user.name,
+        pfp: user.pfp || "",
+        text: `🎬 Reel: ${reel.title} (@${reel.username || reel.author})`,
+        reelMedia: reel.mediaSrc || ""
+      });
+
+      closeModal();
+      state.activeTab = "reels";
+      await save();
+      render();
+    };
+
+    window.copyReelShareText = () => {
+      const reel = state.reels.find(r => r.id === sharingReelId);
+      if (!reel) return;
+      const summary = `${reel.title} ${(reel.hashtags || []).join(" ")}`.trim();
+      navigator.clipboard?.writeText(summary).catch(() => {});
+      alert("Reel caption copied!");
+    };
 
     /* PRESS & HOLD + CLICK SUPPORT ON MESSAGES */
     window.onBubbleTouchStart = (msgId) => {
@@ -876,7 +1082,8 @@
         username: user.username,
         name: user.name,
         pfp: user.pfp || "",
-        text: caption.trim()
+        text: caption.trim(),
+        reelMedia: ""
       });
       save().then(render);
     };
@@ -891,8 +1098,9 @@
           <strong style="cursor:pointer;" onclick="closeModal(); openUserProfile('${target.id}')">@${esc(target.username)} • ${esc(displayNameForUser(target))}</strong>
           <button class="secondary-pill-btn" onclick="closeModal()">Close</button>
         </div>
-        <div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:24px;text-align:center;font-size:16px;">
-          ${esc(story ? story.text : `No active story yet. Tap @${target.username} to view profile.`)}
+        <div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center;">
+          ${story?.reelMedia ? `<img src="${escAttr(story.reelMedia)}" style="width:100%;max-height:220px;object-fit:cover;border-radius:10px;" />` : ""}
+          <div style="font-size:15px;">${esc(story ? story.text : `No active story yet. Tap @${target.username} to view profile.`)}</div>
         </div>
         <button class="primary-btn" onclick="closeModal(); openUserProfile('${target.id}')">Open Full Profile</button>
       `;
@@ -1288,7 +1496,16 @@
         if (m.forwarded) body += `<div style="font-size:11px;opacity:.75;">↪ Forwarded</div>`;
         if (m.replyTo) body += `<div class="quote-box"><strong style="cursor:pointer;" onclick="event.stopPropagation(); openUserProfile('${m.replyTo.senderId || ""}')">${esc(m.replyTo.senderName)}</strong>: ${esc(m.replyTo.text)}</div>`;
 
-        if (m.type === "photo" && m.mediaSrc) {
+        if (m.type === "reel" && m.reelData) {
+          body += `
+            <div class="msg-reel-card">
+              ${m.reelData.mediaSrc ? `<img class="msg-reel-thumb" src="${escAttr(m.reelData.mediaSrc)}" />` : `<div class="msg-reel-thumb" style="display:flex;align-items:center;justify-content:center;">🎬</div>`}
+              <div style="font-size:11px;color:var(--accent);font-weight:700;">🎬 SHARED REEL</div>
+              <strong style="font-size:13px;">${esc(m.reelData.title)}</strong>
+              <span style="font-size:11px;color:var(--muted);">@${esc(m.reelData.author)}</span>
+            </div>
+          `;
+        } else if (m.type === "photo" && m.mediaSrc) {
           body += `<img class="msg-photo" src="${escAttr(m.mediaSrc)}" alt="photo" />`;
           if (m.text) body += `<div style="margin-top:5px;">${esc(m.text)}</div>`;
         } else if (m.type === "sticker" && m.mediaSrc) {
@@ -1399,9 +1616,18 @@
       const bar = document.getElementById("mediaDraftBar");
       if (!mediaDraft) { bar.classList.remove("show"); return; }
       bar.classList.add("show");
-      document.getElementById("mediaDraftLabel").textContent = mediaDraft.type === "sticker"
-        ? "✨ Sticker ready to send"
-        : "🖼️ Photo ready to send";
+      const preview = document.getElementById("mediaDraftPreview");
+      const convertBtn = document.getElementById("convertStickerBtn");
+      preview.src = mediaDraft.src;
+      if (mediaDraft.type === "sticker") {
+        preview.className = "draft-sticker-thumb";
+        convertBtn.style.display = "none";
+        document.getElementById("mediaDraftLabel").textContent = "✨ Sticker ready to send";
+      } else {
+        preview.className = "draft-photo-thumb";
+        convertBtn.style.display = "inline-block";
+        document.getElementById("mediaDraftLabel").textContent = "🖼️ Photo ready to send";
+      }
     }
 
     window.clearMediaDraft = () => {
@@ -1467,7 +1693,7 @@
       replyDraft = {
         senderId: msg.senderId,
         senderName: msg.senderName,
-        text: msg.text || (msg.type === "sticker" ? "Sticker" : msg.type === "photo" ? "Photo" : msg.poll?.q || "Message")
+        text: msg.text || (msg.type === "reel" ? `Reel: ${msg.reelData?.title || ""}` : msg.type === "sticker" ? "Sticker" : msg.type === "photo" ? "Photo" : msg.poll?.q || "Message")
       };
       document.getElementById("replyStripText").textContent = `Replying to ${replyDraft.senderName}: ${replyDraft.text}`;
       document.getElementById("replyStrip").classList.add("show");
@@ -1736,8 +1962,11 @@
         <div class="reel-card">
           ${mediaHtml}
           <strong style="font-size:13px;">${esc(r.title)}</strong>
-          <span style="font-size:11px;color:var(--accent);cursor:pointer;" onclick="openUserProfile('${r.authorId}')">@${esc(r.username || r.author)}</span>
           ${tags.length ? `<div class="tags-wrap">${tags.map(t => `<span class="tag-pill" onclick="applyTagSearch('${escAttr(t)}')">${esc(t)}</span>`).join("")}</div>` : ""}
+          <div class="reel-footer-row">
+            <span style="font-size:11px;color:var(--accent);cursor:pointer;" onclick="openUserProfile('${r.authorId}')">@${esc(r.username || r.author)}</span>
+            <button class="reel-share-btn" onclick="openReelShareModal('${r.id}')">📤 Share</button>
+          </div>
         </div>
       `;
     }
@@ -1827,13 +2056,14 @@
               const rowTitle = peer ? displayNameForUser(peer) : c.title;
               const mut = peerId ? isMutual(user, peerId) : false;
               const last = c.messages[c.messages.length - 1];
+              const previewText = last?.text || (last?.type === "reel" ? `🎬 Reel: ${last.reelData?.title || ""}` : last?.type === "sticker" ? "Sticker" : last?.type === "photo" ? "Photo" : "Tap to open");
               return `
                 <div class="chat-row-item" onclick="openFullChat('${c.id}')">
                   <div class="chat-row-left">
                     <div class="row-avatar" onclick="${peerId ? `event.stopPropagation(); openUserProfile('${peerId}')` : ""}">${c.type === "group" ? "👥" : esc(rowTitle.slice(0,2).toUpperCase())}</div>
                     <div>
                       <div class="row-title">${esc(rowTitle)}</div>
-                      <div class="row-sub">${esc(last?.text || (last?.type === "sticker" ? "Sticker" : last?.type === "photo" ? "Photo" : "Tap to open"))}</div>
+                      <div class="row-sub">${esc(previewText)}</div>
                     </div>
                   </div>
                   ${c.type === "dm" ? `<span class="${mut ? "mutual-badge" : "not-mutual-badge"}">${mut ? "Mutual" : "Not Mutual"}</span>` : `<span class="mutual-badge">Group</span>`}
