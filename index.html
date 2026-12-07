@@ -135,7 +135,7 @@
       border-radius: 50%; background: var(--accent);
     }
 
-    .main-content { flex: 1; overflow-y: auto; padding-bottom: 70px; }
+    .main-content { flex: 1; overflow-y: auto; padding-bottom: 70px; scroll-behavior: smooth; }
 
     .stories-strip {
       display: flex; gap: 12px; padding: 12px 14px; overflow-x: auto;
@@ -318,7 +318,7 @@
       display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: var(--accent); flex-shrink: 0;
     }
     .reel-media {
-      width: 100%; min-height: 380px; max-height: 520px; border-radius: 0; object-fit: cover;
+      width: 100%; min-height: 360px; max-height: 500px; border-radius: 0; object-fit: cover;
       background: var(--card); display: flex; align-items: center; justify-content: center; font-size: 40px;
     }
     .reel-engagement-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -340,6 +340,56 @@
     .comment-item {
       background: var(--card); border: 1px solid var(--border); border-radius: 10px;
       padding: 8px 10px; display: flex; flex-direction: column; gap: 3px; font-size: 12px;
+    }
+
+    /* IN-FEED SPONSORED / AD CARD */
+    .ad-card {
+      background: linear-gradient(155deg, var(--surface), var(--card));
+      border: 1px solid var(--accent);
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .ad-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .ad-badge {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .ad-banner {
+      width: 100%;
+      min-height: 170px;
+      max-height: 240px;
+      border-radius: 12px;
+      object-fit: cover;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      overflow: hidden;
+    }
+    .ad-cta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
     }
 
     .share-targets-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding: 6px 0; }
@@ -656,7 +706,7 @@
       <div class="modal-sheet" id="yourActivitySheet" onclick="event.stopPropagation()"></div>
     </div>
 
-    <!-- MEDIA STORY + @USERNAME MENTION MODAL (NO TEXT-ONLY STORY) -->
+    <!-- MEDIA STORY + @USERNAME MENTION MODAL -->
     <div class="modal-bg" id="createStoryModal" onclick="closeModal(event)">
       <div class="modal-sheet" onclick="event.stopPropagation()">
         <h3 id="storyModalTitle">Add Photo / Video Story</h3>
@@ -870,6 +920,27 @@
     const SESSION_KEY = "rimurugram_session_v24";
     const CACHE_KEY = "rimurugram_full_v24";
 
+    const FEED_ADS = [
+      {
+        id: "ad_readverse",
+        sponsor: "Readverse Originals",
+        title: "Read Dark Fantasy & Rom-Com Chapters",
+        desc: "New chapters dropping weekly with cliffhangers, ratings & reader comments.",
+        cta: "Explore Story",
+        icon: "📖",
+        url: "#readverse"
+      },
+      {
+        id: "ad_creator_spot",
+        sponsor: "Rimurugram Sponsor Slot",
+        title: "Promote Your Edit Page or Novel Here",
+        desc: "Reach active feed scrollers directly between reels on Rimurugram.",
+        cta: "Learn More",
+        icon: "📣",
+        url: "#sponsor"
+      }
+    ];
+
     let cachedData = JSON.parse(localStorage.getItem(CACHE_KEY)) || {};
     let state = {
       mode: cachedData.mode || "dark",
@@ -881,6 +952,7 @@
       mutedChats: cachedData.mutedChats || [],
       nicknames: cachedData.nicknames || {},
       dismissedSuggested: cachedData.dismissedSuggested || [],
+      adClicks: cachedData.adClicks || {},
       users: Array.isArray(cachedData.users) ? cachedData.users : [],
       reels: Array.isArray(cachedData.reels) ? cachedData.reels : [],
       stories: Array.isArray(cachedData.stories) ? cachedData.stories : [],
@@ -935,6 +1007,7 @@
         mutedChats: state.mutedChats,
         nicknames: state.nicknames,
         dismissedSuggested: state.dismissedSuggested,
+        adClicks: state.adClicks,
         users: state.users,
         reels: state.reels,
         stories: state.stories,
@@ -978,6 +1051,7 @@
         mutedChats: state.mutedChats,
         nicknames: state.nicknames,
         dismissedSuggested: state.dismissedSuggested,
+        adClicks: state.adClicks,
         users: state.users,
         reels: state.reels,
         stories: state.stories,
@@ -1037,6 +1111,17 @@
         .filter(Boolean);
       return Array.from(new Set(tokens)).map(t => "#" + t);
     }
+
+    window.onAdClick = async (adId) => {
+      state.adClicks = state.adClicks || {};
+      state.adClicks[adId] = (state.adClicks[adId] || 0) + 1;
+      const ad = FEED_ADS.find(a => a.id === adId);
+      await save();
+      render();
+      if (ad) {
+        alert(`${ad.sponsor}: ${ad.title} (Clicks: ${state.adClicks[adId]})`);
+      }
+    };
 
     /* SETTINGS, CHANGE PASSWORD & FORGOT PASSWORD OTP */
     window.openProfileSettingsModal = () => {
@@ -3012,6 +3097,47 @@
       `;
     }
 
+    function renderAdCard(ad) {
+      const clicks = (state.adClicks && state.adClicks[ad.id]) || 0;
+      return `
+        <div class="ad-card">
+          <div class="ad-top">
+            <div>
+              <strong style="font-size:13px;">${esc(ad.sponsor)}</strong>
+              <div style="font-size:11px;color:var(--muted);">Sponsored placement • ${clicks} clicks</div>
+            </div>
+            <span class="ad-badge">Sponsored</span>
+          </div>
+          <div class="ad-banner">${esc(ad.icon)}</div>
+          <div style="font-size:14px;font-weight:700;">${esc(ad.title)}</div>
+          <div style="font-size:12px;color:var(--muted);line-height:1.4;">${esc(ad.desc)}</div>
+          <div class="ad-cta-row">
+            <span style="font-size:12px;color:var(--muted);">Featured in Reels Feed</span>
+            <button type="button" class="action-pill-btn" onclick="onAdClick('${escAttr(ad.id)}')">${esc(ad.cta)}</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderReelsScrollFeed(reels) {
+      if (!reels.length) {
+        return `<div style="color:var(--muted);font-size:13px;">No reels yet. Tap + Upload Reel to post your first reel with hashtags.</div>`;
+      }
+      const chunks = [];
+      let adIdx = 0;
+      reels.forEach((r, idx) => {
+        chunks.push(renderReelCard(r));
+        if ((idx + 1) % 2 === 0 && idx < reels.length - 1) {
+          chunks.push(renderAdCard(FEED_ADS[adIdx % FEED_ADS.length]));
+          adIdx++;
+        }
+      });
+      if (reels.length === 1) {
+        chunks.push(renderAdCard(FEED_ADS[0]));
+      }
+      return `<div class="reels-grid">${chunks.join("")}</div>`;
+    }
+
     function renderReelCard(r) {
       const currentUser = me();
       const likes = Array.isArray(r.likes) ? r.likes : [];
@@ -3190,13 +3316,10 @@
           ${renderSuggestedSection(user)}
           <div class="inbox-wrap">
             <div class="inbox-top">
-              <h2>Reels</h2>
+              <h2>Reels Feed</h2>
               <button class="action-pill-btn" onclick="openUploadReelModal()">+ Upload Reel</button>
             </div>
-            ${state.reels.length
-              ? `<div class="reels-grid">${state.reels.map(renderReelCard).join("")}</div>`
-              : `<div style="color:var(--muted);font-size:13px;">No reels yet. Tap + Upload Reel to post your first reel with hashtags.</div>`
-            }
+            ${renderReelsScrollFeed(state.reels)}
           </div>
         `;
       }
