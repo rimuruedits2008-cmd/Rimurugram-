@@ -100,7 +100,7 @@
     .auth-switch button { background: transparent; border: none; color: var(--muted); padding: 9px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer; }
     .auth-switch button.active { background: var(--accent); color: #fff; }
 
-    .form-box, .saved-accounts {
+    .form-box {
       background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
       padding: 14px; display: flex; flex-direction: column; gap: 10px;
     }
@@ -116,12 +116,6 @@
     .gender-chip { background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 8px; border-radius: 10px; font-size: 13px; cursor: pointer; }
     .gender-chip.selected { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
 
-    .acc-item {
-      display: flex; justify-content: space-between; align-items: center;
-      background: var(--card); border: 1px solid var(--border); padding: 10px 12px; border-radius: 12px; cursor: pointer;
-    }
-    .acc-item strong { display: block; font-size: 14px; }
-    .acc-item span { font-size: 12px; color: var(--muted); }
     .error-msg { color: var(--danger-text); font-size: 12px; min-height: 14px; }
     .ok-msg { color: var(--badge-text); font-size: 12px; min-height: 14px; }
 
@@ -553,8 +547,6 @@
         <div class="error-msg" id="loginError"></div>
         <button type="submit" class="primary-btn">Login</button>
       </form>
-
-      <div class="saved-accounts" id="savedAccountsBox" style="display:none;"></div>
     </div>
 
     <!-- MAIN SHELL -->
@@ -635,7 +627,7 @@
       <div class="modal-sheet" id="followListSheet" onclick="event.stopPropagation()"></div>
     </div>
 
-    <!-- MEDIA STORY CREATOR & VIEWER (NO TEXT STORY; SUPPORTS PHOTO/VIDEO/REEL/POST & @MENTION ADD-TO-STORY) -->
+    <!-- MEDIA STORY CREATOR & VIEWER -->
     <div class="modal-bg" id="createStoryModal" onclick="closeModal(event)">
       <div class="modal-sheet" onclick="event.stopPropagation()">
         <h3>Create Photo / Video Story</h3>
@@ -691,7 +683,7 @@
       <div class="modal-sheet" id="chatInfoSheet" onclick="event.stopPropagation()"></div>
     </div>
 
-    <!-- FULLSCREEN CHAT (DM & GC) WITH PHOTO REPLY, PHOTO-TO-STICKER & PER-CHAT THEME -->
+    <!-- FULLSCREEN CHAT -->
     <div class="fullscreen-chat" id="fullChatView" data-chat-theme="default">
       <div class="chat-header">
         <div class="chat-header-left" onclick="openChatPeerProfile()">
@@ -756,7 +748,7 @@
       </div>
     </div>
 
-    <!-- CREATE MENU (POST, REEL, STORY, GC) -->
+    <!-- CREATE MENU -->
     <div class="modal-bg" id="createMenuModal" onclick="closeModal(event)">
       <div class="modal-sheet" onclick="event.stopPropagation()">
         <h3>Create</h3>
@@ -822,7 +814,7 @@
       </div>
     </div>
 
-    <!-- EDIT PROFILE WITH BIO @MENTION, PRONOUNS, LINKS, BANNER, GENDER, GRID ORDER & AI FLAG -->
+    <!-- EDIT PROFILE -->
     <div class="modal-bg" id="editProfileModal" onclick="closeModal(event)">
       <div class="modal-sheet" onclick="event.stopPropagation()">
         <h3>Edit Profile</h3>
@@ -1731,14 +1723,6 @@
       await save();
     };
 
-    window.quickLogin = async (uid) => {
-      if (!state.users.some(u => u.id === uid)) return;
-      setDeviceSessionUser(uid);
-      state.activeTab = "profile";
-      render();
-      await save();
-    };
-
     window.logoutAccount = async () => {
       const user = me();
       if (user) {
@@ -1868,7 +1852,7 @@
       await save();
     };
 
-    /* MEDIA STORIES (NO TEXT STORY; FOLLOWED USERS ONLY) */
+    /* MEDIA STORIES */
     window.openCreateStoryModal = () => {
       tempStoryMedia = { src: "", kind: "" };
       document.getElementById("storyMediaFile").value = "";
@@ -2670,18 +2654,6 @@
     };
 
     /* PHOTO TO STICKER & PHOTO REPLY IN CHAT */
-    window.onChatPhotoPick = (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        mediaDraft = { src: String(reader.result || ""), isSticker: false };
-        showMediaDraftBar();
-      };
-      reader.readAsDataURL(file);
-      e.target.value = "";
-    };
-
     window.triggerPhotoToSticker = () => {
       if (mediaDraft?.src) {
         mediaDraft.isSticker = true;
@@ -2693,7 +2665,6 @@
       inp.click();
     };
 
-    const origOnChatPhotoPick = window.onChatPhotoPick;
     window.onChatPhotoPick = (e) => {
       const file = e.target.files?.[0];
       const asSticker = e.target.dataset.nextAsSticker === "1";
@@ -3082,7 +3053,6 @@
       if (!user) {
         document.getElementById("authScreen").style.display = "flex";
         document.getElementById("mainShell").style.display = "none";
-        renderSavedAccounts();
         return;
       }
 
@@ -3103,25 +3073,6 @@
       else if (state.activeTab === "search") renderSearchTab(main, user);
       else if (state.activeTab === "chats") renderChatsTab(main, user);
       else renderProfileTab(main, user);
-    }
-
-    function renderSavedAccounts() {
-      const box = document.getElementById("savedAccountsBox");
-      if (!state.users.length) {
-        box.style.display = "none";
-        return;
-      }
-      box.style.display = "flex";
-      box.innerHTML = `<div class="section-label">Registered Accounts (${state.users.length})</div>` +
-        state.users.map(u => `
-          <div class="acc-item" onclick="quickLogin('${escAttr(u.id)}')">
-            <div>
-              <strong>${esc(u.name)}</strong>
-              <span>@${esc(u.username)} · ${esc(u.gender || "")}</span>
-            </div>
-            <span class="action-pill-btn">Switch</span>
-          </div>
-        `).join("");
     }
 
     function renderPresenceBar(user) {
