@@ -240,17 +240,65 @@
       padding: 10px; display: flex; flex-direction: column; gap: 6px; font-size: 12px;
     }
 
-    /* FULLSCREEN PROFILE & EDIT PROFILE */
-    .fullscreen-profile {
+    /* FULLSCREEN VIEWS (PROFILE, NOTIFICATIONS, COMMENTS) */
+    .fullscreen-profile, .fullscreen-page {
       position: absolute; inset: 0; background: var(--bg); z-index: 30;
       display: none; flex-direction: column; height: 100dvh;
     }
-    .fullscreen-profile.open { display: flex; }
+    .fullscreen-profile.open, .fullscreen-page.open { display: flex; }
     .fp-header {
       height: 54px; padding: 0 12px; background: var(--surface); border-bottom: 1px solid var(--border);
-      display: flex; align-items: center; gap: 10px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-shrink: 0;
     }
-    .fp-body { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+    .fp-header-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .fp-body { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+
+    .quick-emoji-strip {
+      display: flex; justify-content: space-around; padding: 8px 10px;
+      background: var(--surface); border-top: 1px solid var(--border); gap: 4px; flex-shrink: 0;
+    }
+    .quick-emoji-btn {
+      background: transparent; border: none; font-size: 20px; cursor: pointer; padding: 4px; border-radius: 8px;
+    }
+    .quick-emoji-btn:hover { background: var(--card); }
+    .comment-composer-bar {
+      padding: 8px 12px; background: var(--surface); border-top: 1px solid var(--border);
+      display: flex; align-items: center; gap: 8px; flex-shrink: 0;
+    }
+    .comment-composer-bar input {
+      flex: 1; background: var(--card); border: 1px solid var(--border); color: var(--text);
+      padding: 10px 14px; border-radius: 999px; font-size: 14px; outline: none;
+    }
+
+    /* INSTAGRAM CHAT INFO LAYOUT */
+    .ig-info-hero { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 0 4px; text-align: center; }
+    .ig-info-avatar {
+      width: 78px; height: 78px; border-radius: 50%; background: var(--card); border: 1.5px solid var(--border);
+      display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 700; color: var(--accent); overflow: hidden;
+    }
+    .ig-info-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .ig-info-actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 4px 0; }
+    .ig-info-act-btn {
+      background: transparent; border: none; color: var(--text); display: flex; flex-direction: column;
+      align-items: center; gap: 5px; font-size: 11px; font-weight: 600; cursor: pointer; padding: 6px 2px; border-radius: 10px;
+    }
+    .ig-info-act-icon {
+      width: 40px; height: 40px; border-radius: 50%; background: var(--card); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center; font-size: 17px;
+    }
+    .ig-info-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 11px 12px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; cursor: pointer;
+    }
+    .ig-info-row-left { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .ig-info-row-title { font-size: 13px; font-weight: 600; }
+    .ig-info-row-sub { font-size: 11px; color: var(--muted); }
+    .shared-media-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 4px; }
+    .shared-media-cell {
+      aspect-ratio: 1 / 1; background: var(--card); border: 1px solid var(--border);
+      border-radius: 6px; overflow: hidden; display: flex; align-items: center; justify-content: center;
+    }
+    .shared-media-cell img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
     .profile-wrap { padding: 16px; display: flex; flex-direction: column; gap: 14px; }
     .profile-top { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
@@ -341,7 +389,7 @@
     /* COMMENTS & REPLIES */
     .comment-item {
       background: var(--card); border: 1px solid var(--border); border-radius: 10px;
-      padding: 8px 10px; display: flex; flex-direction: column; gap: 5px; font-size: 12px;
+      padding: 9px 11px; display: flex; flex-direction: column; gap: 5px; font-size: 12px;
     }
     .comment-replies-box {
       margin-left: 14px; padding-left: 8px; border-left: 2px solid var(--accent);
@@ -555,7 +603,7 @@
         <div class="brand"><span class="brand-drop">💧</span> Rimurugram</div>
         <div class="topbar-actions">
           <button class="pill-btn" id="modeToggleBtn" onclick="toggleLightDarkMode()">☀️ Light</button>
-          <button class="icon-btn" title="Notifications" onclick="openNotificationsModal()">
+          <button class="icon-btn" title="Notifications" onclick="openNotificationsPage()">
             🔔<span class="notif-dot" id="notifDot" style="display:none;"></span>
           </button>
           <button class="icon-btn" title="Messages" onclick="switchTab('chats')">✈️</button>
@@ -570,6 +618,50 @@
         <button class="nav-btn" id="navCreate" onclick="openCreateMenuModal()"><span class="plus-pill">+</span></button>
         <button class="nav-btn" id="navChats" onclick="switchTab('chats')">💬</button>
         <button class="nav-btn active" id="navProfile" onclick="switchTab('profile')">👤</button>
+      </div>
+    </div>
+
+    <!-- FULLSCREEN NOTIFICATIONS PAGE -->
+    <div class="fullscreen-page" id="notificationsPage">
+      <div class="fp-header">
+        <div class="fp-header-left">
+          <button class="icon-btn" onclick="closeNotificationsPage()">←</button>
+          <strong style="font-size:17px;">Notifications</strong>
+        </div>
+        <button class="secondary-pill-btn" onclick="clearNotifications()">Clear All</button>
+      </div>
+      <div class="fp-body" id="notificationsPageBody"></div>
+    </div>
+
+    <!-- FULLSCREEN COMMENTS PAGE -->
+    <div class="fullscreen-page" id="commentsPage">
+      <div class="fp-header">
+        <div class="fp-header-left">
+          <button class="icon-btn" onclick="closeCommentsPage()">←</button>
+          <div style="min-width:0;">
+            <strong style="font-size:16px;display:block;">Comments</strong>
+            <span class="row-sub" id="commentsPageSub"></span>
+          </div>
+        </div>
+      </div>
+      <div class="fp-body" id="commentsPageBody"></div>
+      <div class="quick-emoji-strip">
+        <button class="quick-emoji-btn" onclick="appendCommentEmoji('❤️')">❤️</button>
+        <button class="quick-emoji-btn" onclick="appendCommentEmoji('🙌')">🙌</button>
+        <button class="quick-emoji-btn" onclick="appendCommentEmoji('🔥')">🔥</button>
+        <button class="quick-emoji-btn" onclick="appendCommentEmoji('👏')">👏</button>
+        <button class="quick-emoji-btn" onclick="appendCommentEmoji('😢')">😢</button>
+        <button class="quick-emoji-btn" onclick="appendCommentEmoji('😍')">😍</button>
+        <button class="quick-emoji-btn" onclick="appendCommentEmoji('😮')">😮</button>
+        <button class="quick-emoji-btn" onclick="appendCommentEmoji('😂')">😂</button>
+      </div>
+      <div id="commentsReplyBar" class="reply-strip">
+        <span id="commentsReplyText">Replying...</span>
+        <button class="icon-btn" onclick="cancelCommentReply()">✕</button>
+      </div>
+      <div class="comment-composer-bar">
+        <input type="text" id="fullCommentInput" placeholder="Add a comment..." onkeydown="if(event.key==='Enter') postFullComment()" />
+        <button class="send-btn" onclick="postFullComment()">➤</button>
       </div>
     </div>
 
@@ -652,11 +744,6 @@
       <div class="modal-sheet" id="reelShareSheet" onclick="event.stopPropagation()"></div>
     </div>
 
-    <!-- NESTED COMMENTS & REPLIES -->
-    <div class="modal-bg" id="reelCommentsModal" onclick="closeModal(event)">
-      <div class="modal-sheet" id="reelCommentsSheet" onclick="event.stopPropagation()"></div>
-    </div>
-
     <!-- DELETE ACCOUNT WITH PASSWORD -->
     <div class="modal-bg" id="deleteAccountModal" onclick="closeModal(event)">
       <div class="modal-sheet" onclick="event.stopPropagation()">
@@ -672,13 +759,15 @@
     <!-- FULL USER PROFILE VIEW -->
     <div class="fullscreen-profile" id="fullProfileView">
       <div class="fp-header">
-        <button class="icon-btn" onclick="closeFullProfile()">←</button>
-        <strong style="font-size:16px;" id="fpHeaderHandle">@username</strong>
+        <div class="fp-header-left">
+          <button class="icon-btn" onclick="closeFullProfile()">←</button>
+          <strong style="font-size:16px;" id="fpHeaderHandle">@username</strong>
+        </div>
       </div>
       <div class="fp-body" id="fpBody"></div>
     </div>
 
-    <!-- CHAT & GC INFO MODAL -->
+    <!-- INSTAGRAM CHAT INFO MODAL -->
     <div class="modal-bg" id="chatInfoModal" onclick="closeModal(event)">
       <div class="modal-sheet" id="chatInfoSheet" onclick="event.stopPropagation()"></div>
     </div>
@@ -734,17 +823,6 @@
         <button class="tool-btn" title="Reply with Photo" onclick="document.getElementById('replyPhotoInput').click()">📷</button>
         <input type="text" id="fcInput" placeholder="Message..." onkeydown="if(event.key==='Enter') sendChatMsg()" />
         <button class="send-btn" onclick="sendChatMsg()">➤</button>
-      </div>
-    </div>
-
-    <!-- NOTIFICATIONS -->
-    <div class="modal-bg" id="notificationsModal" onclick="closeModal(event)">
-      <div class="modal-sheet" onclick="event.stopPropagation()">
-        <div class="inbox-top">
-          <h3>Notifications</h3>
-          <button class="secondary-pill-btn" onclick="clearNotifications()">Clear All</button>
-        </div>
-        <div id="notificationsList" style="display:flex;flex-direction:column;gap:8px;"></div>
       </div>
     </div>
 
@@ -875,6 +953,9 @@
     let state = {
       mode: cachedData.mode || "dark",
       chatThemes: cachedData.chatThemes || {},
+      chatNicknames: cachedData.chatNicknames || {},
+      chatDisappearing: cachedData.chatDisappearing || {},
+      chatMuted: cachedData.chatMuted || {},
       activeTab: cachedData.activeTab || "profile",
       activeChatId: null,
       currentUserId: localStorage.getItem(SESSION_KEY) || null,
@@ -933,7 +1014,7 @@
 
     function markCurrentUserActive() {
       const uid = state.currentUserId || localStorage.getItem(SESSION_KEY);
-      if (!uid) return;
+      if (!uid || document.hidden) return;
       const u = state.users.find(x => x.id === uid);
       if (u) {
         u.isOnline = true;
@@ -944,11 +1025,12 @@
     function getPresenceInfo(u) {
       if (!u) return { online: false, label: "Active today" };
       const now = Date.now();
-      const last = Number(u.lastActiveAt || now);
-      if (u.isOnline) {
+      const last = Number(u.lastActiveAt || 0);
+      const isFreshOnline = Boolean(u.isOnline) && (now - last) <= 90000;
+      if (isFreshOnline) {
         return { online: true, label: "Active now" };
       }
-      const minsAgo = Math.max(1, Math.floor((now - last) / 60000));
+      const minsAgo = last > 0 ? Math.max(1, Math.floor((now - last) / 60000)) : 31;
       if (minsAgo <= 30) {
         return { online: false, label: `Active ${minsAgo} min ago` };
       }
@@ -960,6 +1042,9 @@
       localStorage.setItem(CACHE_KEY, JSON.stringify({
         mode: state.mode,
         chatThemes: state.chatThemes,
+        chatNicknames: state.chatNicknames,
+        chatDisappearing: state.chatDisappearing,
+        chatMuted: state.chatMuted,
         activeTab: state.activeTab,
         blockedUsers: state.blockedUsers,
         users: state.users,
@@ -1002,7 +1087,8 @@
       if (state.activeChatId) renderFullChat();
       if (viewedProfileId) renderFullProfile(viewedProfileId);
       if (viewingStoryId && document.getElementById("storyModal").classList.contains("show")) renderStorySheet();
-      if (commentingReelId && document.getElementById("reelCommentsModal").classList.contains("show")) renderReelCommentsSheet();
+      if (commentingReelId && document.getElementById("commentsPage").classList.contains("open")) renderCommentsPage();
+      if (document.getElementById("notificationsPage").classList.contains("open")) renderNotificationsPage();
       if (document.getElementById("yourActivityModal").classList.contains("show")) renderYourActivitySheet();
       if (document.getElementById("followListModal").classList.contains("show")) renderFollowListSheet();
       if (!hasOpenModal()) render();
@@ -1120,7 +1206,7 @@
       if (state.activeChatId) renderFullChat();
       if (viewedProfileId) renderFullProfile(viewedProfileId);
       if (document.getElementById("followListModal")?.classList.contains("show")) renderFollowListSheet();
-      if (document.getElementById("notificationsModal")?.classList.contains("show")) openNotificationsModal();
+      if (document.getElementById("notificationsPage")?.classList.contains("open")) renderNotificationsPage();
       await save();
     };
 
@@ -1147,7 +1233,7 @@
 
       render();
       if (viewedProfileId) renderFullProfile(viewedProfileId);
-      openNotificationsModal();
+      renderNotificationsPage();
       await save();
     };
 
@@ -1156,7 +1242,7 @@
       if (!user) return;
       user.followRequests = normalizeUniqueIds(user.followRequests).filter(id => id !== requesterId);
       render();
-      openNotificationsModal();
+      renderNotificationsPage();
       await save();
     };
 
@@ -1447,7 +1533,7 @@
               : `<div style="color:var(--muted);font-size:13px;">You haven't liked any reels or posts yet.</div>`)
           : (myComments.length
               ? myComments.map(item => `
-                <div class="comment-item" style="cursor:pointer;" onclick="openReelCommentsModal('${escAttr(item.reelId)}')">
+                <div class="comment-item" style="cursor:pointer;" onclick="openReelCommentsPage('${escAttr(item.reelId)}')">
                   <div style="display:flex;justify-content:space-between;gap:8px;">
                     <strong>On @${esc(item.reelAuthor)}: ${esc(item.reelTitle)}</strong>
                     <span style="font-size:10px;color:var(--muted);">${esc(item.time)}</span>
@@ -1460,32 +1546,58 @@
       `;
     }
 
-    /* REEL / POST LIKE & NESTED COMMENTS WITH REPLIES */
+    /* REEL / POST LIKE + NOTIFICATIONS + FULLSCREEN NESTED COMMENTS */
     window.toggleReelLike = async (reelId) => {
       const user = me();
       const reel = state.reels.find(r => r.id === reelId);
       if (!user || !reel) return;
       reel.likes = normalizeUniqueIds(reel.likes);
-      if (reel.likes.includes(user.id)) reel.likes = reel.likes.filter(id => id !== user.id);
-      else reel.likes.push(user.id);
+      const wasLiked = reel.likes.includes(user.id);
+      if (wasLiked) {
+        reel.likes = reel.likes.filter(id => id !== user.id);
+      } else {
+        reel.likes.push(user.id);
+        const owner = state.users.find(u => u.id === reel.authorId);
+        if (owner && owner.id !== user.id) {
+          owner.notifications = Array.isArray(owner.notifications) ? owner.notifications : [];
+          const labelType = reel.postType === "post" ? "post" : "reel";
+          owner.notifications.unshift({
+            id: "n_like_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+            type: "like",
+            fromUserId: user.id,
+            username: user.username,
+            pfp: user.pfp || "",
+            text: `liked your ${labelType}: "${reel.title}"`,
+            reelId: reel.id,
+            createdAt: Date.now(),
+            time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+          });
+        }
+      }
       render();
       if (viewedProfileId) renderFullProfile(viewedProfileId);
       if (document.getElementById("yourActivityModal").classList.contains("show")) renderYourActivitySheet();
       await save();
     };
 
-    window.openReelCommentsModal = (reelId) => {
+    window.openReelCommentsPage = (reelId) => {
       commentingReelId = reelId;
       replyingToCommentId = null;
-      renderReelCommentsSheet();
-      document.getElementById("reelCommentsModal").classList.add("show");
-      setTimeout(() => document.getElementById("reelCommentInput")?.focus(), 50);
+      renderCommentsPage();
+      document.getElementById("commentsPage").classList.add("open");
+      setTimeout(() => document.getElementById("fullCommentInput")?.focus(), 50);
+    };
+
+    window.closeCommentsPage = () => {
+      commentingReelId = null;
+      replyingToCommentId = null;
+      document.getElementById("commentsPage").classList.remove("open");
     };
 
     window.prepareCommentReply = (commentId, username) => {
       replyingToCommentId = commentId;
-      renderReelCommentsSheet();
-      const inp = document.getElementById("reelCommentInput");
+      renderCommentsPage();
+      const inp = document.getElementById("fullCommentInput");
       if (inp) {
         inp.placeholder = `Reply to @${username}...`;
         inp.focus();
@@ -1494,70 +1606,74 @@
 
     window.cancelCommentReply = () => {
       replyingToCommentId = null;
-      renderReelCommentsSheet();
+      renderCommentsPage();
     };
 
-    function renderReelCommentsSheet() {
+    window.appendCommentEmoji = (emoji) => {
+      const inp = document.getElementById("fullCommentInput");
+      if (!inp) return;
+      inp.value = (inp.value || "") + emoji;
+      inp.focus();
+    };
+
+    function renderCommentsPage() {
       const reel = state.reels.find(r => r.id === commentingReelId);
       if (!reel) return;
       const comments = Array.isArray(reel.comments) ? reel.comments : [];
+      document.getElementById("commentsPageSub").textContent = `@${reel.username || reel.author} · ${reel.title}`;
+
+      const replyBar = document.getElementById("commentsReplyBar");
       const activeReplyTarget = replyingToCommentId
         ? comments.find(c => c.id === replyingToCommentId)
         : null;
+      if (activeReplyTarget) {
+        replyBar.classList.add("show");
+        document.getElementById("commentsReplyText").textContent = `Replying to @${activeReplyTarget.username}`;
+      } else {
+        replyBar.classList.remove("show");
+      }
 
-      document.getElementById("reelCommentsSheet").innerHTML = `
-        <div class="inbox-top">
-          <div>
-            <strong>Comments (${comments.length})</strong>
-            <div class="row-sub">${esc(reel.title)}</div>
-          </div>
-          <button class="secondary-pill-btn" onclick="closeModal()">Close</button>
-        </div>
-        <div style="display:flex;flex-direction:column;gap:8px;max-height:280px;overflow-y:auto;">
-          ${comments.length ? comments.map(c => {
-            const replies = Array.isArray(c.replies) ? c.replies : [];
-            return `
-              <div class="comment-item">
-                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-                  <strong style="cursor:pointer;color:var(--accent);" onclick="closeModal(); openUserProfile('${escAttr(c.userId || "")}')">@${esc(c.username || c.name || "user")}</strong>
-                  <span style="font-size:10px;color:var(--muted);">${esc(c.time || "")}</span>
-                </div>
-                <div>${esc(c.text)}</div>
-                <div>
-                  <button class="pill-btn" style="padding:2px 8px;font-size:11px;" onclick="prepareCommentReply('${escAttr(c.id)}', '${escAttr(c.username || "user")}')">↩️ Reply</button>
-                </div>
-                ${replies.length ? `
-                  <div class="comment-replies-box">
-                    ${replies.map(rep => `
-                      <div>
-                        <strong style="color:var(--accent);">@${esc(rep.username || "user")}</strong>
-                        <span style="font-size:10px;color:var(--muted);margin-left:6px;">${esc(rep.time || "")}</span>
-                        <div>${esc(rep.text)}</div>
-                      </div>
-                    `).join("")}
-                  </div>
-                ` : ""}
+      const inp = document.getElementById("fullCommentInput");
+      if (inp) {
+        inp.placeholder = activeReplyTarget
+          ? `Reply to @${activeReplyTarget.username}...`
+          : `Add a comment for @${reel.username || reel.author}...`;
+      }
+
+      document.getElementById("commentsPageBody").innerHTML = comments.length
+        ? comments.map(c => {
+          const replies = Array.isArray(c.replies) ? c.replies : [];
+          return `
+            <div class="comment-item">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                <strong style="cursor:pointer;color:var(--accent);" onclick="closeCommentsPage(); openUserProfile('${escAttr(c.userId || "")}')">@${esc(c.username || c.name || "user")}</strong>
+                <span style="font-size:10px;color:var(--muted);">${esc(c.time || "")}</span>
               </div>
-            `;
-          }).join("") : `<div style="color:var(--muted);font-size:12px;">No comments yet. Be the first to comment!</div>`}
-        </div>
-        ${activeReplyTarget ? `
-          <div class="reply-strip show" style="border-radius:10px;">
-            <span>Replying to @${esc(activeReplyTarget.username)}</span>
-            <button class="icon-btn" onclick="cancelCommentReply()">✕</button>
-          </div>
-        ` : ""}
-        <div style="display:flex;gap:8px;">
-          <input type="text" id="reelCommentInput" placeholder="${activeReplyTarget ? `Reply to @${escAttr(activeReplyTarget.username)}...` : "Write a comment..."}" onkeydown="if(event.key==='Enter') postReelComment()" />
-          <button class="primary-btn" style="padding:10px 14px;" onclick="postReelComment()">Post</button>
-        </div>
-      `;
+              <div>${esc(c.text)}</div>
+              <div>
+                <button class="pill-btn" style="padding:2px 8px;font-size:11px;" onclick="prepareCommentReply('${escAttr(c.id)}', '${escAttr(c.username || "user")}')">↩️ Reply</button>
+              </div>
+              ${replies.length ? `
+                <div class="comment-replies-box">
+                  ${replies.map(rep => `
+                    <div>
+                      <strong style="color:var(--accent);">@${esc(rep.username || "user")}</strong>
+                      <span style="font-size:10px;color:var(--muted);margin-left:6px;">${esc(rep.time || "")}</span>
+                      <div>${esc(rep.text)}</div>
+                    </div>
+                  `).join("")}
+                </div>
+              ` : ""}
+            </div>
+          `;
+        }).join("")
+        : `<div style="color:var(--muted);font-size:13px;text-align:center;margin-top:24px;">No comments yet. Start the conversation!</div>`;
     }
 
-    window.postReelComment = async () => {
+    window.postFullComment = async () => {
       const user = me();
       const reel = state.reels.find(r => r.id === commentingReelId);
-      const inp = document.getElementById("reelCommentInput");
+      const inp = document.getElementById("fullCommentInput");
       const text = inp?.value.trim();
       if (!user || !reel || !text) return;
 
@@ -1572,19 +1688,50 @@
         replies: []
       };
 
+      const labelType = reel.postType === "post" ? "post" : "reel";
       if (replyingToCommentId) {
         const parent = reel.comments.find(c => c.id === replyingToCommentId);
         if (parent) {
           parent.replies = Array.isArray(parent.replies) ? parent.replies : [];
           parent.replies.push(entry);
+          const parentAuthor = state.users.find(u => u.id === parent.userId);
+          if (parentAuthor && parentAuthor.id !== user.id) {
+            parentAuthor.notifications = Array.isArray(parentAuthor.notifications) ? parentAuthor.notifications : [];
+            parentAuthor.notifications.unshift({
+              id: "n_rep_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+              type: "reply",
+              fromUserId: user.id,
+              username: user.username,
+              pfp: user.pfp || "",
+              text: `replied to your comment: "${text}"`,
+              reelId: reel.id,
+              createdAt: Date.now(),
+              time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+            });
+          }
         }
         replyingToCommentId = null;
       } else {
         reel.comments.push(entry);
+        const owner = state.users.find(u => u.id === reel.authorId);
+        if (owner && owner.id !== user.id) {
+          owner.notifications = Array.isArray(owner.notifications) ? owner.notifications : [];
+          owner.notifications.unshift({
+            id: "n_cmt_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+            type: "comment",
+            fromUserId: user.id,
+            username: user.username,
+            pfp: user.pfp || "",
+            text: `commented on your ${labelType}: "${text}"`,
+            reelId: reel.id,
+            createdAt: Date.now(),
+            time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+          });
+        }
       }
 
       if (inp) inp.value = "";
-      renderReelCommentsSheet();
+      renderCommentsPage();
       render();
       if (viewedProfileId) renderFullProfile(viewedProfileId);
       if (document.getElementById("yourActivityModal").classList.contains("show")) renderYourActivitySheet();
@@ -1735,6 +1882,8 @@
       viewedProfileId = null;
       closeFullChat();
       closeFullProfile();
+      closeNotificationsPage();
+      closeCommentsPage();
       render();
     };
 
@@ -1751,6 +1900,8 @@
       state.activeTab = tab;
       closeFullChat();
       closeFullProfile();
+      closeNotificationsPage();
+      closeCommentsPage();
       render();
       await save();
     };
@@ -1760,11 +1911,20 @@
       document.querySelectorAll(".modal-bg.show").forEach(m => m.classList.remove("show"));
     };
 
-    /* NOTIFICATIONS + MENTION "ADD TO STORY" */
-    window.openNotificationsModal = () => {
+    /* FULLSCREEN NOTIFICATIONS + FOLLOW / LIKE / COMMENT / REPLY / MENTION */
+    window.openNotificationsPage = () => {
+      renderNotificationsPage();
+      document.getElementById("notificationsPage").classList.add("open");
+    };
+
+    window.closeNotificationsPage = () => {
+      document.getElementById("notificationsPage").classList.remove("open");
+    };
+
+    function renderNotificationsPage() {
       const user = me();
-      const listEl = document.getElementById("notificationsList");
-      if (!user || !listEl) return;
+      const bodyEl = document.getElementById("notificationsPageBody");
+      if (!user || !bodyEl) return;
       const reqs = normalizeUniqueIds(user.followRequests);
       const notifs = Array.isArray(user.notifications) ? user.notifications : [];
 
@@ -1776,7 +1936,7 @@
           if (!rUser) return "";
           return `
             <div class="chat-row-item" style="cursor:default;">
-              <div class="chat-row-left" onclick="closeModal(); openUserProfile('${escAttr(rUser.id)}')" style="cursor:pointer;">
+              <div class="chat-row-left" onclick="closeNotificationsPage(); openUserProfile('${escAttr(rUser.id)}')" style="cursor:pointer;">
                 <div class="row-avatar">${rUser.pfp ? `<img src="${escAttr(rUser.pfp)}" alt="pfp" />` : esc(rUser.name.charAt(0).toUpperCase())}</div>
                 <div>
                   <div class="row-title">${esc(rUser.name)}</div>
@@ -1792,27 +1952,29 @@
         }).join("");
       }
 
-      html += `<div class="section-label">Recent Activity</div>`;
+      html += `<div class="section-label">Activity</div>`;
       if (notifs.length) {
-        html += notifs.map(n => `
-          <div class="chat-row-item" style="cursor:default;">
-            <div class="chat-row-left" onclick="closeModal(); openUserProfile('${escAttr(n.fromUserId || "")}')" style="cursor:pointer;">
-              <div class="row-avatar">${n.pfp ? `<img src="${escAttr(n.pfp)}" alt="pfp" />` : esc((n.username || "U").charAt(0).toUpperCase())}</div>
-              <div>
-                <div class="row-title">@${esc(n.username || "user")} ${esc(n.text || "")}</div>
-                <div class="row-sub">${esc(n.time || "")}</div>
+        html += notifs.map(n => {
+          const hasReel = Boolean(n.reelId);
+          return `
+            <div class="chat-row-item" onclick="${hasReel ? `openReelCommentsPage('${escAttr(n.reelId)}')` : `closeNotificationsPage(); openUserProfile('${escAttr(n.fromUserId || "")}')`}">
+              <div class="chat-row-left">
+                <div class="row-avatar">${n.pfp ? `<img src="${escAttr(n.pfp)}" alt="pfp" />` : esc((n.username || "U").charAt(0).toUpperCase())}</div>
+                <div>
+                  <div class="row-title">@${esc(n.username || "user")} ${esc(n.text || "")}</div>
+                  <div class="row-sub">${esc(n.time || "")}</div>
+                </div>
               </div>
+              ${n.storySharePayload ? `<button class="action-pill-btn" onclick="event.stopPropagation(); addMentionedItemToMyStory('${escAttr(n.id)}')">Add to story</button>` : ""}
             </div>
-            ${n.storySharePayload ? `<button class="action-pill-btn" onclick="addMentionedItemToMyStory('${escAttr(n.id)}')">Add to story</button>` : ""}
-          </div>
-        `).join("");
+          `;
+        }).join("");
       } else if (!reqs.length) {
-        html += `<div style="color:var(--muted);font-size:13px;">No notifications yet.</div>`;
+        html += `<div style="color:var(--muted);font-size:13px;text-align:center;margin-top:24px;">No notifications yet.</div>`;
       }
 
-      listEl.innerHTML = html;
-      document.getElementById("notificationsModal").classList.add("show");
-    };
+      bodyEl.innerHTML = html;
+    }
 
     window.addMentionedItemToMyStory = async (notifId) => {
       const user = me();
@@ -1837,7 +1999,7 @@
         time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
       });
 
-      closeModal();
+      closeNotificationsPage();
       state.activeTab = "reels";
       render();
       await save();
@@ -1847,7 +2009,7 @@
       const user = me();
       if (!user) return;
       user.notifications = [];
-      openNotificationsModal();
+      renderNotificationsPage();
       render();
       await save();
     };
@@ -2126,7 +2288,7 @@
           <div class="reel-footer-row">
             <div class="reel-engagement-row">
               <button class="reel-eng-btn ${liked ? "liked" : ""}" onclick="toggleReelLike('${escAttr(r.id)}')">${liked ? "❤️" : "🤍"} ${likes.length}</button>
-              <button class="reel-eng-btn" onclick="openReelCommentsModal('${escAttr(r.id)}')">💬 ${comments.length}</button>
+              <button class="reel-eng-btn" onclick="openReelCommentsPage('${escAttr(r.id)}')">💬 ${comments.length}</button>
             </div>
             <button class="reel-share-btn" onclick="openReelShareModal('${escAttr(r.id)}')">✈️ Share</button>
           </div>
@@ -2371,7 +2533,9 @@
         document.getElementById("chatComposer").style.display = isMember ? "flex" : "none";
       } else {
         const pInfo = getPresenceInfo(peer);
-        document.getElementById("fcTitle").textContent = peer ? peer.name : "User";
+        const nickMap = state.chatNicknames?.[chat.id] || {};
+        const displayTitle = nickMap[peer?.id] || (peer ? peer.name : "User");
+        document.getElementById("fcTitle").textContent = displayTitle;
         document.getElementById("fcSub").textContent = peer ? `@${peer.username} · ${pInfo.label}` : "";
         document.getElementById("fcBlockBtn").style.display = "inline-block";
 
@@ -2479,28 +2643,127 @@
       await save();
     };
 
-    /* CHAT INFO & GC ADMIN / REMOVE / ADD / INVITE LINK / THEME */
+    /* INSTAGRAM-STYLE CHAT INFO + GC CONTROLS + SHARED MEDIA */
     window.openChatInfoModal = () => {
       const user = me();
       const chat = currentChat();
       if (!user || !chat) return;
 
+      const isGrp = chat.type === "group";
       const memberIds = normalizeUniqueIds(chat.members);
       const adminIds = normalizeUniqueIds(chat.adminIds || [memberIds[0]]);
       const iAmAdmin = adminIds.includes(user.id);
+      const peer = !isGrp ? state.users.find(u => u.id === memberIds.find(id => id !== user.id)) : null;
+
+      const nickMap = state.chatNicknames?.[chat.id] || {};
+      const heroTitle = isGrp ? (chat.name || "Group Chat") : (nickMap[peer?.id] || (peer ? peer.name : "User"));
+      const heroSub = isGrp ? `${memberIds.length} members` : (peer ? `@${peer.username}` : "");
+      const heroAvatar = isGrp
+        ? (chat.pfp ? `<img src="${escAttr(chat.pfp)}" alt="gc" />` : "👥")
+        : (peer?.pfp ? `<img src="${escAttr(peer.pfp)}" alt="pfp" />` : esc((heroTitle || "U").charAt(0).toUpperCase()));
+
+      const curTheme = state.chatThemes?.[chat.id] || "default";
+      const themeLabel = curTheme.charAt(0).toUpperCase() + curTheme.slice(1);
+      const disappOn = Boolean(state.chatDisappearing?.[chat.id]);
+      const mutedOn = Boolean(state.chatMuted?.[chat.id]);
+      const isBlocked = peer ? state.blockedUsers.includes(peer.id) : false;
+
+      const sharedPhotos = (Array.isArray(chat.messages) ? chat.messages : [])
+        .map(m => m.photo || m.sticker || "")
+        .filter(Boolean);
+
       const inviteCode = chat.inviteCode || ("gc_" + chat.id.slice(-6));
       chat.inviteCode = inviteCode;
       const inviteLink = `${window.location.origin}${window.location.pathname}?gc=${inviteCode}`;
-
       const nonMembers = state.users.filter(u => !memberIds.includes(u.id));
 
       document.getElementById("chatInfoSheet").innerHTML = `
         <div class="inbox-top">
-          <h3>${chat.type === "group" ? esc(chat.name || "Group Chat") : "Chat Info"}</h3>
+          <h3>Chat Info</h3>
           <button class="secondary-pill-btn" onclick="closeModal()">Close</button>
         </div>
-        <button class="btn-edit" onclick="closeModal(); openChatThemeModal()">🎨 Change Chat Theme</button>
-        ${chat.type === "group" ? `
+
+        <div class="ig-info-hero">
+          <div class="ig-info-avatar">${heroAvatar}</div>
+          <div style="font-size:17px;font-weight:700;">${esc(heroTitle)}</div>
+          ${heroSub ? `<div class="row-sub">${esc(heroSub)}</div>` : ""}
+        </div>
+
+        <div class="ig-info-actions">
+          <button class="ig-info-act-btn" onclick="closeModal(); ${isGrp ? "openChatInfoModal()" : (peer ? `openUserProfile('${escAttr(peer.id)}')` : "")}">
+            <span class="ig-info-act-icon">👤</span>
+            <span>Profile</span>
+          </button>
+          <button class="ig-info-act-btn" onclick="searchInCurrentChatPrompt()">
+            <span class="ig-info-act-icon">🔍</span>
+            <span>Search</span>
+          </button>
+          <button class="ig-info-act-btn" onclick="toggleMuteCurrentChat()">
+            <span class="ig-info-act-icon">${mutedOn ? "🔕" : "🔔"}</span>
+            <span>${mutedOn ? "Muted" : "Mute"}</span>
+          </button>
+          <button class="ig-info-act-btn" onclick="toggleBlockCurrentPeer(); openChatInfoModal();">
+            <span class="ig-info-act-icon">⋯</span>
+            <span>${isBlocked ? "Unblock" : "Options"}</span>
+          </button>
+        </div>
+
+        <div class="ig-info-row" onclick="closeModal(); openChatThemeModal()">
+          <div class="ig-info-row-left">
+            <span style="font-size:18px;">🎨</span>
+            <div>
+              <div class="ig-info-row-title">Theme</div>
+              <div class="ig-info-row-sub">${esc(themeLabel)}</div>
+            </div>
+          </div>
+          <span class="row-sub">›</span>
+        </div>
+
+        <div class="ig-info-row" onclick="toggleDisappearingMessages()">
+          <div class="ig-info-row-left">
+            <span style="font-size:18px;">⏱️</span>
+            <div>
+              <div class="ig-info-row-title">Disappearing messages</div>
+              <div class="ig-info-row-sub">${disappOn ? "On (24h)" : "Off"}</div>
+            </div>
+          </div>
+          <span class="row-sub">›</span>
+        </div>
+
+        <div class="ig-info-row" onclick="toggleBlockCurrentPeer(); openChatInfoModal();">
+          <div class="ig-info-row-left">
+            <span style="font-size:18px;">🔒</span>
+            <div>
+              <div class="ig-info-row-title">Privacy & safety</div>
+              <div class="ig-info-row-sub">${isBlocked ? "User blocked" : "Mutual follow active"}</div>
+            </div>
+          </div>
+          <span class="row-sub">›</span>
+        </div>
+
+        <div class="ig-info-row" onclick="setChatNicknamePrompt()">
+          <div class="ig-info-row-left">
+            <span style="font-size:18px;">✏️</span>
+            <div>
+              <div class="ig-info-row-title">Nicknames</div>
+              <div class="ig-info-row-sub">${esc(heroTitle)}</div>
+            </div>
+          </div>
+          <span class="row-sub">›</span>
+        </div>
+
+        <div class="ig-info-row" onclick="closeModal(); openCreateGroupModal()">
+          <div class="ig-info-row-left">
+            <span style="font-size:18px;">👥</span>
+            <div>
+              <div class="ig-info-row-title">Create a group chat</div>
+              <div class="ig-info-row-sub">Start a new group with friends</div>
+            </div>
+          </div>
+          <span class="row-sub">›</span>
+        </div>
+
+        ${isGrp ? `
           <div class="section-label">GC Invite Link</div>
           <div style="display:flex;gap:6px;align-items:center;">
             <input type="text" readonly value="${escAttr(inviteLink)}" />
@@ -2546,8 +2809,66 @@
             `).join("")}
           ` : ""}
         ` : ""}
+
+        <div class="section-label">Shared media</div>
+        ${sharedPhotos.length ? `
+          <div class="shared-media-grid">
+            ${sharedPhotos.map(src => `<div class="shared-media-cell"><img src="${escAttr(src)}" alt="shared" /></div>`).join("")}
+          </div>
+        ` : `
+          <div style="text-align:center;padding:12px 6px;color:var(--muted);font-size:12px;">
+            <div style="font-weight:700;color:var(--text);margin-bottom:3px;">Shared media</div>
+            Photos and videos shared in this chat will appear here.
+          </div>
+        `}
       `;
       document.getElementById("chatInfoModal").classList.add("show");
+    };
+
+    window.searchInCurrentChatPrompt = () => {
+      const chat = currentChat();
+      if (!chat) return;
+      const term = prompt("Search keyword in this chat:");
+      if (!term) return;
+      const q = term.toLowerCase();
+      const found = (chat.messages || []).filter(m => (m.text || "").toLowerCase().includes(q));
+      alert(found.length ? found.map(m => `${m.senderName}: ${m.text}`).join("\n") : "No matching messages found.");
+    };
+
+    window.toggleMuteCurrentChat = async () => {
+      const chat = currentChat();
+      if (!chat) return;
+      state.chatMuted = state.chatMuted || {};
+      state.chatMuted[chat.id] = !state.chatMuted[chat.id];
+      openChatInfoModal();
+      await save();
+    };
+
+    window.toggleDisappearingMessages = async () => {
+      const chat = currentChat();
+      if (!chat) return;
+      state.chatDisappearing = state.chatDisappearing || {};
+      state.chatDisappearing[chat.id] = !state.chatDisappearing[chat.id];
+      openChatInfoModal();
+      await save();
+    };
+
+    window.setChatNicknamePrompt = async () => {
+      const chat = currentChat();
+      const user = me();
+      if (!chat || !user || chat.type === "group") return;
+      const peerId = normalizeUniqueIds(chat.members).find(id => id !== user.id);
+      const peer = state.users.find(u => u.id === peerId);
+      if (!peer) return;
+      state.chatNicknames = state.chatNicknames || {};
+      state.chatNicknames[chat.id] = state.chatNicknames[chat.id] || {};
+      const nextNick = prompt(`Set nickname for @${peer.username}:`, state.chatNicknames[chat.id][peer.id] || peer.name);
+      if (nextNick !== null) {
+        state.chatNicknames[chat.id][peer.id] = nextNick.trim() || peer.name;
+        renderFullChat();
+        openChatInfoModal();
+        await save();
+      }
     };
 
     window.copyGcInviteLink = async (link) => {
@@ -3225,7 +3546,7 @@
                 thumb = `<video src="${escAttr(item.src)}" muted playsinline></video>`;
               }
               return `
-                <div class="explore-tile" onclick="openReelCommentsModal('${escAttr(item.id)}')">
+                <div class="explore-tile" onclick="openReelCommentsPage('${escAttr(item.id)}')">
                   ${thumb}
                   <div class="explore-tile-caption">${esc(item.title)}</div>
                 </div>
@@ -3361,24 +3682,48 @@
       return esc(str).replace(/'/g, "&#39;");
     }
 
-    window.addEventListener("beforeunload", () => {
+    async function pushOfflinePresence() {
       const uid = state.currentUserId || localStorage.getItem(SESSION_KEY);
       if (!uid) return;
       const u = state.users.find(x => x.id === uid);
-      if (u) {
-        u.isOnline = false;
-        u.lastActiveAt = Date.now();
-        localStorage.setItem(CACHE_KEY, JSON.stringify({
-          mode: state.mode,
-          chatThemes: state.chatThemes,
-          activeTab: state.activeTab,
-          blockedUsers: state.blockedUsers,
-          users: state.users,
-          reels: state.reels,
-          stories: state.stories,
-          chats: state.chats
-        }));
+      if (!u) return;
+      u.isOnline = false;
+      u.lastActiveAt = Date.now();
+      localStorage.setItem(CACHE_KEY, JSON.stringify({
+        mode: state.mode,
+        chatThemes: state.chatThemes,
+        chatNicknames: state.chatNicknames,
+        chatDisappearing: state.chatDisappearing,
+        chatMuted: state.chatMuted,
+        activeTab: state.activeTab,
+        blockedUsers: state.blockedUsers,
+        users: state.users,
+        reels: state.reels,
+        stories: state.stories,
+        chats: state.chats
+      }));
+      try {
+        await setDoc(docRef, { users: state.users }, { merge: true });
+      } catch {
+        // ignore background unload errors
       }
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        pushOfflinePresence();
+      } else {
+        markCurrentUserActive();
+        save();
+      }
+    });
+
+    window.addEventListener("pagehide", () => {
+      pushOfflinePresence();
+    });
+
+    window.addEventListener("beforeunload", () => {
+      pushOfflinePresence();
     });
 
     render();
