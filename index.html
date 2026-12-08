@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-mode="dark" data-chat-theme="default">
+<html lang="en" data-mode="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -14,8 +14,6 @@
       --muted: #8492a6;
       --accent: #1d9bf0;
       --accent-soft: rgba(29, 155, 240, 0.16);
-      --bubble-in: #151b24;
-      --bubble-out: #0b4a66;
       --badge-bg: #103b2b;
       --badge-text: #4ade80;
       --danger-bg: #2a1116;
@@ -31,65 +29,44 @@
       --muted: #526071;
       --accent: #1d9bf0;
       --accent-soft: rgba(29, 155, 240, 0.14);
-      --bubble-in: #eef2f6;
-      --bubble-out: #d6effc;
       --badge-bg: #dcfce7;
       --badge-text: #15803d;
       --danger-bg: #ffe4e6;
       --danger-text: #be123c;
     }
 
-    .fullscreen-chat[data-chat-theme="midnight"] {
-      --bg: #05070a;
-      --surface: #0a0f18;
-      --card: #111827;
-      --border: #1e293b;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-soft: rgba(56, 189, 248, 0.18);
-      --bubble-in: #131c2e;
-      --bubble-out: #075985;
-    }
-
-    .fullscreen-chat[data-chat-theme="crimson"] {
-      --bg: #090507;
-      --surface: #14090e;
-      --card: #1e0d15;
-      --border: #331623;
-      --text: #fff1f2;
-      --muted: #b38894;
-      --accent: #f43f5e;
-      --accent-soft: rgba(244, 63, 94, 0.18);
-      --bubble-in: #221018;
-      --bubble-out: #6b1730;
-    }
-
-    .fullscreen-chat[data-chat-theme="emerald"] {
-      --bg: #040a08;
-      --surface: #081510;
-      --card: #0d211a;
-      --border: #173a2e;
-      --text: #ecfdf5;
-      --muted: #7da193;
-      --accent: #10b981;
-      --accent-soft: rgba(16, 185, 129, 0.18);
-      --bubble-in: #10281f;
-      --bubble-out: #0f6349;
-    }
-
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: #000; color: var(--text); display: flex; justify-content: center; height: 100dvh; }
+    body { background: #000; color: var(--text); display: flex; justify-content: center; min-height: 100dvh; }
 
     .app {
-      width: 100%; max-width: 480px; height: 100dvh; background: var(--bg);
+      width: 100%; max-width: 480px; min-height: 100dvh; background: var(--bg);
       display: flex; flex-direction: column; position: relative; overflow: hidden;
       border-left: 1px solid var(--border); border-right: 1px solid var(--border);
     }
 
-    .auth-screen { flex: 1; overflow-y: auto; padding: 18px 16px; display: flex; flex-direction: column; gap: 13px; }
-    .brand { display: flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 700; font-style: italic; }
+    .topbar {
+      height: 54px; padding: 0 14px; background: var(--surface); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; z-index: 10;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; font-size: 19px; font-weight: 700; font-style: italic; }
     .brand-drop { color: var(--accent); font-style: normal; }
+    .topbar-actions { display: flex; align-items: center; gap: 8px; }
+
+    .pill-btn {
+      background: var(--card); border: 1px solid var(--border); color: var(--text);
+      padding: 6px 11px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .icon-btn {
+      position: relative; background: var(--card); border: 1px solid var(--border); color: var(--text);
+      font-size: 16px; cursor: pointer; width: 34px; height: 34px; border-radius: 50%;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .notif-dot {
+      position: absolute; top: 5px; right: 5px; width: 8px; height: 8px;
+      border-radius: 50%; background: var(--accent);
+    }
+
+    .main-content { flex: 1; overflow-y: auto; padding: 14px; padding-bottom: 84px; display: flex; flex-direction: column; gap: 12px; }
 
     .auth-switch {
       display: grid; grid-template-columns: 1fr 1fr; background: var(--surface);
@@ -98,718 +75,134 @@
     .auth-switch button { background: transparent; border: none; color: var(--muted); padding: 9px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer; }
     .auth-switch button.active { background: var(--accent); color: #fff; }
 
-    .form-box, .saved-accounts {
+    .box-card {
       background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
       padding: 14px; display: flex; flex-direction: column; gap: 10px;
     }
     .field-group { display: flex; flex-direction: column; gap: 5px; }
     .field-group label { font-size: 12px; color: var(--muted); font-weight: 600; }
-    .field-group input {
+    .field-group input, .search-box, .modal-sheet input, .composer input {
       background: var(--card); border: 1px solid var(--border); color: var(--text);
-      padding: 10px 12px; border-radius: 10px; font-size: 14px; outline: none;
+      padding: 10px 12px; border-radius: 10px; font-size: 14px; outline: none; width: 100%;
     }
-    .field-group input:focus { border-color: var(--accent); }
+    .field-group input:focus, .search-box:focus, .modal-sheet input:focus, .composer input:focus { border-color: var(--accent); }
 
-    .gender-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .gender-chip { background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 8px; border-radius: 10px; font-size: 13px; cursor: pointer; }
-    .gender-chip.selected { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+    .primary-btn { background: var(--accent); color: #fff; border: none; padding: 10px 14px; border-radius: 10px; font-weight: 600; font-size: 13px; cursor: pointer; }
+    .secondary-btn { background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 10px 14px; border-radius: 10px; font-weight: 600; font-size: 13px; cursor: pointer; }
+    .danger-btn { background: var(--danger-bg); border: 1px solid rgba(251, 113, 133, 0.35); color: var(--danger-text); padding: 10px 14px; border-radius: 10px; font-weight: 600; font-size: 13px; cursor: pointer; }
 
-    .acc-item {
-      display: flex; justify-content: space-between; align-items: center;
-      background: var(--card); border: 1px solid var(--border); padding: 10px 12px; border-radius: 12px; cursor: pointer;
-    }
-    .acc-item strong { display: block; font-size: 14px; }
-    .acc-item span { font-size: 12px; color: var(--muted); }
     .error-msg { color: var(--danger-text); font-size: 12px; min-height: 14px; }
-    .ok-msg { color: var(--badge-text); font-size: 12px; min-height: 14px; }
 
-    .topbar {
-      height: 54px; padding: 0 14px; background: var(--surface); border-bottom: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
-    }
-    .topbar-actions { display: flex; align-items: center; gap: 8px; }
-    .pill-btn {
-      background: var(--card); border: 1px solid var(--border); color: var(--text);
-      padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer;
-    }
-    .icon-btn {
-      position: relative; background: transparent; border: none; color: var(--text);
-      font-size: 18px; cursor: pointer; padding: 6px; border-radius: 50%;
-    }
-    .notif-dot {
-      position: absolute; top: 5px; right: 5px; width: 8px; height: 8px;
-      border-radius: 50%; background: var(--accent);
-    }
-
-    .main-content { flex: 1; overflow-y: auto; padding-bottom: 70px; }
-
-    .stories-strip {
-      display: flex; gap: 12px; padding: 12px 14px; overflow-x: auto;
-      border-bottom: 1px solid var(--border); background: var(--bg); scrollbar-width: none;
-    }
-    .stories-strip::-webkit-scrollbar { display: none; }
-    .story-item {
-      width: 72px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer;
-    }
-    .story-ring-wrap { position: relative; width: 64px; height: 64px; }
-    .story-ring {
-      width: 64px; height: 64px; border-radius: 50%; padding: 2px;
-      background: linear-gradient(135deg, #f59e0b, #ec4899, #6366f1);
-      display: flex; align-items: center; justify-content: center;
-    }
-    .story-ring.own { background: var(--border); }
-    .story-inner {
-      width: 100%; height: 100%; border-radius: 50%; background: var(--card);
-      display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 20px;
-      overflow: hidden; border: 2px solid var(--bg);
-    }
-    .story-inner img { width: 100%; height: 100%; object-fit: cover; }
-    .story-plus {
-      position: absolute; right: 0; bottom: 0; width: 20px; height: 20px; border-radius: 50%;
-      background: var(--text); color: var(--bg); font-size: 14px; font-weight: 700;
-      display: flex; align-items: center; justify-content: center; border: 2px solid var(--bg);
-    }
-    .story-label {
-      width: 72px; text-align: center; font-size: 11px; color: var(--text);
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-
-    .ig-story-card {
-      background: #090b0f; border: 1px solid var(--border); border-radius: 16px;
-      padding: 12px; display: flex; flex-direction: column; gap: 10px;
-    }
-    .ig-story-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .ig-story-user { display: flex; align-items: center; gap: 8px; min-width: 0; }
-    .ig-story-avatar {
-      width: 36px; height: 36px; border-radius: 50%; background: var(--card); border: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--accent); overflow: hidden; flex-shrink: 0;
-    }
-    .ig-story-avatar img { width: 100%; height: 100%; object-fit: cover; }
-    .ig-story-stage {
-      border-radius: 14px; overflow: hidden; border: 1px solid var(--border);
-      background: linear-gradient(160deg, #1b1118, #0f172a);
-      display: flex; flex-direction: column;
-    }
-    .ig-story-quote-banner {
-      background: #ffffff; color: #0f172a; padding: 14px 12px;
-      text-align: center; font-size: 15px; font-weight: 800; line-height: 1.35;
-    }
-    .ig-story-text-only {
-      padding: 28px 16px; text-align: center; font-size: 18px; font-weight: 700;
-      line-height: 1.45; color: #ffffff;
-    }
-    .ig-story-meta-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-    .ig-stat-pill {
-      background: var(--card); border: 1px solid var(--border); color: var(--text);
-      padding: 6px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer;
-    }
-    .ig-stat-pill.liked {
-      border-color: #f43f5e; color: #f43f5e; background: rgba(244, 63, 94, 0.14);
-    }
-    .ig-insight-box {
-      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
-      padding: 10px; display: flex; flex-direction: column; gap: 6px; font-size: 12px;
-    }
-
-    .suggested-section { padding: 12px 14px 4px; display: flex; flex-direction: column; gap: 10px; }
-    .suggested-header { display: flex; justify-content: space-between; align-items: center; }
-    .suggested-header h3 { font-size: 14px; font-weight: 700; }
-    .suggested-header span { font-size: 12px; color: var(--accent); font-weight: 600; cursor: pointer; }
-    .suggested-track {
-      display: flex; gap: 10px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none;
-    }
-    .suggested-track::-webkit-scrollbar { display: none; }
-    .suggest-card {
-      position: relative; width: 162px; flex-shrink: 0; background: var(--surface);
-      border: 1px solid var(--border); border-radius: 14px; padding: 14px 10px 12px;
-      display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center;
-    }
-    .suggest-close {
-      position: absolute; top: 8px; right: 8px; background: transparent; border: none;
-      color: var(--muted); font-size: 14px; cursor: pointer; padding: 2px 5px;
-    }
-    .suggest-pfp {
-      width: 84px; height: 84px; border-radius: 50%; background: var(--card); border: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 700;
-      color: var(--accent); overflow: hidden; cursor: pointer;
-    }
-    .suggest-pfp img { width: 100%; height: 100%; object-fit: cover; }
-    .suggest-name { font-size: 13px; font-weight: 700; cursor: pointer; max-width: 142px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .suggest-sub { font-size: 11px; color: var(--muted); }
-    .suggest-follow-btn {
-      width: 100%; margin-top: 4px; background: #4f6ef7; color: #fff; border: none;
-      padding: 8px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer;
-    }
-    .suggest-follow-btn.following { background: var(--card); color: var(--text); border: 1px solid var(--border); }
-
-    .fullscreen-profile {
-      position: absolute; inset: 0; background: var(--bg); z-index: 30;
-      display: none; flex-direction: column; height: 100dvh;
-    }
-    .fullscreen-profile.open { display: flex; }
-    .fp-header {
-      height: 54px; padding: 0 12px; background: var(--surface); border-bottom: 1px solid var(--border);
-      display: flex; align-items: center; gap: 10px; flex-shrink: 0;
-    }
-    .fp-body { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
-    .handle-pill {
-      display: inline-block; width: fit-content; background: var(--card); border: 1px solid var(--border);
-      padding: 4px 10px; border-radius: 999px; font-size: 12px; color: var(--muted);
-    }
-
-    .profile-wrap { padding: 18px 16px; display: flex; flex-direction: column; gap: 15px; }
-    .profile-top { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
-    .pfp-circle-wrap { position: relative; width: 78px; height: 78px; flex-shrink: 0; }
-    .pfp-circle {
-      width: 78px; height: 78px; border-radius: 50%; background: linear-gradient(135deg, #2563eb, #06b6d4);
-      display: flex; align-items: center; justify-content: center; font-size: 30px; font-weight: 700; color: #fff;
-      overflow: hidden; border: 2px solid var(--accent);
-    }
-    .pfp-circle img { width: 100%; height: 100%; object-fit: cover; }
-    .cam-badge {
-      position: absolute; right: -2px; bottom: -2px; width: 26px; height: 26px; border-radius: 50%;
-      background: var(--surface); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 12px; cursor: pointer;
-    }
-    .stats-row { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; gap: 6px; }
-    .stat-box strong { display: block; font-size: 16px; }
-    .stat-box span { font-size: 12px; color: var(--muted); }
-
-    .bio-block { display: flex; flex-direction: column; gap: 6px; }
-    .bio-name { font-size: 15px; font-weight: 700; }
-    .bio-handle { color: var(--muted); font-weight: 400; font-size: 13px; margin-left: 4px; cursor: pointer; }
-    .bio-text { font-size: 13px; color: var(--muted); }
-    .meta-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-    .meta-chip { background: var(--card); border: 1px solid var(--border); padding: 4px 10px; border-radius: 8px; font-size: 12px; color: var(--muted); }
-
-    .profile-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .btn-edit { background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 10px; border-radius: 10px; font-weight: 600; font-size: 13px; cursor: pointer; }
-    .btn-logout { background: var(--danger-bg); border: 1px solid rgba(251, 113, 133, 0.35); color: var(--danger-text); padding: 10px; border-radius: 10px; font-weight: 600; font-size: 13px; cursor: pointer; }
-
-    .reels-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
-    .reel-card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
-      padding: 12px; display: flex; flex-direction: column; gap: 10px;
-    }
-    .reel-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .reel-card-author { display: flex; align-items: center; gap: 8px; cursor: pointer; min-width: 0; }
-    .reel-mini-avatar {
-      width: 34px; height: 34px; border-radius: 50%; background: var(--card); border: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: var(--accent); flex-shrink: 0;
-    }
-    .reel-media {
-      width: 100%; min-height: 240px; max-height: 340px; border-radius: 12px; object-fit: cover;
-      background: var(--card); display: flex; align-items: center; justify-content: center; font-size: 36px;
-    }
-    .reel-engagement-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .reel-eng-btn {
-      background: var(--card); border: 1px solid var(--border); color: var(--text);
-      padding: 6px 11px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer;
-    }
-    .reel-eng-btn.liked { border-color: #f43f5e; color: #f43f5e; background: rgba(244, 63, 94, 0.12); }
-    .reel-footer-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .reel-share-btn {
-      background: var(--card); border: 1px solid var(--border); color: var(--text);
-      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer;
-    }
-    .tags-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
-    .tag-pill {
-      background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 600;
-      padding: 3px 9px; border-radius: 999px; cursor: pointer;
-    }
-    .comment-item {
-      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
-      padding: 8px 10px; display: flex; flex-direction: column; gap: 3px; font-size: 12px;
-    }
-
-    .share-targets-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding: 6px 0; }
-    .share-target-item { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; cursor: pointer; }
-    .share-avatar {
-      width: 62px; height: 62px; border-radius: 50%; background: var(--card); border: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px;
-      color: var(--accent); overflow: hidden;
-    }
-    .share-avatar img { width: 100%; height: 100%; object-fit: cover; }
-    .share-target-name {
-      font-size: 12px; font-weight: 600; max-width: 100%;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-
-    .inbox-wrap { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
-    .inbox-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .inbox-top h2 { font-size: 17px; }
-    .section-label { font-size: 13px; font-weight: 700; color: var(--muted); margin-top: 4px; }
-    .search-box {
-      width: 100%; background: var(--surface); border: 1px solid var(--border); color: var(--text);
-      padding: 10px 13px; border-radius: 12px; font-size: 14px; outline: none;
-    }
-    .search-box:focus { border-color: var(--accent); }
-
-    .people-banner {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
-      padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      font-size: 13px;
-    }
-
-    .action-pill-btn { background: var(--accent); color: #fff; border: none; padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer; }
-    .secondary-pill-btn { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer; }
-
-    .chat-row-item {
+    .row-item {
       background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px;
       display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer;
     }
-    .chat-row-left { display: flex; align-items: center; gap: 11px; min-width: 0; }
-    .row-avatar {
-      width: 44px; height: 44px; border-radius: 50%; background: var(--card); border: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--accent); flex-shrink: 0; overflow: hidden;
+    .row-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .avatar {
+      width: 42px; height: 42px; border-radius: 50%; background: var(--accent-soft); color: var(--accent);
+      border: 1px solid var(--border); display: flex; align-items: center; justify-content: center;
+      font-weight: 700; flex-shrink: 0; overflow: hidden;
     }
-    .row-avatar img { width: 100%; height: 100%; object-fit: cover; }
-    .row-title { font-size: 14px; font-weight: 600; }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .row-title { font-size: 14px; font-weight: 700; }
     .row-sub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 210px; }
 
-    .mutual-badge { background: var(--badge-bg); color: var(--badge-text); font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px; }
-    .not-mutual-badge { background: var(--card); color: var(--muted); border: 1px solid var(--border); font-size: 11px; padding: 3px 9px; border-radius: 999px; }
+    .badge-ok { background: var(--badge-bg); color: var(--badge-text); font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px; }
+    .badge-muted { background: var(--card); color: var(--muted); border: 1px solid var(--border); font-size: 11px; padding: 3px 9px; border-radius: 999px; }
+    .badge-danger { background: var(--danger-bg); color: var(--danger-text); font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px; }
 
-    .fullscreen-chat {
-      position: absolute; inset: 0; background: var(--bg); z-index: 25;
-      display: none; flex-direction: column; height: 100dvh;
-    }
-    .fullscreen-chat.open { display: flex; }
-
-    .chat-header {
-      min-height: 56px; padding: 8px 10px; background: var(--surface); border-bottom: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;
-    }
-    .chat-header-left { display: flex; align-items: center; gap: 8px; min-width: 0; cursor: pointer; }
-
-    .chat-messages {
-      flex: 1; overflow-y: auto; padding: 14px 12px; display: flex; flex-direction: column; gap: 12px;
-    }
-    .msg-row { max-width: 84%; display: flex; flex-direction: column; gap: 3px; }
-    .msg-row.me { align-self: flex-end; align-items: flex-end; }
-    .msg-row.other { align-self: flex-start; align-items: flex-start; }
-    .msg-sender { font-size: 11px; color: var(--accent); font-weight: 600; cursor: pointer; }
-
-    .bubble {
-      padding: 9px 13px; border-radius: 16px; font-size: 14px; line-height: 1.4;
-      cursor: pointer; word-break: break-word; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
-    }
-    .msg-row.other .bubble { background: var(--bubble-in); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
-    .msg-row.me .bubble { background: var(--bubble-out); color: var(--text); border: 1px solid var(--border); border-bottom-right-radius: 4px; }
-
-    .msg-photo { max-width: 210px; max-height: 220px; border-radius: 10px; display: block; object-fit: cover; }
-    .msg-sticker {
-      width: 124px; height: 124px; object-fit: contain; border-radius: 16px;
-      background: rgba(255,255,255,0.06); border: 2px dashed var(--accent); padding: 6px; display: block;
-    }
-    .msg-reel-card {
-      width: 205px; background: var(--surface); border: 1px solid var(--border);
-      border-radius: 12px; padding: 8px; display: flex; flex-direction: column; gap: 5px; color: var(--text);
-    }
-    .msg-reel-thumb { width: 100%; height: 115px; object-fit: cover; border-radius: 8px; background: var(--card); }
-
-    .draft-sticker-thumb, .draft-photo-thumb {
-      width: 44px; height: 44px; object-fit: cover; border-radius: 8px;
-      border: 1px solid var(--border); background: var(--card);
-    }
-
-    .reaction-chip {
-      background: var(--card); border: 1px solid var(--border); border-radius: 999px;
-      padding: 2px 7px; font-size: 12px; margin-top: 2px;
-    }
-
-    .quote-box {
-      background: rgba(0,0,0,0.25); border-left: 3px solid var(--accent);
-      padding: 5px 8px; border-radius: 6px; margin-bottom: 5px; font-size: 12px;
-    }
-
-    .poll-box {
+    .stories-row { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; }
+    .story-pill {
       background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
-      padding: 12px; min-width: 240px; color: var(--text);
+      padding: 10px 12px; min-width: 115px; cursor: pointer; display: flex; flex-direction: column; gap: 4px; flex-shrink: 0;
     }
-    .poll-opt {
-      position: relative; background: var(--card); border: 1px solid var(--border); border-radius: 10px;
-      padding: 8px 10px; margin-top: 7px; cursor: pointer; overflow: hidden; display: flex; justify-content: space-between; font-size: 13px;
-    }
-    .poll-opt.voted { border-color: var(--accent); }
-    .poll-bar { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent-soft); }
-    .poll-opt span { position: relative; z-index: 1; }
 
-    .media-draft-bar, .reply-strip, .mutual-lock-bar {
-      display: none; padding: 8px 12px; background: var(--surface); border-top: 1px solid var(--border);
-      justify-content: space-between; align-items: center; font-size: 12px; gap: 8px;
+    .reel-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 12px; display: flex; flex-direction: column; gap: 8px;
     }
-    .media-draft-bar.show, .reply-strip.show, .mutual-lock-bar.show { display: flex; }
+    .reel-media {
+      width: 100%; min-height: 180px; max-height: 300px; border-radius: 12px; object-fit: cover;
+      background: var(--card); display: flex; align-items: center; justify-content: center; font-size: 32px;
+    }
+    .action-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
-    .composer {
-      padding: 8px 10px; background: var(--surface); border-top: 1px solid var(--border);
-      display: flex; align-items: center; gap: 6px;
+    .profile-top { display: flex; align-items: center; gap: 14px; }
+    .stats-grid { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; gap: 6px; }
+    .stats-grid strong { display: block; font-size: 16px; }
+    .stats-grid span { font-size: 12px; color: var(--muted); }
+    .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    .chat-box { display: flex; flex-direction: column; gap: 10px; }
+    .chat-header-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 10px 12px;
     }
-    .tool-btn {
-      width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border);
-      background: var(--card); color: var(--accent); font-size: 15px; cursor: pointer; flex-shrink: 0;
+    .msg-list { display: flex; flex-direction: column; gap: 8px; max-height: 50dvh; overflow-y: auto; padding: 4px; }
+    .msg-bubble {
+      max-width: 84%; padding: 9px 12px; border-radius: 14px; font-size: 13px; line-height: 1.4;
+      border: 1px solid var(--border); cursor: pointer;
     }
-    .composer input {
-      flex: 1; min-width: 0; background: var(--card); border: 1px solid var(--border); color: var(--text);
-      padding: 9px 12px; border-radius: 999px; font-size: 14px; outline: none;
+    .msg-me { align-self: flex-end; background: var(--accent-soft); }
+    .msg-other { align-self: flex-start; background: var(--card); }
+    .reply-quote {
+      border-left: 3px solid var(--accent); background: rgba(0, 0, 0, 0.2);
+      padding: 4px 8px; border-radius: 6px; margin-bottom: 5px; font-size: 11px; color: var(--muted);
     }
-    .send-btn {
-      width: 38px; height: 38px; border-radius: 50%; border: none; background: var(--accent);
-      color: #fff; font-size: 15px; cursor: pointer; flex-shrink: 0;
+    .reply-banner {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; font-size: 12px;
     }
+    .composer { display: flex; gap: 8px; align-items: center; }
 
     .bottom-nav {
-      position: absolute; left: 0; right: 0; bottom: 0; height: 56px;
+      position: fixed; bottom: 0; width: 100%; max-width: 480px; height: 56px;
       background: var(--surface); border-top: 1px solid var(--border);
-      display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; z-index: 15;
+      display: grid; grid-template-columns: repeat(5, 1fr); z-index: 15;
     }
-    .nav-btn { background: transparent; border: none; color: var(--muted); font-size: 19px; cursor: pointer; height: 100%; display: flex; align-items: center; justify-content: center; }
-    .nav-btn.active { color: var(--text); }
-    .plus-pill {
-      background: var(--card); border: 1px solid var(--border); color: var(--text);
-      width: 38px; height: 30px; border-radius: 9px; font-size: 18px; display: flex; align-items: center; justify-content: center;
+    .nav-btn {
+      background: transparent; border: none; color: var(--muted); font-size: 18px;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
     }
+    .nav-btn.active { color: var(--accent); font-weight: 700; }
 
     .modal-bg {
-      position: absolute; inset: 0; background: rgba(0,0,0,0.72); display: none; align-items: flex-end; z-index: 40;
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); display: none;
+      align-items: flex-end; justify-content: center; z-index: 40;
     }
     .modal-bg.show { display: flex; }
     .modal-sheet {
-      width: 100%; background: var(--surface); border-top: 1px solid var(--border);
+      width: 100%; max-width: 480px; background: var(--surface); border-top: 1px solid var(--border);
       border-top-left-radius: 18px; border-top-right-radius: 18px; padding: 16px;
       display: flex; flex-direction: column; gap: 10px; max-height: 85dvh; overflow-y: auto;
-    }
-    .modal-sheet input {
-      width: 100%; background: var(--card); border: 1px solid var(--border); color: var(--text);
-      padding: 10px 12px; border-radius: 10px; font-size: 14px; outline: none;
-    }
-    .primary-btn { background: var(--accent); color: #fff; border: none; padding: 11px; border-radius: 10px; font-weight: 600; cursor: pointer; }
-    .emoji-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
-    .emoji-btn { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 8px; font-size: 18px; cursor: pointer; }
-    .member-check {
-      display: flex; align-items: center; justify-content: space-between;
-      background: var(--card); border: 1px solid var(--border); padding: 9px 12px; border-radius: 10px; cursor: pointer; font-size: 13px;
     }
   </style>
 </head>
 <body>
   <div class="app">
-    <div class="auth-screen" id="authScreen" style="display:none;">
+    <div class="topbar">
       <div class="brand"><span class="brand-drop">💧</span> Rimurugram</div>
-
-      <div class="auth-switch">
-        <button id="tabSignup" class="active" onclick="switchAuthTab('signup')">Sign Up</button>
-        <button id="tabLogin" onclick="switchAuthTab('login')">Login</button>
-      </div>
-
-      <form class="form-box" id="signupForm" onsubmit="signupAccount(event)">
-        <div class="field-group">
-          <label for="suName">Full Name *</label>
-          <input type="text" id="suName" placeholder="e.g. Fayaz" required />
-        </div>
-        <div class="field-group">
-          <label for="suUsername">Username *</label>
-          <input type="text" id="suUsername" placeholder="e.g. ayano_789" required />
-        </div>
-        <div class="field-group">
-          <label for="suGmail">Gmail ID *</label>
-          <input type="email" id="suGmail" placeholder="yourname@gmail.com" required />
-        </div>
-        <div class="field-group">
-          <label for="suPassword">Password *</label>
-          <input type="password" id="suPassword" placeholder="At least 6 characters" minlength="6" required />
-        </div>
-        <div class="field-group">
-          <label>Gender *</label>
-          <div class="gender-row">
-            <button type="button" class="gender-chip selected" data-g="Male" onclick="selectGender('Male')">Male</button>
-            <button type="button" class="gender-chip" data-g="Female" onclick="selectGender('Female')">Female</button>
-            <button type="button" class="gender-chip" data-g="Other" onclick="selectGender('Other')">Other</button>
-          </div>
-        </div>
-        <div class="field-group">
-          <label for="suDob">Date of Birth (DOB) *</label>
-          <input type="date" id="suDob" required />
-        </div>
-        <div class="error-msg" id="authError"></div>
-        <button type="submit" class="primary-btn">Create Account</button>
-      </form>
-
-      <form class="form-box" id="loginForm" style="display:none;" onsubmit="loginAccount(event)">
-        <div class="field-group">
-          <label for="loginUser">Username or Gmail ID *</label>
-          <input type="text" id="loginUser" placeholder="@username or name@gmail.com" required />
-        </div>
-        <div class="field-group">
-          <label for="loginPassword">Password *</label>
-          <input type="password" id="loginPassword" placeholder="Enter your password" required />
-        </div>
-        <div style="display:flex;justify-content:flex-end;">
-          <button type="button" class="pill-btn" onclick="openForgotPasswordModal()">Forgot Password?</button>
-        </div>
-        <div class="error-msg" id="loginError"></div>
-        <button type="submit" class="primary-btn">Login</button>
-      </form>
-
-      <div class="saved-accounts" id="savedAccountsBox" style="display:none;"></div>
-    </div>
-
-    <div id="mainShell" style="display:none; flex-direction:column; height:100dvh;">
-      <div class="topbar">
-        <div class="brand"><span class="brand-drop">💧</span> Rimurugram</div>
-        <div class="topbar-actions">
-          <button class="pill-btn" id="modeToggleBtn" onclick="toggleLightDarkMode()">☀️ Light</button>
-          <button class="icon-btn" title="Notifications" onclick="openNotificationsModal()">
-            🔔<span class="notif-dot" id="notifDot" style="display:none;"></span>
-          </button>
-          <button class="icon-btn" title="Messages" onclick="switchTab('chats')">✈️</button>
-        </div>
-      </div>
-
-      <div class="main-content" id="mainContent"></div>
-
-      <div class="bottom-nav">
-        <button class="nav-btn" id="navReels" onclick="switchTab('reels')">🎬</button>
-        <button class="nav-btn" id="navSearch" onclick="switchTab('search')">🔍</button>
-        <button class="nav-btn" id="navCreate" onclick="openCreateMenuModal()"><span class="plus-pill">+</span></button>
-        <button class="nav-btn" id="navChats" onclick="switchTab('chats')">💬</button>
-        <button class="nav-btn active" id="navProfile" onclick="switchTab('profile')">👤</button>
+      <div class="topbar-actions">
+        <button type="button" class="pill-btn" id="modeToggleBtn" onclick="window.toggleMode()">☀️ Light</button>
+        <button type="button" class="icon-btn" title="Notifications" onclick="window.openNotifications()">
+          🔔<span class="notif-dot" id="notifDot" style="display:none;"></span>
+        </button>
+        <button type="button" class="icon-btn" title="Chats" onclick="window.switchTab('chats')">💬</button>
       </div>
     </div>
 
-    <div class="modal-bg" id="forgotPasswordModal" onclick="closeModal(event)">
-      <div class="modal-sheet" onclick="event.stopPropagation()">
-        <h3>Reset Password via Email OTP</h3>
-        <input type="email" id="fpEmailInput" placeholder="Enter your registered Gmail ID" />
-        <button type="button" class="primary-btn" onclick="sendForgotOtp()">Send OTP to Email</button>
-        <div id="fpOtpNotice" class="ok-msg"></div>
-        <input type="text" id="fpOtpInput" placeholder="Enter 6-digit OTP" maxlength="6" />
-        <input type="password" id="fpNewPasswordInput" placeholder="Enter new password (min 6 chars)" />
-        <div id="fpError" class="error-msg"></div>
-        <button type="button" class="primary-btn" onclick="verifyOtpAndResetPassword()">Verify OTP & Set New Password</button>
-        <button type="button" class="btn-edit" onclick="closeModal()">Cancel</button>
-      </div>
+    <div class="main-content" id="mainContent"></div>
+
+    <div class="bottom-nav">
+      <button type="button" class="nav-btn active" id="nav-reels" onclick="window.switchTab('reels')">🎬</button>
+      <button type="button" class="nav-btn" id="nav-search" onclick="window.switchTab('search')">🔍</button>
+      <button type="button" class="nav-btn" id="nav-create" onclick="window.openCreateModal()">➕</button>
+      <button type="button" class="nav-btn" id="nav-chats" onclick="window.switchTab('chats')">✈️</button>
+      <button type="button" class="nav-btn" id="nav-profile" onclick="window.switchTab('profile')">👤</button>
     </div>
 
-    <div class="modal-bg" id="profileSettingsModal" onclick="closeModal(event)">
-      <div class="modal-sheet" onclick="event.stopPropagation()">
-        <div class="inbox-top">
-          <h3>Settings</h3>
-          <button class="secondary-pill-btn" onclick="closeModal()">Close</button>
-        </div>
-        <button class="btn-edit" onclick="openChangePasswordModal()">🔐 Change Password</button>
-        <button class="btn-edit" onclick="openYourActivityModal('likes')">📊 Your Activity (Likes & Comments)</button>
-      </div>
-    </div>
-
-    <div class="modal-bg" id="changePasswordModal" onclick="closeModal(event)">
-      <div class="modal-sheet" onclick="event.stopPropagation()">
-        <h3>Change Password</h3>
-        <input type="password" id="cpCurrentPassword" placeholder="Current password" />
-        <input type="password" id="cpNewPassword" placeholder="New password (min 6 chars)" />
-        <input type="password" id="cpConfirmPassword" placeholder="Confirm new password" />
-        <div id="cpError" class="error-msg"></div>
-        <div id="cpSuccess" class="ok-msg"></div>
-        <button type="button" class="primary-btn" onclick="submitChangePassword()">Update Password</button>
-        <button type="button" class="btn-edit" onclick="closeModal()">Cancel</button>
-      </div>
-    </div>
-
-    <div class="modal-bg" id="yourActivityModal" onclick="closeModal(event)">
-      <div class="modal-sheet" id="yourActivitySheet" onclick="event.stopPropagation()"></div>
-    </div>
-
-    <div class="modal-bg" id="createStoryModal" onclick="closeModal(event)">
-      <div class="modal-sheet" onclick="event.stopPropagation()">
-        <h3>Add to Story</h3>
-        <input type="text" id="storyQuoteInput" placeholder="Top quote / headline (optional)" />
-        <input type="text" id="storyTextInput" placeholder="Write story text or caption..." />
-        <div style="display:flex;gap:8px;">
-          <button type="button" class="btn-edit" style="flex:1;" onclick="publishTextStory('dark')">🌌 Dark Card</button>
-          <button type="button" class="btn-edit" style="flex:1;" onclick="publishTextStory('crimson')">🔥 Crimson Card</button>
-          <button type="button" class="primary-btn" style="flex:1;" onclick="publishTextStory('emerald')">Post Story</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="modal-bg" id="storyModal" onclick="closeModal(event)">
-      <div class="modal-sheet" id="storySheet" onclick="event.stopPropagation()"></div>
-    </div>
-
-    <div class="modal-bg" id="reelShareModal" onclick="closeModal(event)">
-      <div class="modal-sheet" id="reelShareSheet" onclick="event.stopPropagation()"></div>
-    </div>
-
-    <div class="modal-bg" id="reelCommentsModal" onclick="closeModal(event)">
-      <div class="modal-sheet" id="reelCommentsSheet" onclick="event.stopPropagation()"></div>
-    </div>
-
-    <div class="modal-bg" id="deleteAccountModal" onclick="closeModal(event)">
-      <div class="modal-sheet" onclick="event.stopPropagation()">
-        <h3>Delete Rimurugram Account</h3>
-        <div style="font-size:12px;color:var(--muted);">Enter your account password to permanently delete your Rimurugram account.</div>
-        <input type="password" id="deleteAccPassword" placeholder="Enter your password" onkeydown="if(event.key==='Enter') confirmDeleteAccount()" />
-        <div class="error-msg" id="deleteAccError"></div>
-        <button class="btn-logout" onclick="confirmDeleteAccount()">🗑️ Permanently Delete Account</button>
-        <button class="btn-edit" onclick="closeModal()">Cancel</button>
-      </div>
-    </div>
-
-    <div class="fullscreen-profile" id="fullProfileView">
-      <div class="fp-header">
-        <button class="icon-btn" onclick="closeFullProfile()">←</button>
-        <strong style="font-size:16px;" id="fpHeaderHandle">@username</strong>
-      </div>
-      <div class="fp-body" id="fpBody"></div>
-    </div>
-
-    <div class="modal-bg" id="chatInfoModal" onclick="closeModal(event)">
-      <div class="modal-sheet" id="chatInfoSheet" onclick="event.stopPropagation()"></div>
-    </div>
-
-    <div class="fullscreen-chat" id="fullChatView" data-chat-theme="default">
-      <div class="chat-header">
-        <div class="chat-header-left" onclick="openChatPeerProfile()">
-          <button class="icon-btn" onclick="event.stopPropagation(); closeFullChat()">←</button>
-          <div>
-            <div style="font-size:15px;font-weight:700;" id="fcTitle">Chat</div>
-            <div style="font-size:11px;color:var(--muted);" id="fcSub">Tap for profile</div>
-          </div>
-        </div>
-        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-          <span id="fcMutualBadge" class="mutual-badge" style="display:none;">Mutual</span>
-          <button class="pill-btn" onclick="openChatInfoModal()">⚙️ Info</button>
-          <button class="pill-btn" id="fcPollBtn" onclick="openPollModal()">📊 Poll</button>
-          <button class="pill-btn" id="fcBlockBtn" onclick="toggleBlockCurrentPeer()">🚫 Block</button>
-        </div>
-      </div>
-
-      <div class="chat-messages" id="fcMessages"></div>
-
-      <div class="mutual-lock-bar" id="mutualLockBar">
-        <span id="mutualLockText">Mutual follow is required to send direct messages.</span>
-        <button class="action-pill-btn" id="mutualFollowBtn" onclick="toggleFollowPeerFromChat()">Follow</button>
-      </div>
-
-      <div class="media-draft-bar" id="mediaDraftBar">
-        <div style="display:flex;align-items:center;gap:8px;min-width:0;">
-          <img id="mediaDraftPreview" class="draft-photo-thumb" alt="preview" />
-          <span id="mediaDraftLabel">Photo selected</span>
-        </div>
-        <div style="display:flex;gap:6px;">
-          <button class="pill-btn" id="convertStickerBtn" onclick="convertDraftToSticker()">✨ Photo → Sticker</button>
-          <button class="icon-btn" onclick="clearMediaDraft()">✕</button>
-        </div>
-      </div>
-
-      <div class="reply-strip" id="replyStrip">
-        <span id="replyStripText">Replying...</span>
-        <button class="icon-btn" onclick="clearReply()">✕</button>
-      </div>
-
-      <div class="composer" id="chatComposer">
-        <input type="file" id="chatPhotoInput" accept="image/*" style="display:none;" onchange="onChatPhotoPick(event)" />
-        <button class="tool-btn" title="Send Photo" onclick="document.getElementById('chatPhotoInput').click()">🖼️</button>
-        <button class="tool-btn" title="Photo to Sticker" onclick="triggerPhotoToSticker()">✨</button>
-        <input type="text" id="fcInput" placeholder="Message..." onkeydown="if(event.key==='Enter') sendChatMsg()" />
-        <button class="send-btn" onclick="sendChatMsg()">➤</button>
-      </div>
-    </div>
-
-    <div class="modal-bg" id="notificationsModal" onclick="closeModal(event)">
-      <div class="modal-sheet" onclick="event.stopPropagation()">
-        <div class="inbox-top">
-          <h3>Notifications</h3>
-          <button class="secondary-pill-btn" onclick="clearNotifications()">Clear All</button>
-        </div>
-        <div id="notificationsList" style="display:flex;flex-direction:column;gap:8px;"></div>
-      </div>
-    </div>
-
-    <div class="modal-bg" id="createMenuModal" onclick="closeModal(event)">
-      <div class="modal-sheet" onclick="event.stopPropagation()">
-        <h3>Create</h3>
-        <button class="primary-btn" onclick="openUploadReelModal()">🎬 Upload Reel</button>
-        <button class="btn-edit" onclick="openCreateGroupModal()">👥 Create Group & Add Members</button>
-      </div>
-    </div>
-
-    <div class="modal-bg" id="uploadReelModal" onclick="closeModal(event)">
-      <div class="modal-sheet" onclick="event.stopPropagation()">
-        <h3>Upload Reel</h3>
-        <input type="text" id="reelCaption" placeholder="Reel caption (e.g. Anime edit)" required />
-        <input type="text" id="reelHashtags" placeholder="Hashtags (e.g. #animeedit #edit)" />
-        <input type="file" id="reelVideoFile" accept="video/*,image/*" onchange="onReelFilePick(event)" />
-        <div id="reelPreviewBox" style="font-size:12px;color:var(--muted);">Choose a video or image file</div>
-        <button class="primary-btn" onclick="publishReel()">Post Reel</button>
-      </div>
-    </div>
-
-    <div class="modal-bg" id="chatThemeModal" onclick="closeModal(event)">
-      <div class="modal-sheet" onclick="event.stopPropagation()">
-        <h3 id="chatThemeTitle">Choose Chat Theme</h3>
-        <button class="btn-edit" onclick="selectChatTheme('default')">⚪ Default (App Mode)</button>
-        <button class="btn-edit" onclick="selectChatTheme('midnight')">🌌 Midnight Chat</button>
-        <button class="btn-edit" onclick="selectChatTheme('crimson')">🌹 Crimson Chat</button>
-        <button class="btn-edit" onclick="selectChatTheme('emerald')">🌿 Emerald Chat</button>
-      </div>
-    </div>
-
-    <div class="modal-bg" id="msgActionModal" onclick="closeModal(event)">
-      <div class="modal-sheet" onclick="event.stopPropagation()">
-        <h3>React</h3>
-        <div class="emoji-row">
-          <button class="emoji-btn" onclick="reactToSelected('👍')">👍</button>
-          <button class="emoji-btn" onclick="reactToSelected('❤️')">❤️</button>
-          <button class="emoji-btn" onclick="reactToSelected('😂')">😂</button>
-          <button class="emoji-btn" onclick="reactToSelected('🔥')">🔥</button>
-          <button class="emoji-btn" onclick="reactToSelected('🥀')">🥀</button>
-        </div>
-        <h3>Message Actions</h3>
-        <button class="btn-edit" onclick="setReplyToSelected()">↩️ Reply</button>
-        <button class="btn-edit" onclick="deleteMsgForMe()">🙈 Delete for me</button>
-        <button class="btn-logout" id="unsendMsgBtn" onclick="unsendSelectedMsg()">🗑️ Unsend Message</button>
-        <div id="forwardTargets" style="display:flex;flex-direction:column;gap:8px;"></div>
-      </div>
-    </div>
-
-    <div class="modal-bg" id="createGroupModal" onclick="closeModal(event)">
-      <div class="modal-sheet" onclick="event.stopPropagation()">
-        <h3>Create Group & Add Members</h3>
-        <input type="text" id="newGroupName" placeholder="Group Name" />
-        <input type="file" id="newGroupPfpFile" accept="image/*" onchange="onNewGroupPfpPick(event)" />
-        <input type="text" id="newGroupPfpUrl" placeholder="Or paste Group PFP image URL (optional)" />
-        <div id="groupMemberList" style="display:flex;flex-direction:column;gap:8px;"></div>
-        <button class="primary-btn" onclick="createGroupWithMembers()">Create Group</button>
-      </div>
-    </div>
-
-    <div class="modal-bg" id="newDmModal" onclick="closeModal(event)">
-      <div class="modal-sheet" onclick="event.stopPropagation()">
-        <h3>Start Direct Message</h3>
-        <div id="dmUserList" style="display:flex;flex-direction:column;gap:8px;"></div>
-      </div>
-    </div>
-
-    <div class="modal-bg" id="editProfileModal" onclick="closeModal(event)">
-      <div class="modal-sheet" onclick="event.stopPropagation()">
-        <h3>Edit Profile & PFP</h3>
-        <input type="text" id="editName" placeholder="Display Name" />
-        <input type="text" id="editBio" placeholder="Bio" />
-        <input type="file" id="editPfpFile" accept="image/*" onchange="onPfpPick(event)" />
-        <input type="text" id="editPfpUrl" placeholder="Or paste PFP image URL" />
-        <button class="primary-btn" onclick="saveProfileEdit()">Save Changes</button>
-      </div>
-    </div>
-
-    <div class="modal-bg" id="pollModal" onclick="closeModal(event)">
-      <div class="modal-sheet" onclick="event.stopPropagation()">
-        <h3>Create Group Poll</h3>
-        <input type="text" id="pollQ" placeholder="Poll question..." />
-        <input type="text" class="p-opt" placeholder="Option 1" />
-        <input type="text" class="p-opt" placeholder="Option 2" />
-        <input type="text" class="p-opt" placeholder="Option 3 (optional)" />
-        <button class="primary-btn" onclick="postPoll()">Create Poll</button>
-      </div>
+    <div class="modal-bg" id="modalBg" onclick="window.closeModal(event)">
+      <div class="modal-sheet" id="modalSheet" onclick="event.stopPropagation()"></div>
     </div>
   </div>
 
@@ -817,580 +210,1255 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyAUEQmKBgygnJJIf3DivyldamMSXrwu_qk",
-      authDomain: "rimurugram-new.firebaseapp.com",
-      projectId: "rimurugram-new",
-      storageBucket: "rimurugram-new.firebasestorage.app",
-      messagingSenderId: "462963067571",
-      appId: "1:462963067571:web:fad2159b9501229cec7ec6"
-    };
+    const STORAGE_KEY = "rimurugram_full_clean_v2";
+    const SESSION_KEY = "rimurugram_full_session_v2";
 
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
-    const docRef = doc(db, "rimurugram", "state_full_v24");
-
-    const SESSION_KEY = "rimurugram_session_v24";
-    const CACHE_KEY = "rimurugram_full_v24";
-
-    let cachedData = {};
-    try {
-      cachedData = JSON.parse(localStorage.getItem(CACHE_KEY)) || {};
-    } catch {
-      cachedData = {};
-    }
-
-    let state = {
-      mode: cachedData.mode || "dark",
-      chatThemes: cachedData.chatThemes || {},
-      activeTab: cachedData.activeTab || "profile",
+    const defaultState = {
+      mode: "dark",
+      activeTab: "reels",
       activeChatId: null,
-      currentUserId: localStorage.getItem(SESSION_KEY) || null,
-      blockedUsers: cachedData.blockedUsers || [],
-      mutedChats: cachedData.mutedChats || [],
-      nicknames: cachedData.nicknames || {},
-      dismissedSuggested: cachedData.dismissedSuggested || [],
-      users: Array.isArray(cachedData.users) ? cachedData.users : [],
-      reels: Array.isArray(cachedData.reels) ? cachedData.reels : [],
-      stories: Array.isArray(cachedData.stories) ? cachedData.stories : [],
-      chats: Array.isArray(cachedData.chats) ? cachedData.chats : []
+      viewedUserId: null,
+      authMode: "login",
+      currentUserId: null,
+      users: [
+        {
+          id: "u_demo_1",
+          name: "Rimuru",
+          username: "rimuru_slime",
+          email: "rimuru@example.com",
+          password: "password123",
+          bio: "Tempest Federation & Light Novel Edits",
+          pfp: "",
+          following: ["u_demo_2"],
+          followers: ["u_demo_2"],
+          blockedUsers: [],
+          notifications: []
+        },
+        {
+          id: "u_demo_2",
+          name: "Ayano",
+          username: "ayano_dev",
+          email: "ayano@example.com",
+          password: "password123",
+          bio: "Web apps, anime & stories",
+          pfp: "",
+          following: ["u_demo_1"],
+          followers: ["u_demo_1"],
+          blockedUsers: [],
+          notifications: []
+        }
+      ],
+      reels: [
+        {
+          id: "r_1",
+          authorId: "u_demo_1",
+          authorName: "Rimuru",
+          username: "rimuru_slime",
+          caption: "Welcome to Rimurugram! #rimurugram #anime",
+          mediaUrl: "",
+          mediaKind: "none",
+          likes: [],
+          comments: []
+        }
+      ],
+      stories: [
+        {
+          id: "s_1",
+          userId: "u_demo_1",
+          username: "rimuru_slime",
+          text: "All features live: GC Admin, Block, Reply, Forward, User Info, Reels & Stories!",
+          likes: [],
+          viewers: []
+        }
+      ],
+      chats: [
+        {
+          id: "dm_u_demo_1_u_demo_2",
+          type: "dm",
+          name: "",
+          adminIds: [],
+          members: ["u_demo_1", "u_demo_2"],
+          messages: [
+            { id: "m_1", senderId: "u_demo_1", text: "Tap any message to Reply or Forward!", time: "Now", replyTo: null }
+          ]
+        }
+      ]
     };
 
-    let selectedGender = "Male";
+    let state = loadLocalState();
+    let searchText = "";
+    let tempMedia = { url: "", kind: "none" };
     let tempPfp = "";
-    let tempGroupPfp = "";
-    let tempReelData = { src: "", kind: "" };
-    let mediaDraft = null;
-    let selectedMemberIds = new Set();
     let replyDraft = null;
-    let selectedMsgId = null;
-    let sharingReelId = null;
-    let commentingReelId = null;
-    let viewingStoryId = null;
-    let showStoryInsightsList = false;
-    let shareFilterQuery = "";
-    let searchQuery = "";
-    let viewedProfileId = null;
-    let pressTimer = null;
-    let touchMoved = false;
-    let suppressNextClick = false;
+    let dbDocRef = null;
     let isSaving = false;
-    let activitySubTab = "likes";
-    let showLikedReelsDrawer = false;
-    let pendingOtpCode = "";
-    let pendingOtpEmail = "";
 
-    function normalizeUniqueIds(arr) {
-      return Array.from(new Set((Array.isArray(arr) ? arr : []).filter(Boolean)));
-    }
-
-    function hasOpenModal() {
-      return Boolean(document.querySelector(".modal-bg.show"));
-    }
-
-    function setDeviceSessionUser(uid) {
-      state.currentUserId = uid || null;
-      if (uid) {
-        localStorage.setItem(SESSION_KEY, uid);
-      } else {
-        localStorage.removeItem(SESSION_KEY);
+    function loadLocalState() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        const sess = localStorage.getItem(SESSION_KEY);
+        const merged = {
+          ...defaultState,
+          ...(raw || {}),
+          users: Array.isArray(raw?.users) && raw.users.length ? raw.users : defaultState.users,
+          reels: Array.isArray(raw?.reels) ? raw.reels : defaultState.reels,
+          stories: Array.isArray(raw?.stories) ? raw.stories : defaultState.stories,
+          chats: Array.isArray(raw?.chats) ? raw.chats : defaultState.chats
+        };
+        if (sess && merged.users.some(u => u.id === sess)) merged.currentUserId = sess;
+        return merged;
+      } catch {
+        return { ...defaultState };
       }
     }
 
-    async function save() {
-      localStorage.setItem(CACHE_KEY, JSON.stringify({
-        mode: state.mode,
-        chatThemes: state.chatThemes,
-        activeTab: state.activeTab,
-        blockedUsers: state.blockedUsers,
-        mutedChats: state.mutedChats,
-        nicknames: state.nicknames,
-        dismissedSuggested: state.dismissedSuggested,
-        users: state.users,
-        reels: state.reels,
-        stories: state.stories,
-        chats: state.chats
-      }));
+    function saveLocalState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        if (state.currentUserId) localStorage.setItem(SESSION_KEY, state.currentUserId);
+        else localStorage.removeItem(SESSION_KEY);
+      } catch (err) {
+        console.warn("Local save warning:", err);
+      }
+    }
 
+    async function persist() {
+      saveLocalState();
+      if (!dbDocRef) return;
       isSaving = true;
       try {
-        await setDoc(docRef, {
+        await setDoc(dbDocRef, {
           users: state.users,
           reels: state.reels,
           stories: state.stories,
           chats: state.chats
         }, { merge: true });
       } catch (err) {
-        console.error("Save error:", err);
+        console.warn("Firestore sync skipped:", err);
+      } finally {
+        setTimeout(() => { isSaving = false; }, 200);
       }
-      setTimeout(() => { isSaving = false; }, 250);
     }
 
-    onSnapshot(docRef, (snap) => {
-      if (!snap.exists() || isSaving) return;
-      const remote = snap.data();
-      if (!Array.isArray(remote.users)) return;
+    function initFirebase() {
+      try {
+        const firebaseConfig = {
+          apiKey: "AIzaSyAUEQmKBgygnJJIf3DivyldamMSXrwu_qk",
+          authDomain: "rimurugram-new.firebaseapp.com",
+          projectId: "rimurugram-new",
+          storageBucket: "rimurugram-new.firebasestorage.app",
+          messagingSenderId: "462963067571",
+          appId: "1:462963067571:web:fad2159b9501229cec7ec6"
+        };
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        dbDocRef = doc(db, "rimurugram", "full_clean_state_v2");
 
-      state.users = remote.users;
-      state.reels = Array.isArray(remote.reels) ? remote.reels : [];
-      state.stories = Array.isArray(remote.stories) ? remote.stories : [];
-      state.chats = Array.isArray(remote.chats) ? remote.chats : [];
+        onSnapshot(dbDocRef, (snap) => {
+          if (!snap.exists() || isSaving) return;
+          const data = snap.data();
+          if (!Array.isArray(data.users) || !data.users.length) return;
+          state.users = data.users;
+          state.reels = Array.isArray(data.reels) ? data.reels : state.reels;
+          state.stories = Array.isArray(data.stories) ? data.stories : state.stories;
+          state.chats = Array.isArray(data.chats) ? data.chats : state.chats;
+          if (state.currentUserId && !state.users.some(u => u.id === state.currentUserId)) {
+            state.currentUserId = null;
+          }
+          saveLocalState();
+          render();
+        }, () => {});
+      } catch {}
+    }
 
-      const localUid = localStorage.getItem(SESSION_KEY);
-      if (localUid && state.users.some(u => u.id === localUid)) {
-        state.currentUserId = localUid;
+    function me() {
+      return state.users.find(u => u.id === state.currentUserId) || null;
+    }
+
+    function isMutual(u1, u2Id) {
+      if (!u1 || !u2Id) return false;
+      const u2 = state.users.find(u => u.id === u2Id);
+      if (!u2) return false;
+      return (u1.following || []).includes(u2Id) && (u2.following || []).includes(u1.id);
+    }
+
+    function isBlockedBetween(u1, u2Id) {
+      if (!u1 || !u2Id) return false;
+      const u2 = state.users.find(u => u.id === u2Id);
+      const iBlocked = (u1.blockedUsers || []).includes(u2Id);
+      const theyBlocked = u2 ? (u2.blockedUsers || []).includes(u1.id) : false;
+      return iBlocked || theyBlocked;
+    }
+
+    function esc(s) {
+      return String(s || "").replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    function applyMode() {
+      document.documentElement.setAttribute("data-mode", state.mode === "light" ? "light" : "dark");
+      const btn = document.getElementById("modeToggleBtn");
+      if (btn) btn.textContent = state.mode === "dark" ? "☀️ Light" : "🌙 Dark";
+    }
+
+    function updateNav() {
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      const activeId = state.activeTab === "chat_room" ? "nav-chats" : `nav-${state.activeTab}`;
+      const el = document.getElementById(activeId);
+      if (el) el.classList.add("active");
+
+      const user = me();
+      const dot = document.getElementById("notifDot");
+      if (dot) dot.style.display = user && Array.isArray(user.notifications) && user.notifications.length ? "block" : "none";
+    }
+
+    window.toggleMode = async () => {
+      state.mode = state.mode === "dark" ? "light" : "dark";
+      applyMode();
+      await persist();
+    };
+
+    window.switchTab = async (tab) => {
+      state.activeTab = tab;
+      if (tab !== "chat_room") {
+        state.activeChatId = null;
+        replyDraft = null;
+      }
+      if (tab !== "user_profile") state.viewedUserId = null;
+      render();
+      await persist();
+    };
+
+    window.switchAuthMode = (mode) => {
+      state.authMode = mode;
+      render();
+    };
+
+    window.handleLogin = async (e) => {
+      e.preventDefault();
+      const idVal = document.getElementById("loginId").value.trim().replace(/^@+/, "").toLowerCase();
+      const passVal = document.getElementById("loginPass").value;
+      const errEl = document.getElementById("authErr");
+
+      const found = state.users.find(u =>
+        u.username.toLowerCase() === idVal || (u.email || "").toLowerCase() === idVal
+      );
+      if (!found || found.password !== passVal) {
+        if (errEl) errEl.textContent = "Invalid username/email or password.";
+        return;
+      }
+      state.currentUserId = found.id;
+      state.activeTab = "reels";
+      render();
+      await persist();
+    };
+
+    window.handleSignup = async (e) => {
+      e.preventDefault();
+      const name = document.getElementById("suName").value.trim();
+      const username = document.getElementById("suUsername").value.trim().replace(/^@+/, "");
+      const email = document.getElementById("suEmail").value.trim().toLowerCase();
+      const password = document.getElementById("suPass").value;
+      const errEl = document.getElementById("authErr");
+
+      if (!name || !username || !email || password.length < 6) {
+        if (errEl) errEl.textContent = "Fill all fields (password min 6 chars).";
+        return;
+      }
+      if (state.users.some(u => u.username.toLowerCase() === username.toLowerCase())) {
+        if (errEl) errEl.textContent = "Username already exists.";
+        return;
+      }
+
+      const newUser = {
+        id: "u_" + Date.now(),
+        name,
+        username,
+        email,
+        password,
+        bio: "New on Rimurugram",
+        pfp: "",
+        following: [],
+        followers: [],
+        blockedUsers: [],
+        notifications: []
+      };
+      state.users.push(newUser);
+      state.currentUserId = newUser.id;
+      state.activeTab = "profile";
+      render();
+      await persist();
+    };
+
+    window.quickDemoLogin = async (uid) => {
+      if (!state.users.some(u => u.id === uid)) return;
+      state.currentUserId = uid;
+      state.activeTab = "reels";
+      render();
+      await persist();
+    };
+
+    window.logoutUser = async () => {
+      state.currentUserId = null;
+      state.activeChatId = null;
+      state.viewedUserId = null;
+      replyDraft = null;
+      state.authMode = "login";
+      render();
+      await persist();
+    };
+
+    window.toggleFollow = async (targetId) => {
+      const user = me();
+      const target = state.users.find(u => u.id === targetId);
+      if (!user || !target || user.id === target.id || isBlockedBetween(user, targetId)) return;
+
+      user.following = Array.isArray(user.following) ? user.following : [];
+      target.followers = Array.isArray(target.followers) ? target.followers : [];
+      target.notifications = Array.isArray(target.notifications) ? target.notifications : [];
+
+      const exists = user.following.includes(targetId);
+      if (exists) {
+        user.following = user.following.filter(id => id !== targetId);
+        target.followers = target.followers.filter(id => id !== user.id);
       } else {
-        setDeviceSessionUser(null);
+        user.following.push(targetId);
+        if (!target.followers.includes(user.id)) target.followers.push(user.id);
+        target.notifications.unshift({
+          id: "n_" + Date.now(),
+          text: `@${user.username} started following you.`,
+          time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+        });
       }
+      render();
+      await persist();
+    };
 
-      localStorage.setItem(CACHE_KEY, JSON.stringify({
-        mode: state.mode,
-        chatThemes: state.chatThemes,
-        activeTab: state.activeTab,
-        blockedUsers: state.blockedUsers,
-        mutedChats: state.mutedChats,
-        nicknames: state.nicknames,
-        dismissedSuggested: state.dismissedSuggested,
-        users: state.users,
-        reels: state.reels,
-        stories: state.stories,
-        chats: state.chats
-      }));
-
-      if (state.activeChatId) renderFullChat();
-      if (viewedProfileId) renderFullProfile(viewedProfileId);
-      if (viewingStoryId && document.getElementById("storyModal").classList.contains("show")) {
-        renderStorySheet();
-      }
-      if (commentingReelId && document.getElementById("reelCommentsModal").classList.contains("show")) {
-        renderReelCommentsSheet();
-      }
-      if (document.getElementById("yourActivityModal").classList.contains("show")) {
-        renderYourActivitySheet();
-      }
-      if (!hasOpenModal()) {
-        render();
-      }
-    });
-
-    function me() { return state.users.find(u => u.id === state.currentUserId) || null; }
-    function currentChat() { return state.chats.find(c => c.id === state.activeChatId) || null; }
-
-    function displayNameForUser(user) {
-      if (!user) return "";
-      const nickMap = state.nicknames?.[state.currentUserId] || {};
-      return nickMap[user.id] || user.name;
-    }
-
-    function isMutual(userA, userBId) {
-      if (!userA || !userBId) return false;
-      const other = state.users.find(u => u.id === userBId);
-      if (!other) return false;
-      return normalizeUniqueIds(userA.followingList).includes(userBId) &&
-             normalizeUniqueIds(other.followingList).includes(userA.id);
-    }
-
-    function mutualCountWith(userA, otherUser) {
-      const aSet = new Set(normalizeUniqueIds(userA.followingList));
-      const bSet = new Set(normalizeUniqueIds(otherUser.followingList));
-      let count = 0;
-      for (const id of aSet) { if (bSet.has(id)) count++; }
-      return count;
-    }
-
-    function getAge(dob) {
-      if (!dob) return "";
-      const diff = Date.now() - new Date(dob).getTime();
-      return Math.max(1, Math.floor(diff / (1000 * 60 * 60 * 24 * 365.25)));
-    }
-
-    function parseHashtags(raw) {
-      const tokens = String(raw || "")
-        .split(/[\s,]+/)
-        .map(t => t.trim().replace(/^#+/, "").toLowerCase())
-        .filter(Boolean);
-      return Array.from(new Set(tokens)).map(t => "#" + t);
-    }
-
-    function renderTotalPeopleBanner() {
-      const count = Array.isArray(state.users) ? state.users.length : 0;
-      return `
-        <div class="people-banner">
-          <strong>Total People on Rimurugram</strong>
-          <span class="mutual-badge">${count} ${count === 1 ? "Person" : "People"}</span>
-        </div>
-      `;
-    }
-
-    /* FOLLOW & FOLLOW BACK + NOTIFICATION */
-    window.toggleFollowUser = async (targetId) => {
+    window.toggleBlockUser = async (targetId) => {
       const user = me();
       const target = state.users.find(u => u.id === targetId);
       if (!user || !target || user.id === target.id) return;
 
-      let myFollowing = normalizeUniqueIds(user.followingList);
-      let myFollowers = normalizeUniqueIds(user.followersList);
-      let targetFollowing = normalizeUniqueIds(target.followingList);
-      let targetFollowers = normalizeUniqueIds(target.followersList);
-      let targetRequests = normalizeUniqueIds(target.followRequests);
-      target.notifications = Array.isArray(target.notifications) ? target.notifications : [];
+      user.blockedUsers = Array.isArray(user.blockedUsers) ? user.blockedUsers : [];
+      const alreadyBlocked = user.blockedUsers.includes(targetId);
 
-      const already = myFollowing.includes(targetId);
-
-      if (already) {
-        myFollowing = myFollowing.filter(id => id !== targetId);
-        targetFollowers = targetFollowers.filter(id => id !== user.id);
-      } else if (target.isPrivate) {
-        if (targetRequests.includes(user.id)) {
-          targetRequests = targetRequests.filter(id => id !== user.id);
-        } else {
-          targetRequests.push(user.id);
-          target.notifications.unshift({
-            id: "n_req_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-            type: "follow_request",
-            fromUserId: user.id,
-            username: user.username,
-            pfp: user.pfp || "",
-            text: "requested to follow you.",
-            createdAt: Date.now(),
-            time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-          });
-        }
+      if (alreadyBlocked) {
+        user.blockedUsers = user.blockedUsers.filter(id => id !== targetId);
       } else {
-        myFollowing.push(targetId);
-        if (!targetFollowers.includes(user.id)) targetFollowers.push(user.id);
-        target.notifications.unshift({
-          id: "n_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-          type: "follow",
-          fromUserId: user.id,
-          username: user.username,
-          pfp: user.pfp || "",
-          text: "started following you.",
-          createdAt: Date.now(),
-          time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-        });
+        user.blockedUsers.push(targetId);
+        user.following = (user.following || []).filter(id => id !== targetId);
+        user.followers = (user.followers || []).filter(id => id !== targetId);
+        target.following = (target.following || []).filter(id => id !== user.id);
+        target.followers = (target.followers || []).filter(id => id !== user.id);
       }
-
-      user.followingList = normalizeUniqueIds(myFollowing);
-      user.followersList = normalizeUniqueIds(myFollowers);
-      target.followingList = normalizeUniqueIds(targetFollowing);
-      target.followersList = normalizeUniqueIds(targetFollowers);
-      target.followRequests = normalizeUniqueIds(targetRequests);
-
-      render();
-      if (state.activeChatId) renderFullChat();
-      if (viewedProfileId) renderFullProfile(viewedProfileId);
-      if (document.getElementById("notificationsModal")?.classList.contains("show")) openNotificationsModal();
-      await save();
-    };
-
-    window.approveFollowRequest = async (requesterId) => {
-      const user = me();
-      const requester = state.users.find(u => u.id === requesterId);
-      if (!user || !requester) return;
-
-      user.followRequests = normalizeUniqueIds(user.followRequests).filter(id => id !== requesterId);
-      user.followersList = normalizeUniqueIds([...(user.followersList || []), requesterId]);
-      requester.followingList = normalizeUniqueIds([...(requester.followingList || []), user.id]);
-
-      user.notifications = Array.isArray(user.notifications) ? user.notifications : [];
-      user.notifications.unshift({
-        id: "n_acc_" + Date.now(),
-        type: "follow",
-        fromUserId: requester.id,
-        username: requester.username,
-        pfp: requester.pfp || "",
-        text: "is now following you.",
-        createdAt: Date.now(),
-        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-      });
-
-      render();
-      if (viewedProfileId) renderFullProfile(viewedProfileId);
-      openNotificationsModal();
-      await save();
-    };
-
-    window.declineFollowRequest = async (requesterId) => {
-      const user = me();
-      if (!user) return;
-      user.followRequests = normalizeUniqueIds(user.followRequests).filter(id => id !== requesterId);
-      render();
-      openNotificationsModal();
-      await save();
-    };
-
-    /* SETTINGS, CHANGE PASSWORD & FORGOT PASSWORD OTP */
-    window.openProfileSettingsModal = () => {
-      document.getElementById("profileSettingsModal").classList.add("show");
-    };
-
-    window.openChangePasswordModal = () => {
       closeModal();
-      document.getElementById("cpCurrentPassword").value = "";
-      document.getElementById("cpNewPassword").value = "";
-      document.getElementById("cpConfirmPassword").value = "";
-      document.getElementById("cpError").textContent = "";
-      document.getElementById("cpSuccess").textContent = "";
-      document.getElementById("changePasswordModal").classList.add("show");
+      render();
+      await persist();
     };
 
-    window.submitChangePassword = async () => {
-      const user = me();
-      const cur = document.getElementById("cpCurrentPassword").value;
-      const next = document.getElementById("cpNewPassword").value;
-      const conf = document.getElementById("cpConfirmPassword").value;
-      const errEl = document.getElementById("cpError");
-      const okEl = document.getElementById("cpSuccess");
-      errEl.textContent = "";
-      okEl.textContent = "";
-      if (!user) return;
-      if (cur !== user.password) {
-        errEl.textContent = "Current password is incorrect.";
-        return;
-      }
-      if (next.length < 6) {
-        errEl.textContent = "New password must be at least 6 characters.";
-        return;
-      }
-      if (next !== conf) {
-        errEl.textContent = "New password and confirm password do not match.";
-        return;
-      }
-      user.password = next;
-      okEl.textContent = "Password updated successfully!";
-      await save();
-      setTimeout(() => closeModal(), 650);
-    };
-
-    window.openForgotPasswordModal = () => {
-      pendingOtpCode = "";
-      pendingOtpEmail = "";
-      const loginMail = document.getElementById("loginUser")?.value.trim() || "";
-      document.getElementById("fpEmailInput").value = loginMail.includes("@") ? loginMail : "";
-      document.getElementById("fpOtpInput").value = "";
-      document.getElementById("fpNewPasswordInput").value = "";
-      document.getElementById("fpOtpNotice").textContent = "";
-      document.getElementById("fpError").textContent = "";
-      document.getElementById("forgotPasswordModal").classList.add("show");
-    };
-
-    window.sendForgotOtp = () => {
-      const email = document.getElementById("fpEmailInput").value.trim().toLowerCase();
-      const errEl = document.getElementById("fpError");
-      const okEl = document.getElementById("fpOtpNotice");
-      errEl.textContent = "";
-      okEl.textContent = "";
-      const account = state.users.find(u => (u.gmail || "").toLowerCase() === email);
-      if (!account) {
-        errEl.textContent = "No account found with this Gmail ID.";
-        return;
-      }
-      pendingOtpEmail = email;
-      pendingOtpCode = String(Math.floor(100000 + Math.random() * 900000));
-      okEl.textContent = `OTP sent to ${email}: ${pendingOtpCode}`;
-    };
-
-    window.verifyOtpAndResetPassword = async () => {
-      const email = document.getElementById("fpEmailInput").value.trim().toLowerCase();
-      const otp = document.getElementById("fpOtpInput").value.trim();
-      const newPwd = document.getElementById("fpNewPasswordInput").value;
-      const errEl = document.getElementById("fpError");
-      const okEl = document.getElementById("fpOtpNotice");
-      errEl.textContent = "";
-
-      if (!pendingOtpCode || email !== pendingOtpEmail) {
-        errEl.textContent = "First click 'Send OTP to Email' for your account Gmail.";
-        return;
-      }
-      if (otp !== pendingOtpCode) {
-        errEl.textContent = "Invalid OTP. Please check the OTP code.";
-        return;
-      }
-      if (newPwd.length < 6) {
-        errEl.textContent = "New password must be at least 6 characters.";
-        return;
-      }
-      const account = state.users.find(u => (u.gmail || "").toLowerCase() === email);
-      if (!account) {
-        errEl.textContent = "Account not found.";
-        return;
-      }
-      account.password = newPwd;
-      pendingOtpCode = "";
-      pendingOtpEmail = "";
-      okEl.textContent = "Password reset complete! You can log in now.";
-      await save();
-      setTimeout(() => {
-        closeModal();
-        document.getElementById("loginUser").value = account.username;
-      }, 700);
-    };
-
-    /* YOUR ACTIVITY */
-    window.openYourActivityModal = (tab = "likes") => {
-      closeModal();
-      activitySubTab = tab;
-      showLikedReelsDrawer = tab === "likes";
-      renderYourActivitySheet();
-      document.getElementById("yourActivityModal").classList.add("show");
-    };
-
-    window.setActivityTab = (tab) => {
-      activitySubTab = tab;
-      if (tab === "likes") showLikedReelsDrawer = true;
-      renderYourActivitySheet();
-    };
-
-    window.openAllLikedReelsInActivity = () => {
-      activitySubTab = "likes";
-      showLikedReelsDrawer = true;
-      renderYourActivitySheet();
-    };
-
-    function renderYourActivitySheet() {
-      const user = me();
-      if (!user) return;
-      const likedReels = state.reels.filter(r => Array.isArray(r.likes) && r.likes.includes(user.id));
-      const myComments = [];
-      state.reels.forEach(r => {
-        (r.comments || []).forEach(c => {
-          if (c.userId === user.id) {
-            myComments.push({
-              reelId: r.id,
-              reelTitle: r.title,
-              reelAuthor: r.username || r.author,
-              text: c.text,
-              time: c.time || ""
-            });
-          }
-        });
-      });
-
-      document.getElementById("yourActivitySheet").innerHTML = `
-        <div class="inbox-top">
-          <h3>Your Activity</h3>
-          <button class="secondary-pill-btn" onclick="closeModal()">Close</button>
-        </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-          <button class="${activitySubTab === "likes" ? "primary-btn" : "btn-edit"}" onclick="setActivityTab('likes')">❤️ Likes (${likedReels.length})</button>
-          <button class="${activitySubTab === "comments" ? "primary-btn" : "btn-edit"}" onclick="setActivityTab('comments')">💬 Comments (${myComments.length})</button>
-        </div>
-        ${activitySubTab === "likes" ? `
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <span class="section-label">Liked Reels (${likedReels.length})</span>
-            <button class="pill-btn" onclick="openAllLikedReelsInActivity()">Open All Liked Reels</button>
-          </div>
-          ${(showLikedReelsDrawer || activitySubTab === "likes") ? (
-            likedReels.length
-              ? `<div class="reels-grid">${likedReels.map(renderReelCard).join("")}</div>`
-              : `<div style="color:var(--muted);font-size:13px;">You haven't liked any reels yet.</div>`
-          ) : ""}
-        ` : `
-          <div class="section-label">Your Comments (${myComments.length})</div>
-          ${myComments.length ? myComments.map(item => `
-            <div class="comment-item" style="cursor:pointer;" onclick="openReelCommentsModal('${escAttr(item.reelId)}')">
-              <div style="display:flex;justify-content:space-between;gap:8px;">
-                <strong>On @${esc(item.reelAuthor)}: ${esc(item.reelTitle)}</strong>
-                <span style="font-size:10px;color:var(--muted);">${esc(item.time)}</span>
-              </div>
-              <div>"${esc(item.text)}"</div>
-            </div>
-          `).join("") : `<div style="color:var(--muted);font-size:13px;">You haven't posted any reel comments yet.</div>`}
-        `}
-      `;
-    }
-
-    /* REEL LIKE & COMMENTS */
     window.toggleReelLike = async (reelId) => {
       const user = me();
       const reel = state.reels.find(r => r.id === reelId);
       if (!user || !reel) return;
-      reel.likes = reel.likes || [];
-      if (reel.likes.includes(user.id)) {
-        reel.likes = reel.likes.filter(id => id !== user.id);
-      } else {
-        reel.likes.push(user.id);
-      }
+      reel.likes = Array.isArray(reel.likes) ? reel.likes : [];
+      if (reel.likes.includes(user.id)) reel.likes = reel.likes.filter(id => id !== user.id);
+      else reel.likes.push(user.id);
       render();
-      if (viewedProfileId) renderFullProfile(viewedProfileId);
-      if (document.getElementById("yourActivityModal").classList.contains("show")) renderYourActivitySheet();
-      await save();
+      await persist();
     };
 
-    window.openReelCommentsModal = (reelId) => {
-      commentingReelId = reelId;
-      renderReelCommentsSheet();
-      document.getElementById("reelCommentsModal").classList.add("show");
-      setTimeout(() => document.getElementById("reelCommentInput")?.focus(), 50);
-    };
-
-    function renderReelCommentsSheet() {
-      const reel = state.reels.find(r => r.id === commentingReelId);
+    window.openCommentsModal = (reelId) => {
+      const reel = state.reels.find(r => r.id === reelId);
       if (!reel) return;
-      const comments = reel.comments || [];
-
-      document.getElementById("reelCommentsSheet").innerHTML = `
-        <div class="inbox-top">
-          <div>
-            <strong>Comments (${comments.length})</strong>
-            <div class="row-sub">${esc(reel.title)}</div>
-          </div>
-          <button class="secondary-pill-btn" onclick="closeModal()">Close</button>
-        </div>
-        <div style="display:flex;flex-direction:column;gap:8px;max-height:240px;overflow-y:auto;">
+      const comments = Array.isArray(reel.comments) ? reel.comments : [];
+      openModal(`
+        <h3>Comments (${comments.length})</h3>
+        <div class="msg-list">
           ${comments.length ? comments.map(c => `
-            <div class="comment-item">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-                <strong style="cursor:pointer;color:var(--accent);" onclick="closeModal(); openUserProfile('${escAttr(c.userId || "")}')">@${esc(c.username || c.name || "user")}</strong>
-                <span style="font-size:10px;color:var(--muted);">${esc(c.time || "")}</span>
-              </div>
-              <div>${esc(c.text)}</div>
+            <div class="box-card" style="padding:8px;">
+              <strong>@${esc(c.username)}</strong>
+              <div style="font-size:13px;">${esc(c.text)}</div>
             </div>
-          `).join("") : `<div style="color:var(--muted);font-size:12px;">No comments yet. Be the first to comment!</div>`}
+          `).join("") : `<div class="row-sub">No comments yet.</div>`}
         </div>
-        <div style="display:flex;gap:8px;">
-          <input type="text" id="reelCommentInput" placeholder="Write a comment..." onkeydown="if(event.key==='Enter') postReelComment()" />
-          <button class="primary-btn" style="padding:10px 14px;" onclick="postReelComment()">Post</button>
+        <input type="text" id="cmtInput" placeholder="Write a comment..." />
+        <button type="button" class="primary-btn" onclick="window.addReelComment('${esc(reelId)}')">Post Comment</button>
+      `);
+    };
+
+    window.addReelComment = async (reelId) => {
+      const user = me();
+      const reel = state.reels.find(r => r.id === reelId);
+      const text = document.getElementById("cmtInput")?.value.trim();
+      if (!user || !reel || !text) return;
+      reel.comments = Array.isArray(reel.comments) ? reel.comments : [];
+      reel.comments.push({ id: "c_" + Date.now(), username: user.username, text });
+      closeModal();
+      render();
+      await persist();
+    };
+
+    window.openShareReelModal = (reelId) => {
+      const user = me();
+      const reel = state.reels.find(r => r.id === reelId);
+      if (!user || !reel) return;
+      const availableChats = state.chats.filter(c => (c.members || []).includes(user.id));
+      openModal(`
+        <h3>Share Reel</h3>
+        <div class="row-sub">"${esc(reel.caption)}"</div>
+        ${availableChats.length ? availableChats.map(c => {
+          const isGrp = c.type === "group";
+          const peer = !isGrp ? state.users.find(u => u.id === c.members.find(id => id !== user.id)) : null;
+          const title = isGrp ? c.name : (peer ? peer.name : "Chat");
+          return `
+            <div class="row-item" onclick="window.forwardTextToChat('${esc(c.id)}', '🎬 Shared Reel (@${esc(reel.username)}): ${esc(reel.caption)}')">
+              <strong>${esc(title)}</strong>
+              <span class="pill-btn">Send</span>
+            </div>
+          `;
+        }).join("") : `<div class="row-sub">No chats available to share.</div>`}
+      `);
+    };
+
+    window.openCreateModal = () => {
+      if (!me()) {
+        state.activeTab = "profile";
+        render();
+        return;
+      }
+      tempMedia = { url: "", kind: "none" };
+      openModal(`
+        <h3>Create</h3>
+        <button type="button" class="primary-btn" onclick="window.openReelForm()">🎬 Upload Reel</button>
+        <button type="button" class="secondary-btn" onclick="window.openStoryForm()">✨ Post Story</button>
+        <button type="button" class="secondary-btn" onclick="window.openGroupForm()">👥 Create Group Chat (GC)</button>
+      `);
+    };
+
+    window.openReelForm = () => {
+      openModal(`
+        <h3>Upload Reel</h3>
+        <input type="text" id="reelCaptionInp" placeholder="Reel caption & #hashtags..." />
+        <input type="file" accept="image/*,video/*" onchange="window.onPickReelMedia(event)" />
+        <div id="reelFileStatus" class="row-sub">Optional image/video</div>
+        <button type="button" class="primary-btn" onclick="window.publishReel()">Publish Reel</button>
+      `);
+    };
+
+    window.onPickReelMedia = (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        tempMedia = { url: String(reader.result || ""), kind: f.type.startsWith("video/") ? "video" : "image" };
+        const st = document.getElementById("reelFileStatus");
+        if (st) st.textContent = `Attached: ${f.name}`;
+      };
+      reader.readAsDataURL(f);
+    };
+
+    window.publishReel = async () => {
+      const user = me();
+      const caption = document.getElementById("reelCaptionInp")?.value.trim();
+      if (!user || !caption) return;
+      state.reels.unshift({
+        id: "r_" + Date.now(),
+        authorId: user.id,
+        authorName: user.name,
+        username: user.username,
+        caption,
+        mediaUrl: tempMedia.url || "",
+        mediaKind: tempMedia.kind || "none",
+        likes: [],
+        comments: []
+      });
+      tempMedia = { url: "", kind: "none" };
+      state.activeTab = "reels";
+      closeModal();
+      render();
+      await persist();
+    };
+
+    window.openStoryForm = () => {
+      openModal(`
+        <h3>Post Story</h3>
+        <input type="text" id="storyTextInp" placeholder="Write story text..." />
+        <button type="button" class="primary-btn" onclick="window.publishStory()">Share Story</button>
+      `);
+    };
+
+    window.publishStory = async () => {
+      const user = me();
+      const text = document.getElementById("storyTextInp")?.value.trim();
+      if (!user || !text) return;
+      state.stories.unshift({
+        id: "s_" + Date.now(),
+        userId: user.id,
+        username: user.username,
+        text,
+        likes: [],
+        viewers: []
+      });
+      closeModal();
+      render();
+      await persist();
+    };
+
+    window.viewStory = async (storyId) => {
+      const user = me();
+      const s = state.stories.find(x => x.id === storyId);
+      if (!user || !s) return;
+      s.viewers = Array.isArray(s.viewers) ? s.viewers : [];
+      if (s.userId !== user.id && !s.viewers.includes(user.username)) s.viewers.push(user.username);
+      const liked = (s.likes || []).includes(user.id);
+      openModal(`
+        <h3>Story by @${esc(s.username)}</h3>
+        <div class="box-card"><div style="font-size:15px;">${esc(s.text)}</div></div>
+        <div class="action-bar">
+          <button type="button" class="pill-btn" onclick="window.toggleStoryLike('${esc(s.id)}')">${liked ? "❤️" : "🤍"} ${(s.likes || []).length}</button>
+          ${s.userId === user.id ? `<span class="row-sub">👁️ ${(s.viewers || []).length} views</span>` : ""}
+        </div>
+        <button type="button" class="secondary-btn" onclick="window.closeModal()">Close</button>
+      `);
+      await persist();
+    };
+
+    window.toggleStoryLike = async (storyId) => {
+      const user = me();
+      const s = state.stories.find(x => x.id === storyId);
+      if (!user || !s) return;
+      s.likes = Array.isArray(s.likes) ? s.likes : [];
+      if (s.likes.includes(user.id)) s.likes = s.likes.filter(id => id !== user.id);
+      else s.likes.push(user.id);
+      await persist();
+      window.viewStory(storyId);
+    };
+
+    window.openGroupForm = () => {
+      const user = me();
+      if (!user) return;
+      const others = state.users.filter(u => u.id !== user.id && !isBlockedBetween(user, u.id));
+      openModal(`
+        <h3>Create Group Chat (GC)</h3>
+        <input type="text" id="grpNameInp" placeholder="Group name..." />
+        <div class="row-sub">Select members:</div>
+        ${others.map(u => `
+          <label class="row-item" style="padding:8px 12px;">
+            <span>${esc(u.name)} (@${esc(u.username)})</span>
+            <input type="checkbox" class="grp-chk" value="${esc(u.id)}" style="width:auto;" />
+          </label>
+        `).join("")}
+        <button type="button" class="primary-btn" onclick="window.createGroup()">Create Group</button>
+      `);
+    };
+
+    window.createGroup = async () => {
+      const user = me();
+      const name = document.getElementById("grpNameInp")?.value.trim();
+      if (!user || !name) return;
+      const picked = Array.from(document.querySelectorAll(".grp-chk:checked")).map(c => c.value);
+      const members = Array.from(new Set([user.id, ...picked]));
+      const grp = {
+        id: "grp_" + Date.now(),
+        type: "group",
+        name,
+        adminIds: [user.id],
+        members,
+        messages: [{ id: "m_" + Date.now(), senderId: user.id, text: `Group "${name}" created by @${user.username}.`, time: "Now", replyTo: null }]
+      };
+      state.chats.push(grp);
+      state.activeChatId = grp.id;
+      state.activeTab = "chat_room";
+      closeModal();
+      render();
+      await persist();
+    };
+
+    window.openChatInfoModal = () => {
+      const user = me();
+      const chat = state.chats.find(c => c.id === state.activeChatId);
+      if (!user || !chat) return;
+
+      if (chat.type === "group") {
+        const admins = Array.isArray(chat.adminIds) ? chat.adminIds : [];
+        const amIAdmin = admins.includes(user.id);
+        const nonMembers = state.users.filter(u => !(chat.members || []).includes(u.id) && !isBlockedBetween(user, u.id));
+
+        openModal(`
+          <h3>GC Info: ${esc(chat.name)}</h3>
+          ${amIAdmin ? `
+            <div style="display:flex;gap:8px;">
+              <input type="text" id="renameGcInp" value="${esc(chat.name)}" placeholder="Group name" />
+              <button type="button" class="primary-btn" onclick="window.renameGroup()">Save</button>
+            </div>
+          ` : ""}
+          <div class="row-sub">Members (${chat.members.length})</div>
+          ${chat.members.map(mid => {
+            const m = state.users.find(u => u.id === mid);
+            if (!m) return "";
+            const isAdmin = admins.includes(mid);
+            return `
+              <div class="row-item" style="padding:8px 10px;cursor:default;">
+                <div onclick="window.closeModal(); window.openUserProfile('${esc(m.id)}')" style="cursor:pointer;">
+                  <strong>${esc(m.name)}</strong> <span class="row-sub" style="display:inline;">@${esc(m.username)}</span>
+                  ${isAdmin ? `<span class="badge-ok">Admin</span>` : ""}
+                </div>
+                ${(amIAdmin && mid !== user.id) ? `
+                  <div class="action-bar">
+                    <button type="button" class="pill-btn" onclick="window.toggleGroupAdmin('${esc(mid)}')">${isAdmin ? "Remove Admin" : "Make Admin"}</button>
+                    <button type="button" class="danger-btn" style="padding:5px 9px;" onclick="window.removeGroupMember('${esc(mid)}')">Kick</button>
+                  </div>
+                ` : ""}
+              </div>
+            `;
+          }).join("")}
+
+          ${(amIAdmin && nonMembers.length) ? `
+            <div class="row-sub">Add Members</div>
+            ${nonMembers.map(u => `
+              <div class="row-item" style="padding:8px 10px;cursor:default;">
+                <span>${esc(u.name)} (@${esc(u.username)})</span>
+                <button type="button" class="primary-btn" style="padding:6px 10px;" onclick="window.addGroupMember('${esc(u.id)}')">Add</button>
+              </div>
+            `).join("")}
+          ` : ""}
+
+          <button type="button" class="danger-btn" onclick="window.leaveGroup()">Leave Group</button>
+        `);
+      } else {
+        const peerId = chat.members.find(id => id !== user.id);
+        const peer = state.users.find(u => u.id === peerId);
+        if (!peer) return;
+        const blocked = (user.blockedUsers || []).includes(peer.id);
+        openModal(`
+          <h3>Chat & User Info</h3>
+          <div class="box-card">
+            <strong>${esc(peer.name)} (@${esc(peer.username)})</strong>
+            <div class="row-sub">${esc(peer.bio || "")}</div>
+          </div>
+          <button type="button" class="secondary-btn" onclick="window.closeModal(); window.openUserProfile('${esc(peer.id)}')">View Full Profile</button>
+          <button type="button" class="danger-btn" onclick="window.toggleBlockUser('${esc(peer.id)}')">${blocked ? "Unblock User" : "Block User"}</button>
+        `);
+      }
+    };
+
+    window.renameGroup = async () => {
+      const chat = state.chats.find(c => c.id === state.activeChatId);
+      const val = document.getElementById("renameGcInp")?.value.trim();
+      if (!chat || !val) return;
+      chat.name = val;
+      closeModal();
+      render();
+      await persist();
+    };
+
+    window.toggleGroupAdmin = async (memberId) => {
+      const chat = state.chats.find(c => c.id === state.activeChatId);
+      if (!chat) return;
+      chat.adminIds = Array.isArray(chat.adminIds) ? chat.adminIds : [];
+      if (chat.adminIds.includes(memberId)) chat.adminIds = chat.adminIds.filter(id => id !== memberId);
+      else chat.adminIds.push(memberId);
+      await persist();
+      window.openChatInfoModal();
+    };
+
+    window.addGroupMember = async (memberId) => {
+      const chat = state.chats.find(c => c.id === state.activeChatId);
+      if (!chat) return;
+      if (!chat.members.includes(memberId)) chat.members.push(memberId);
+      await persist();
+      window.openChatInfoModal();
+    };
+
+    window.removeGroupMember = async (memberId) => {
+      const chat = state.chats.find(c => c.id === state.activeChatId);
+      if (!chat) return;
+      chat.members = chat.members.filter(id => id !== memberId);
+      chat.adminIds = (chat.adminIds || []).filter(id => id !== memberId);
+      await persist();
+      window.openChatInfoModal();
+    };
+
+    window.leaveGroup = async () => {
+      const user = me();
+      const chat = state.chats.find(c => c.id === state.activeChatId);
+      if (!user || !chat) return;
+      chat.members = chat.members.filter(id => id !== user.id);
+      chat.adminIds = (chat.adminIds || []).filter(id => id !== user.id);
+      if (chat.members.length === 0) state.chats = state.chats.filter(c => c.id !== chat.id);
+      state.activeChatId = null;
+      state.activeTab = "chats";
+      closeModal();
+      render();
+      await persist();
+    };
+
+    window.openMsgActions = (msgId) => {
+      const user = me();
+      const chat = state.chats.find(c => c.id === state.activeChatId);
+      if (!user || !chat) return;
+      const msg = (chat.messages || []).find(m => m.id === msgId);
+      if (!msg) return;
+      const sender = state.users.find(u => u.id === msg.senderId);
+      const otherChats = state.chats.filter(c => c.id !== chat.id && (c.members || []).includes(user.id));
+
+      openModal(`
+        <h3>Message Options</h3>
+        <div class="box-card" style="padding:8px;"><div class="row-sub">"${esc(msg.text)}"</div></div>
+        <button type="button" class="primary-btn" onclick="window.setReply('${esc(msg.id)}', '${esc(sender?.name || "User")}', '${esc(msg.text)}')">↩️ Reply</button>
+        ${msg.senderId === user.id ? `<button type="button" class="danger-btn" onclick="window.unsendMsg('${esc(msg.id)}')">🗑️ Unsend</button>` : ""}
+        <div class="row-sub">Forward to:</div>
+        ${otherChats.length ? otherChats.map(oc => {
+          const isGrp = oc.type === "group";
+          const peer = !isGrp ? state.users.find(u => u.id === oc.members.find(id => id !== user.id)) : null;
+          const label = isGrp ? oc.name : (peer ? peer.name : "Chat");
+          return `<button type="button" class="secondary-btn" onclick="window.forwardTextToChat('${esc(oc.id)}', '↪️ Forwarded: ${esc(msg.text)}')">Forward to ${esc(label)}</button>`;
+        }).join("") : `<div class="row-sub">No other chats to forward to.</div>`}
+      `);
+    };
+
+    window.setReply = (msgId, senderName, text) => {
+      replyDraft = { msgId, senderName, text };
+      closeModal();
+      render();
+    };
+
+    window.clearReply = () => {
+      replyDraft = null;
+      render();
+    };
+
+    window.unsendMsg = async (msgId) => {
+      const chat = state.chats.find(c => c.id === state.activeChatId);
+      if (!chat) return;
+      chat.messages = (chat.messages || []).filter(m => m.id !== msgId);
+      closeModal();
+      render();
+      await persist();
+    };
+
+    window.forwardTextToChat = async (targetChatId, text) => {
+      const user = me();
+      const targetChat = state.chats.find(c => c.id === targetChatId);
+      if (!user || !targetChat) return;
+      targetChat.messages = Array.isArray(targetChat.messages) ? targetChat.messages : [];
+      targetChat.messages.push({
+        id: "m_" + Date.now(),
+        senderId: user.id,
+        text,
+        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+        replyTo: null
+      });
+      closeModal();
+      state.activeChatId = targetChat.id;
+      state.activeTab = "chat_room";
+      render();
+      await persist();
+    };
+
+    window.openDmWith = async (peerId) => {
+      const user = me();
+      if (!user || !peerId || peerId === user.id) return;
+      let chat = state.chats.find(c =>
+        c.type === "dm" && c.members.length === 2 &&
+        c.members.includes(user.id) && c.members.includes(peerId)
+      );
+      if (!chat) {
+        chat = {
+          id: "dm_" + [user.id, peerId].sort().join("_"),
+          type: "dm",
+          name: "",
+          adminIds: [],
+          members: [user.id, peerId],
+          messages: []
+        };
+        state.chats.push(chat);
+      }
+      state.activeChatId = chat.id;
+      state.activeTab = "chat_room";
+      replyDraft = null;
+      render();
+      await persist();
+    };
+
+    window.openChatRoom = (chatId) => {
+      state.activeChatId = chatId;
+      state.activeTab = "chat_room";
+      replyDraft = null;
+      render();
+    };
+
+    window.sendMessage = async () => {
+      const user = me();
+      const chat = state.chats.find(c => c.id === state.activeChatId);
+      const inp = document.getElementById("chatMsgInp");
+      const text = inp?.value.trim();
+      if (!user || !chat || !text) return;
+
+      if (chat.type === "dm") {
+        const peerId = chat.members.find(id => id !== user.id);
+        if (!peerId || !isMutual(user, peerId) || isBlockedBetween(user, peerId)) return;
+      }
+
+      chat.messages = Array.isArray(chat.messages) ? chat.messages : [];
+      chat.messages.push({
+        id: "m_" + Date.now(),
+        senderId: user.id,
+        text,
+        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+        replyTo: replyDraft ? { ...replyDraft } : null
+      });
+      replyDraft = null;
+      if (inp) inp.value = "";
+      render();
+      await persist();
+    };
+
+    window.openUserProfile = (uid) => {
+      state.viewedUserId = uid;
+      state.activeTab = "user_profile";
+      render();
+    };
+
+    window.openEditProfile = () => {
+      const user = me();
+      if (!user) return;
+      tempPfp = user.pfp || "";
+      openModal(`
+        <h3>Edit Profile</h3>
+        <input type="text" id="edName" value="${esc(user.name)}" placeholder="Display name" />
+        <input type="text" id="edBio" value="${esc(user.bio || "")}" placeholder="Bio" />
+        <input type="file" accept="image/*" onchange="window.onPickPfp(event)" />
+        <button type="button" class="primary-btn" onclick="window.saveProfile()">Save Profile</button>
+      `);
+    };
+
+    window.onPickPfp = (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => { tempPfp = String(r.result || ""); };
+      r.readAsDataURL(f);
+    };
+
+    window.saveProfile = async () => {
+      const user = me();
+      if (!user) return;
+      const name = document.getElementById("edName")?.value.trim();
+      const bio = document.getElementById("edBio")?.value.trim();
+      if (name) user.name = name;
+      user.bio = bio ?? user.bio;
+      if (tempPfp) user.pfp = tempPfp;
+      tempPfp = "";
+      closeModal();
+      render();
+      await persist();
+    };
+
+    window.openNotifications = () => {
+      const user = me();
+      if (!user) {
+        openModal(`<h3>Notifications</h3><div class="row-sub">Login first to view notifications.</div>`);
+        return;
+      }
+      const list = Array.isArray(user.notifications) ? user.notifications : [];
+      openModal(`
+        <h3>Notifications</h3>
+        ${list.length ? list.map(n => `
+          <div class="box-card" style="padding:8px;">
+            <div style="font-size:13px;">${esc(n.text)}</div>
+            <div class="row-sub">${esc(n.time || "")}</div>
+          </div>
+        `).join("") : `<div class="row-sub">No notifications yet.</div>`}
+        <button type="button" class="secondary-btn" onclick="window.clearNotifs()">Clear All</button>
+      `);
+    };
+
+    window.clearNotifs = async () => {
+      const user = me();
+      if (!user) return;
+      user.notifications = [];
+      closeModal();
+      render();
+      await persist();
+    };
+
+    function openModal(html) {
+      const sheet = document.getElementById("modalSheet");
+      const bg = document.getElementById("modalBg");
+      if (sheet && bg) {
+        sheet.innerHTML = html;
+        bg.classList.add("show");
+      }
+    }
+
+    window.closeModal = (e) => {
+      if (e && e.target !== e.currentTarget) return;
+      const bg = document.getElementById("modalBg");
+      if (bg) bg.classList.remove("show");
+    };
+
+    function renderAuth(container) {
+      const isLogin = state.authMode === "login";
+      container.innerHTML = `
+        <div class="auth-switch">
+          <button type="button" class="${isLogin ? "active" : ""}" onclick="window.switchAuthMode('login')">Login</button>
+          <button type="button" class="${!isLogin ? "active" : ""}" onclick="window.switchAuthMode('signup')">Sign Up</button>
+        </div>
+
+        ${isLogin ? `
+          <form class="box-card" onsubmit="window.handleLogin(event)">
+            <h3>Login to Rimurugram</h3>
+            <div class="field-group">
+              <label>Username or Email</label>
+              <input type="text" id="loginId" placeholder="rimuru_slime" required />
+            </div>
+            <div class="field-group">
+              <label>Password</label>
+              <input type="password" id="loginPass" placeholder="password123" required />
+            </div>
+            <div class="error-msg" id="authErr"></div>
+            <button type="submit" class="primary-btn">Login</button>
+          </form>
+        ` : `
+          <form class="box-card" onsubmit="window.handleSignup(event)">
+            <h3>Create Account</h3>
+            <div class="field-group">
+              <label>Full Name</label>
+              <input type="text" id="suName" placeholder="Fayaz" required />
+            </div>
+            <div class="field-group">
+              <label>Username</label>
+              <input type="text" id="suUsername" placeholder="ayano_789" required />
+            </div>
+            <div class="field-group">
+              <label>Email</label>
+              <input type="email" id="suEmail" placeholder="name@gmail.com" required />
+            </div>
+            <div class="field-group">
+              <label>Password</label>
+              <input type="password" id="suPass" placeholder="Min 6 characters" required />
+            </div>
+            <div class="error-msg" id="authErr"></div>
+            <button type="submit" class="primary-btn">Sign Up</button>
+          </form>
+        `}
+
+        <div class="box-card">
+          <div class="row-title">Quick Login Accounts</div>
+          ${state.users.map(u => `
+            <div class="row-item" onclick="window.quickDemoLogin('${esc(u.id)}')">
+              <div>
+                <div class="row-title">${esc(u.name)}</div>
+                <div class="row-sub">@${esc(u.username)}</div>
+              </div>
+              <span class="pill-btn">Enter</span>
+            </div>
+          `).join("")}
         </div>
       `;
     }
 
-    window.postReelComment = async () => {
-      const user = me();
-      const reel = state.reels.find(r => r.id === commentingReelId);
-      const inp = document.getElementById("reelCommentInput");
-      const text = inp?.value.trim();
-      if (!user || !reel || !text) return;
+    function renderReels(container, user) {
+      const q = searchText.trim().toLowerCase();
+      const filtered = state.reels.filter(r =>
+        !q || r.caption.toLowerCase().includes(q) || (r.username || "").toLowerCase().includes(q)
+      );
 
-      reel.comments = reel.comments || [];
-      reel.comments.push({
-        id: "cmt_" + Date.now(),
-        userId: user.id,
-        username: user.username,
-        name: user.name,
-        text,
-        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-      });
+      container.innerHTML = `
+        <div class="stories-row">
+          <div class="story-pill" onclick="window.openStoryForm()">
+            <strong>+ Add Story</strong>
+            <span class="row-sub">Post update</span>
+          </div>
+          ${state.stories.map(s => `
+            <div class="story-pill" onclick="window.viewStory('${esc(s.id)}')">
+              <strong>@${esc(s.username)}</strong>
+              <span class="row-sub">${esc(s.text)}</span>
+            </div>
+          `).join("")}
+        </div>
 
-      if (inp) inp.value = "";
-      renderReelCommentsSheet();
-      render();
-      if (viewedProfileId) renderFullProfile(viewedProfileId);
-      if (document.getElementById("yourActivityModal").classList.contains("show")) renderYourActivitySheet();
-      await save();
-    };
+        <input type="text" class="search-box" placeholder="Search reels or #hashtags..." value="${esc(searchText)}"
+          oninput="searchText = this.value; render();" />
 
-    /* DELETE ACCOUNT */
-    window.openDeleteAccountModal = () => {
-      const errEl = document.getElementById("deleteAccError");
-      const pwdInp = document.getElementById("deleteAccPassword");
-      if (errEl) errEl.textContent = "";
-      if (pwdInp) pwdInp.value = "";
-      document.getElementById("deleteAccountModal").classList.add("show");
-      setTimeout(() => pwdInp?.focus(), 50);
-    };
+        ${filtered.length ? filtered.map(r => {
+          const liked = Array.isArray(r.likes) && r.likes.includes(user.id);
+          const likesCount = Array.isArray(r.likes) ? r.likes.length : 0;
+          const cmtCount = Array.isArray(r.comments) ? r.comments.length : 0;
+          const mediaHtml = r.mediaKind === "video" && r.mediaUrl
+            ? `<video class="reel-media" src="${esc(r.mediaUrl)}" controls playsinline></video>`
+            : r.mediaKind === "image" && r.mediaUrl
+              ? `<img class="reel-media" src="${esc(r.mediaUrl)}" alt="reel" />`
+              : `<div class="reel-media">🎬</div>`;
 
-    window.confirmDeleteAccount = async () => {
-      const user = me();
-      
+          return `
+            <div class="reel-card">
+              <div class="row-left" style="cursor:pointer;" onclick="window.openUserProfile('${esc(r.authorId)}')">
+                <div class="avatar">${esc((r.authorName || "U").charAt(0).toUpperCase())}</div>
+                <div>
+                  <div class="row-title">${esc(r.authorName || r.username)}</div>
+                  <div class="row-sub">@${esc(r.username)}</div>
+                </div>
+              </div>
+              ${mediaHtml}
+              <div style="font-size:14px;">${esc(r.caption)}</div>
+              <div class="action-bar">
+                <button type="button" class="pill-btn" onclick="window.toggleReelLike('${esc(r.id)}')">${liked ? "❤️" : "🤍"} ${likesCount}</button>
+                <button type="button" class="pill-btn" onclick="window.openCommentsModal('${esc(r.id)}')">💬 ${cmtCount}</button>
+                <button type="button" class="pill-btn" onclick="window.openShareReelModal('${esc(r.id)}')">✈️ Share</button>
+              </div>
+            </div>
+          `;
+        }).join("") : `<div class="box-card"><div class="row-sub">No reels found.</div></div>`}
+      `;
+    }
+
+    function renderSearch(container, user) {
+      const q = searchText.trim().toLowerCase();
+      const people = state.users.filter(u =>
+        u.id !== user.id &&
+        (!q || u.name.toLowerCase().includes(q) || u.username.toLowerCase().includes(q))
+      );
+
+      container.innerHTML = `
+        <h3>Search People</h3>
+        <input type="text" class="search-box" placeholder="Search name or @username..." value="${esc(searchText)}"
+          oninput="searchText = this.value; render();" />
+        ${people.length ? people.map(u => {
+          const following = (user.following || []).includes(u.id);
+          const mutual = isMutual(user, u.id);
+          const blocked = (user.blockedUsers || []).includes(u.id);
+          return `
+            <div class="row-item" onclick="window.openUserProfile('${esc(u.id)}')">
+              <div class="row-left">
+                <div class="avatar">${u.pfp ? `<img src="${esc(u.pfp)}" alt="pfp" />` : esc(u.name.charAt(0).toUpperCase())}</div>
+                <div>
+                  <div class="row-title">${esc(u.name)}</div>
+                  <div class="row-sub">@${esc(u.username)} • ${blocked ? "Blocked" : (mutual ? "Mutual" : "User")}</div>
+                </div>
+              </div>
+              <div class="action-bar" onclick="event.stopPropagation()">
+                ${blocked ? `
+                  <button type="button" class="danger-btn" style="padding:7px 11px;" onclick="window.toggleBlockUser('${esc(u.id)}')">Unblock</button>
+                ` : `
+                  <button type="button" class="${following ? "secondary-btn" : "primary-btn"}" style="padding:7px 11px;"
+                    onclick="window.toggleFollow('${esc(u.id)}')">${following ? "Following" : "Follow"}</button>
+                  ${mutual ? `<button type="button" class="secondary-btn" style="padding:7px 11px;" onclick="window.openDmWith('${esc(u.id)}')">DM</button>` : ""}
+                `}
+              </div>
+            </div>
+          `;
+        }).join("") : `<div class="box-card"><div class="row-sub">No users found.</div></div>`}
+      `;
+    }
+
+    function renderChatsList(container, user) {
+      const myChats = state.chats.filter(c => Array.isArray(c.members) && c.members.includes(user.id));
+      const mutualUsers = state.users.filter(u => u.id !== user.id && isMutual(user, u.id) && !isBlockedBetween(user, u.id));
+
+      container.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <h3>Chats & GC</h3>
+          <button type="button" class="pill-btn" onclick="window.openGroupForm()">+ New GC</button>
+        </div>
+
+        <div class="box-card">
+          <div class="row-title">Mutual Friends (DM Ready)</div>
+          ${mutualUsers.length ? mutualUsers.map(u => `
+            <div class="row-item" style="padding:8px 10px;" onclick="window.openDmWith('${esc(u.id)}')">
+              <span>${esc(u.name)} (@${esc(u.username)})</span>
+              <span class="badge-ok">Message</span>
+            </div>
+          `).join("") : `<div class="row-sub">Follow someone and get follow-back to unlock DM.</div>`}
+        </div>
+
+        ${myChats.length ? myChats.map(c => {
+          const isGroup = c.type === "group";
+          const peer = !isGroup ? state.users.find(u => u.id === c.members.find(id => id !== user.id)) : null;
+          const title = isGroup ? c.name : (peer ? peer.name : "Direct Chat");
+          const blocked = !isGroup && peer && isBlockedBetween(user, peer.id);
+          const lastMsg = Array.isArray(c.messages) && c.messages.length ? c.messages[c.messages.length - 1].text : "Tap to open chat";
+          return `
+            <div class="row-item" onclick="window.openChatRoom('${esc(c.id)}')">
+              <div class="row-left">
+                <div class="avatar">${esc((title || "C").charAt(0).toUpperCase())}</div>
+                <div>
+                  <div class="row-title">${esc(title)}</div>
+                  <div class="row-sub">${esc(lastMsg)}</div>
+                </div>
+              </div>
+              <span class="${blocked ? "badge-danger" : (isGroup || isMutual(user, peer?.id) ? "badge-ok" : "badge-muted")}">
+                ${blocked ? "Blocked" : (isGroup ? `GC (${c.members.length})` : (isMutual(user, peer?.id) ? "Mutual" : "Locked"))}
+              </span>
+            </div>
+          `;
+        }).join("") : `<div class="box-card"><div class="row-sub">No active chats yet.</div></div>`}
+      `;
+    }
+
+    function renderChatRoom(container, user) {
+      const chat = state.chats.find(c => c.id === state.activeChatId);
+      if (!chat) {
+        state.activeTab = "chats";
+        renderChatsList(container, user);
+        return;
+      }
+
+      const isGroup = chat.type === "group";
+      const peer = !isGroup ? state.users.find(u => u.id === chat.members.find(id => id !== user.id)) : null;
+      const title = isGroup ? chat.name : (peer ? `${peer.name} (@${peer.username})` : "Chat");
+      const blocked = !isGroup && peer && isBlockedBetween(user, peer.id);
+      const canSend = isGroup || (peer && isMutual(user, peer.id) && !blocked);
+      const msgs = Array.isArray(chat.messages) ? chat.messages : [];
+
+      container.innerHTML = `
+        <div class="chat-box">
+          <div class="chat-header-bar">
+            <div class="row-left" onclick="${isGroup ? "window.openChatInfoModal()" : (peer ? `window.openUserProfile('${esc(peer.id)}')` : "")}" style="cursor:pointer;">
+              <button type="button" class="pill-btn" onclick="event.stopPropagation(); window.switchTab('chats')">←</button>
+              <div>
+                <div class="row-title">${esc(title)}</div>
+                <div class="row-sub">${isGroup ? `${chat.members.length} members • Tap Info` : "Tap for User Info"}</div>
+              </div>
+            </div>
+            <div class="action-bar">
+              <button type="button" class="pill-btn" onclick="window.openChatInfoModal()">ℹ️ Info</button>
+              ${!isGroup && peer ? `
+                <button type="button" class="pill-btn" onclick="window.toggleBlockUser('${esc(peer.id)}')">
+                  ${(user.blockedUsers || []).includes(peer.id) ? "Unblock" : "🚫 Block"}
+                </button>
+              ` : ""}
+            </div>
+          </div>
+
+          <div class="msg-list">
+            ${msgs.length ? msgs.map(m => {
+              const mine = m.senderId === user.id;
+              const sender = state.users.find(u => u.id === m.senderId);
+              return `
+                <div class="msg-bubble ${mine ? "msg-me" : "msg-other"}" onclick="window.openMsgActions('${esc(m.id)}')">
+                  ${!mine && isGroup ? `<div style="font-size:11px;font-weight:700;color:var(--accent);">@${esc(sender?.username || "member")}</div>` : ""}
+                  ${m.replyTo ? `<div class="reply-quote"><strong>${esc(m.replyTo.senderName)}:</strong> ${esc(m.replyTo.text)}</div>` : ""}
+                  <div>${esc(m.text)}</div>
+                </div>
+              `;
+            }).join("") : `<div class="row-sub">No messages yet. Tap any sent message to Reply or Forward!</div>`}
+          </div>
+
+          ${replyDraft ? `
+            <div class="reply-banner">
+              <span>↩️ Replying to <strong>${esc(replyDraft.senderName)}</strong>: ${esc(replyDraft.text)}</span>
+              <button type="button" class="pill-btn" onclick="window.clearReply()">✕</button>
+            </div>
+          ` : ""}
+
+          ${canSend ? `
+            <div class="composer">
+              <input type="text" id="chatMsgInp" placeholder="Type a message..." onkeydown="if(event.key==='Enter') window.sendMessage()" />
+              <button type="button" class="primary-btn" onclick="window.sendMessage()">Send</button>
+            </div>
+          ` : `
+            <div class="box-card">
+              <div class="row-sub">${blocked ? "Messaging disabled because this user is blocked." : "Mutual follow is required to send messages in this DM."}</div>
+              ${!blocked && peer ? `<button type="button" class="primary-btn" onclick="window.toggleFollow('${esc(peer.id)}')">
+                ${(user.following || []).includes(peer.id) ? "Following (Waiting for follow-back)" : "Follow @" + esc(peer.username)}
+              </button>` : ""}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function renderProfile(container, user, targetUser = null) {
+      const profile = targetUser || user;
+      const isSelf = profile.id === user.id;
+      const myReels = state.reels.filter(r => r.authorId === profile.id);
+      const following = (user.following || []).includes(profile.id);
+      const mutual = !isSelf && isMutual(user, profile.id);
+      const blocked = !isSelf && (user.blockedUsers || []).includes(profile.id);
+
+      container.innerHTML = `
+        <div class="box-card">
+          ${!isSelf ? `<button type="button" class="pill-btn" style="width:fit-content;" onclick="window.switchTab('search')">← Back</button>` : ""}
+          <div class="profile-top">
+            <div class="avatar" style="width:68px;height:68px;font-size:24px;">
+              ${profile.pfp ? `<img src="${esc(profile.pfp)}" alt="pfp" />` : esc(profile.name.charAt(0).toUpperCase())}
+            </div>
+            <div class="stats-grid">
+              <div><strong>${myReels.length}</strong><span>Reels</span></div>
+              <div><strong>${(profile.followers || []).length}</strong><span>Followers</span></div>
+              <div><strong>${(profile.following || []).length}</strong><span>Following</span></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="row-title">${esc(profile.name)} <span class="row-sub" style="display:inline;">@${esc(profile.username)}</span></div>
+            <div style="font-size:13px;margin-top:4px;">${esc(profile.bio || "")}</div>
+            ${!isSelf ? `<div style="margin-top:6px;"><span class="${blocked ? "badge-danger" : (mutual ? "badge-ok" : "badge-muted")}">${blocked ? "Blocked" : (mutual ? "Mutual Follow" : "Not Mutual")}</span></div>` : ""}
+          </div>
+
+          ${isSelf ? `
+            <div class="btn-grid">
+              <button type="button" class="secondary-btn" onclick="window.openEditProfile()">Edit Profile</button>
+              <button type="button" class="danger-btn" onclick="window.logoutUser()">Log Out</button>
+            </div>
+          ` : `
+            <div class="btn-grid">
+              <button type="button" class="${following ? "secondary-btn" : "primary-btn"}" onclick="window.toggleFollow('${esc(profile.id)}')">
+                ${following ? "Following" : "Follow"}
+              </button>
+              <button type="button" class="secondary-btn" onclick="window.openDmWith('${esc(profile.id)}')">
+                ${mutual ? "Message" : "DM"}
+              </button>
+            </div>
+            <button type="button" class="danger-btn" onclick="window.toggleBlockUser('${esc(profile.id)}')">
+              ${blocked ? "Unblock User" : "🚫 Block User"}
+            </button>
+          `}
+        </div>
+
+        <h3>${isSelf ? "My Reels" : "User Reels"} (${myReels.length})</h3>
+        ${myReels.length ? myReels.map(r => `
+          <div class="reel-card">
+            <div class="row-title">${esc(r.caption)}</div>
+            <div class="row-sub">❤️ ${(r.likes || []).length} • 💬 ${(r.comments || []).length}</div>
+          </div>
+        `).join("") : `<div class="box-card"><div class="row-sub">No reels uploaded yet.</div></div>`}
+      `;
+    }
+
+    function render() {
+      try {
+        applyMode();
+        updateNav();
+        const container = document.getElementById("mainContent");
+        if (!container) return;
+
+        const user = me();
+        if (!user) {
+          renderAuth(container);
+          return;
+        }
+
+        if (state.activeTab === "search") renderSearch(container, user);
+        else if (state.activeTab === "chats") renderChatsList(container, user);
+        else if (state.activeTab === "chat_room") renderChatRoom(container, user);
+        else if (state.activeTab === "profile") renderProfile(container, user);
+        else if (state.activeTab === "user_profile") {
+          const target = state.users.find(u => u.id === state.viewedUserId) || user;
+          renderProfile(container, user, target);
+        } else {
+          renderReels(container, user);
+        }
+      } catch (err) {
+        console.error("Render error:", err);
+      }
+    }
+
+    initFirebase();
+    render();
+  </script>
+</body>
+</html>
