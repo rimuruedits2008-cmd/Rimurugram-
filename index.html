@@ -761,7 +761,7 @@
       <div class="fp-body" id="fpBody"></div>
     </div>
 
-    <!-- INSTAGRAM CHAT INFO MODAL -->
+    <!-- RIMURUGRAM CHAT INFO MODAL -->
     <div class="modal-bg" id="chatInfoModal" onclick="closeModal(event)">
       <div class="modal-sheet" id="chatInfoSheet" onclick="event.stopPropagation()"></div>
     </div>
@@ -999,6 +999,22 @@
       return !state.users.some(u => u.id === uid);
     }
 
+    function hasBlockBetween(userAId, userBId) {
+      if (!userAId || !userBId) return false;
+      if (state.blockedUsers.includes(userBId)) return true;
+      const uA = state.users.find(u => u.id === userAId);
+      const uB = state.users.find(u => u.id === userBId);
+      const aBlockedB = Array.isArray(uA?.blockedUsers) && uA.blockedUsers.includes(userBId);
+      const bBlockedA = Array.isArray(uB?.blockedUsers) && uB.blockedUsers.includes(userAId);
+      return Boolean(aBlockedB || bBlockedA);
+    }
+
+    function getBlockMessageForUser(targetUserId) {
+      const targetUser = state.users.find(u => u.id === targetUserId);
+      const handle = (targetUser?.username || "user").replace(/^@+/, "");
+      return `you can not message @${handle} block you`;
+    }
+
     function setDeviceSessionUser(uid) {
       state.currentUserId = uid || null;
       if (uid) localStorage.setItem(SESSION_KEY, uid);
@@ -1080,7 +1096,7 @@
       const localUid = localStorage.getItem(SESSION_KEY);
       if (localUid && state.users.some(u => u.id === localUid)) {
         state.currentUserId = localUid;
-      } else {
+      } else if (!localUid) {
         setDeviceSessionUser(null);
       }
 
@@ -1842,6 +1858,7 @@
         followersList: [],
         followRequests: [],
         closeFriends: [],
+        blockedUsers: [],
         notifications: []
       };
 
@@ -2259,8 +2276,8 @@
       const user = me();
       const authorObj = state.users.find(u => u.id === r.authorId);
       const isBlockedAuthor = state.blockedUsers.includes(r.authorId);
-      const displayAuthorName = isBlockedAuthor ? "Instagram User" : (r.author || r.username || "Instagram User");
-      const displayHandle = isBlockedAuthor ? "instagram_user" : (r.username || "user");
+      const displayAuthorName = isBlockedAuthor ? "Rimurugram User" : (r.author || r.username || "Rimurugram User");
+      const displayHandle = isBlockedAuthor ? "rimurugram_user" : (r.username || "user");
       const likes = normalizeUniqueIds(r.likes);
       const liked = user ? likes.includes(user.id) : false;
       const comments = Array.isArray(r.comments) ? r.comments : [];
@@ -2300,7 +2317,6 @@
         </div>
       `;
     }
-
     window.deleteReel = async (reelId) => {
       state.reels = state.reels.filter(r => r.id !== reelId);
       render();
@@ -2331,7 +2347,7 @@
           const isGrp = c.type === "group";
           const peerId = !isGrp ? c.members.find(id => id !== user.id) : null;
           const peer = peerId ? state.users.find(u => u.id === peerId) : null;
-          const title = isGrp ? c.name : ((peer && !isDeletedOrBlockedUser(peer.id)) ? peer.name : "Instagram User");
+          const title = isGrp ? c.name : ((peer && !isDeletedOrBlockedUser(peer.id)) ? peer.name : "Rimurugram User");
           return `
             <div class="chat-row-item" onclick="sendReelToChat('${escAttr(c.id)}')">
               <strong>${esc(title)}</strong>
@@ -2369,6 +2385,7 @@
       render();
       await save();
     };
+
     window.sendReelToChat = async (chatId) => {
       const user = me();
       const reel = state.reels.find(r => r.id === sharingReelId);
@@ -2376,7 +2393,7 @@
       if (!user || !reel || !chat) return;
       if (chat.type !== "group") {
         const peerId = chat.members.find(id => id !== user.id);
-        if (!isMutual(user, peerId)) return;
+        if (hasBlockBetween(user.id, peerId) || !isMutual(user, peerId)) return;
       }
       chat.messages = Array.isArray(chat.messages) ? chat.messages : [];
       const kindLabel = reel.postType === "post" ? "Post" : "Reel";
@@ -2399,7 +2416,7 @@
       await save();
     };
 
-    /* PROFILE & INSTAGRAM USER FALLBACK FOR DELETED / BLOCKED USERS */
+    /* PROFILE & RIMURUGRAM USER FALLBACK FOR DELETED / BLOCKED USERS */
     window.openUserProfile = (uid) => {
       if (!uid) return;
       viewedProfileId = uid;
@@ -2412,9 +2429,9 @@
       document.getElementById("fullProfileView").classList.remove("open");
     };
 
-    function renderFallbackInstagramUserProfile(uid) {
+    function renderFallbackRimurugramUserProfile(uid) {
       const blocked = state.blockedUsers.includes(uid);
-      document.getElementById("fpHeaderHandle").textContent = blocked ? "instagram_user" : "Instagram User";
+      document.getElementById("fpHeaderHandle").textContent = blocked ? "rimurugram_user" : "Rimurugram User";
       document.getElementById("fpBody").innerHTML = `
         <div class="profile-wrap">
           <div class="profile-top">
@@ -2429,7 +2446,7 @@
           </div>
 
           <div class="bio-block">
-            <div><span class="bio-name">Instagram User</span></div>
+            <div><span class="bio-name">Rimurugram User</span></div>
             <div class="bio-text">${blocked ? "This profile is unavailable because you blocked this user." : "This account is no longer available."}</div>
           </div>
 
@@ -2443,13 +2460,13 @@
       if (!currentUser) return;
 
       if (isDeletedOrBlockedUser(uid) && uid !== currentUser.id) {
-        renderFallbackInstagramUserProfile(uid);
+        renderFallbackRimurugramUserProfile(uid);
         return;
       }
 
       const target = state.users.find(u => u.id === uid);
       if (!target) {
-        renderFallbackInstagramUserProfile(uid);
+        renderFallbackRimurugramUserProfile(uid);
         return;
       }
 
@@ -2793,7 +2810,7 @@
             const peerDeletedOrBlocked = !isGrp && (!peer || isDeletedOrBlockedUser(peer.id));
             const title = isGrp
               ? c.name
-              : (peerDeletedOrBlocked ? "Instagram User" : (state.chatNicknames[c.id]?.[peer.id] || peer.name));
+              : (peerDeletedOrBlocked ? "Rimurugram User" : (state.chatNicknames[c.id]?.[peer.id] || peer.name));
             const msgs = Array.isArray(c.messages) ? c.messages.filter(m => !(m.deletedFor || []).includes(user.id)) : [];
             const lastMsg = msgs[msgs.length - 1];
             const sub = lastMsg ? (lastMsg.text || (lastMsg.sticker ? "✨ Sticker" : "📷 Photo")) : (isGrp ? `${c.members.length} members` : "Tap to chat");
@@ -2936,7 +2953,7 @@
       await save();
     };
 
-    /* FULLSCREEN CHAT, INSTAGRAM CHAT INFO, STICKERS, REPLY & UNSEND */
+    /* FULLSCREEN CHAT, RIMURUGRAM CHAT INFO, STICKERS, REPLY & UNSEND */
     window.openFullChat = (chatId) => {
       state.activeChatId = chatId;
       mediaDraft = null;
@@ -2971,7 +2988,7 @@
       const peerUnavailable = !isGrp && (!peer || isDeletedOrBlockedUser(peer.id));
       const title = isGrp
         ? chat.name
-        : (peerUnavailable ? "Instagram User" : (state.chatNicknames[chat.id]?.[peer.id] || peer.name));
+        : (peerUnavailable ? "Rimurugram User" : (state.chatNicknames[chat.id]?.[peer.id] || peer.name));
       const sub = isGrp
         ? `${chat.members.length} members`
         : (peerUnavailable ? "Account unavailable" : `@${peer.username}`);
@@ -3108,12 +3125,12 @@
       const peerId = !isGrp ? chat.members.find(id => id !== user.id) : null;
       const peer = peerId ? state.users.find(u => u.id === peerId) : null;
       const peerUnavailable = !isGrp && (!peer || isDeletedOrBlockedUser(peer.id));
-      const isBlocked = Boolean(!isGrp && peerId && state.blockedUsers.includes(peerId));
+      const isBlocked = Boolean(!isGrp && peerId && hasBlockBetween(user.id, peerId));
       const mutual = !isGrp && peer && !peerUnavailable ? isMutual(user, peer.id) : false;
 
       const title = isGrp
         ? chat.name
-        : (peerUnavailable ? "Instagram User" : (state.chatNicknames[chat.id]?.[peer.id] || peer.name));
+        : (peerUnavailable ? "Rimurugram User" : (state.chatNicknames[chat.id]?.[peer.id] || peer.name));
       document.getElementById("fcTitle").textContent = title;
 
       if (isGrp) {
@@ -3127,7 +3144,7 @@
           : `${p.label} · @${peer.username}`;
         document.getElementById("fcMutualBadge").style.display = (!peerUnavailable && mutual) ? "inline-block" : "none";
         document.getElementById("fcBlockBtn").style.display = "inline-block";
-        document.getElementById("fcBlockBtn").textContent = isBlocked ? "Unblock" : "🚫 Block";
+        document.getElementById("fcBlockBtn").textContent = state.blockedUsers.includes(peerId) ? "Unblock" : "🚫 Block";
       }
 
       const lockBar = document.getElementById("mutualLockBar");
@@ -3137,11 +3154,11 @@
       if (!canSend) {
         lockBar.classList.add("show");
         composer.style.display = "none";
-        if (peerUnavailable) {
-          document.getElementById("mutualLockText").textContent = "This account is unavailable. You cannot send messages.";
+        if (isBlocked) {
+          document.getElementById("mutualLockText").textContent = getBlockMessageForUser(peerId);
           document.getElementById("mutualFollowBtn").style.display = "none";
-        } else if (isBlocked) {
-          document.getElementById("mutualLockText").textContent = "You blocked this user. Unblock to message.";
+        } else if (peerUnavailable) {
+          document.getElementById("mutualLockText").textContent = "This account is unavailable. You cannot send messages.";
           document.getElementById("mutualFollowBtn").style.display = "none";
         } else {
           const followingPeer = normalizeUniqueIds(user.followingList).includes(peer.id);
@@ -3167,7 +3184,7 @@
         const senderBlocked = Boolean(senderUser && state.blockedUsers.includes(senderUser.id));
         const senderLabel = mine
           ? "You"
-          : (senderBlocked ? "Instagram User" : (state.chatNicknames[chat.id]?.[m.senderId] || m.senderName || senderUser?.name || "Instagram User"));
+          : (senderBlocked ? "Rimurugram User" : (state.chatNicknames[chat.id]?.[m.senderId] || m.senderName || senderUser?.name || "Rimurugram User"));
         const quoteHtml = m.replyTo
           ? `<div class="quote-box"><strong>${esc(m.replyTo.senderName)}:</strong> ${esc(m.replyTo.text || (m.replyTo.photo ? "📷 Photo" : ""))}${m.replyTo.photo ? `<img class="quote-thumb" src="${escAttr(m.replyTo.photo)}" alt="q" />` : ""}</div>`
           : "";
@@ -3248,6 +3265,10 @@
       if (!user || !chat) return;
       if (chat.type !== "group") {
         const peerId = chat.members.find(id => id !== user.id);
+        if (hasBlockBetween(user.id, peerId)) {
+          renderFullChat();
+          return;
+        }
         if (isDeletedOrBlockedUser(peerId) || !isMutual(user, peerId)) return;
       }
       if (!text && !mediaDraft && !(replyDraft && replyDraft.photo)) return;
@@ -3298,7 +3319,7 @@
           const isGrp = t.type === "group";
           const peerId = !isGrp ? t.members.find(id => id !== user.id) : null;
           const peer = peerId ? state.users.find(u => u.id === peerId) : null;
-          const label = isGrp ? t.name : ((peer && !isDeletedOrBlockedUser(peer.id)) ? peer.name : "Instagram User");
+          const label = isGrp ? t.name : ((peer && !isDeletedOrBlockedUser(peer.id)) ? peer.name : "Rimurugram User");
           return `<button class="btn-edit" onclick="forwardSelectedMsgTo('${escAttr(t.id)}')">↪️ Forward to ${esc(label)}</button>`;
         }).join("")
         : "";
@@ -3408,6 +3429,10 @@
       const srcChat = currentChat();
       const dstChat = state.chats.find(c => c.id === targetChatId);
       if (!user || !srcChat || !dstChat || !selectedMsgId) return;
+      if (dstChat.type !== "group") {
+        const dstPeerId = dstChat.members.find(id => id !== user.id);
+        if (hasBlockBetween(user.id, dstPeerId) || !isMutual(user, dstPeerId)) return;
+      }
       const orig = (srcChat.messages || []).find(m => m.id === selectedMsgId);
       if (!orig) return;
       dstChat.messages = Array.isArray(dstChat.messages) ? dstChat.messages : [];
@@ -3443,10 +3468,13 @@
       if (!user || !chat || chat.type === "group") return;
       const peerId = chat.members.find(id => id !== user.id);
       if (!peerId) return;
+      user.blockedUsers = normalizeUniqueIds(user.blockedUsers);
       if (state.blockedUsers.includes(peerId)) {
         state.blockedUsers = state.blockedUsers.filter(id => id !== peerId);
+        user.blockedUsers = user.blockedUsers.filter(id => id !== peerId);
       } else {
         state.blockedUsers.push(peerId);
+        if (!user.blockedUsers.includes(peerId)) user.blockedUsers.push(peerId);
       }
       renderFullChat();
       render();
