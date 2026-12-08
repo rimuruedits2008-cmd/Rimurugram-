@@ -39,7 +39,6 @@
       --danger-text: #be123c;
     }
 
-    /* Per-Chat Themes (applied inside Personal DM & Group chat views) */
     .fullscreen-chat[data-chat-theme="midnight"] {
       --bg: #05070a;
       --surface: #0a0f18;
@@ -88,7 +87,6 @@
       border-left: 1px solid var(--border); border-right: 1px solid var(--border);
     }
 
-    /* AUTH */
     .auth-screen { flex: 1; overflow-y: auto; padding: 18px 16px; display: flex; flex-direction: column; gap: 13px; }
     .brand { display: flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 700; font-style: italic; }
     .brand-drop { color: var(--accent); font-style: normal; }
@@ -125,7 +123,6 @@
     .error-msg { color: var(--danger-text); font-size: 12px; min-height: 14px; }
     .ok-msg { color: var(--badge-text); font-size: 12px; min-height: 14px; }
 
-    /* TOPBAR */
     .topbar {
       height: 54px; padding: 0 14px; background: var(--surface); border-bottom: 1px solid var(--border);
       display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
@@ -146,7 +143,6 @@
 
     .main-content { flex: 1; overflow-y: auto; padding-bottom: 70px; }
 
-    /* STORIES BAR */
     .stories-strip {
       display: flex; gap: 12px; padding: 12px 14px; overflow-x: auto;
       border-bottom: 1px solid var(--border); background: var(--bg); scrollbar-width: none;
@@ -178,17 +174,12 @@
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
 
-    /* INSTAGRAM-LIKE STORY VIEWER CARD */
     .ig-story-card {
       background: #090b0f; border: 1px solid var(--border); border-radius: 16px;
       padding: 12px; display: flex; flex-direction: column; gap: 10px;
     }
-    .ig-story-top {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    }
-    .ig-story-user {
-      display: flex; align-items: center; gap: 8px; min-width: 0;
-    }
+    .ig-story-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .ig-story-user { display: flex; align-items: center; gap: 8px; min-width: 0; }
     .ig-story-avatar {
       width: 36px; height: 36px; border-radius: 50%; background: var(--card); border: 1px solid var(--border);
       display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--accent); overflow: hidden; flex-shrink: 0;
@@ -203,21 +194,11 @@
       background: #ffffff; color: #0f172a; padding: 14px 12px;
       text-align: center; font-size: 15px; font-weight: 800; line-height: 1.35;
     }
-    .ig-story-media-box {
-      width: 100%; min-height: 190px; max-height: 250px;
-      background: #111622; display: flex; align-items: center; justify-content: center;
-      position: relative; overflow: hidden;
-    }
-    .ig-story-media-box img, .ig-story-media-box video {
-      width: 100%; max-height: 250px; object-fit: cover; display: block;
-    }
     .ig-story-text-only {
       padding: 28px 16px; text-align: center; font-size: 18px; font-weight: 700;
       line-height: 1.45; color: #ffffff;
     }
-    .ig-story-meta-bar {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
-    }
+    .ig-story-meta-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
     .ig-stat-pill {
       background: var(--card); border: 1px solid var(--border); color: var(--text);
       padding: 6px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer;
@@ -230,7 +211,6 @@
       padding: 10px; display: flex; flex-direction: column; gap: 6px; font-size: 12px;
     }
 
-    /* SUGGESTED FOR YOU CAROUSEL */
     .suggested-section { padding: 12px 14px 4px; display: flex; flex-direction: column; gap: 10px; }
     .suggested-header { display: flex; justify-content: space-between; align-items: center; }
     .suggested-header h3 { font-size: 14px; font-weight: 700; }
@@ -262,7 +242,6 @@
     }
     .suggest-follow-btn.following { background: var(--card); color: var(--text); border: 1px solid var(--border); }
 
-    /* FULL SCREEN USER PROFILE PAGE */
     .fullscreen-profile {
       position: absolute; inset: 0; background: var(--bg); z-index: 30;
       display: none; flex-direction: column; height: 100dvh;
@@ -278,7 +257,6 @@
       padding: 4px 10px; border-radius: 999px; font-size: 12px; color: var(--muted);
     }
 
-    /* PROFILE */
     .profile-wrap { padding: 18px 16px; display: flex; flex-direction: column; gap: 15px; }
     .profile-top { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
     .pfp-circle-wrap { position: relative; width: 78px; height: 78px; flex-shrink: 0; }
@@ -307,24 +285,19 @@
     .btn-edit { background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 10px; border-radius: 10px; font-weight: 600; font-size: 13px; cursor: pointer; }
     .btn-logout { background: var(--danger-bg); border: 1px solid rgba(251, 113, 133, 0.35); color: var(--danger-text); padding: 10px; border-radius: 10px; font-weight: 600; font-size: 13px; cursor: pointer; }
 
-    /* INSTAGRAM-LIKE LARGE FULL-WIDTH POST / REEL CARDS */
     .reels-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
     .reel-card {
       background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
       padding: 12px; display: flex; flex-direction: column; gap: 10px;
     }
-    .reel-card-head {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    }
-    .reel-card-author {
-      display: flex; align-items: center; gap: 8px; cursor: pointer; min-width: 0;
-    }
+    .reel-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .reel-card-author { display: flex; align-items: center; gap: 8px; cursor: pointer; min-width: 0; }
     .reel-mini-avatar {
       width: 34px; height: 34px; border-radius: 50%; background: var(--card); border: 1px solid var(--border);
       display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: var(--accent); flex-shrink: 0;
     }
     .reel-media {
-      width: 100%; min-height: 270px; max-height: 360px; border-radius: 12px; object-fit: cover;
+      width: 100%; min-height: 240px; max-height: 340px; border-radius: 12px; object-fit: cover;
       background: var(--card); display: flex; align-items: center; justify-content: center; font-size: 36px;
     }
     .reel-engagement-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -348,11 +321,8 @@
       padding: 8px 10px; display: flex; flex-direction: column; gap: 3px; font-size: 12px;
     }
 
-    /* REEL SHARE SHEET (INSTA STYLE) */
     .share-targets-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding: 6px 0; }
-    .share-target-item {
-      display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; cursor: pointer;
-    }
+    .share-target-item { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; cursor: pointer; }
     .share-avatar {
       width: 62px; height: 62px; border-radius: 50%; background: var(--card); border: 1px solid var(--border);
       display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px;
@@ -363,17 +333,7 @@
       font-size: 12px; font-weight: 600; max-width: 100%;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-    .share-bottom-row {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
-      border-top: 1px solid var(--border); padding-top: 10px;
-    }
-    .share-action-tile {
-      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
-      padding: 10px; display: flex; flex-direction: column; align-items: center; gap: 5px;
-      font-size: 12px; font-weight: 600; cursor: pointer;
-    }
 
-    /* INBOX / SEARCH PEOPLE & REELS */
     .inbox-wrap { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
     .inbox-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .inbox-top h2 { font-size: 17px; }
@@ -384,8 +344,14 @@
     }
     .search-box:focus { border-color: var(--accent); }
 
-    .action-pill-btn { background: var(--accent); color: #fff; border: none; padding: 8px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer; }
-    .secondary-pill-btn { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 8px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .people-banner {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      font-size: 13px;
+    }
+
+    .action-pill-btn { background: var(--accent); color: #fff; border: none; padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .secondary-pill-btn { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer; }
 
     .chat-row-item {
       background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px;
@@ -398,12 +364,11 @@
     }
     .row-avatar img { width: 100%; height: 100%; object-fit: cover; }
     .row-title { font-size: 14px; font-weight: 600; }
-    .row-sub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 220px; }
+    .row-sub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 210px; }
 
     .mutual-badge { background: var(--badge-bg); color: var(--badge-text); font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px; }
     .not-mutual-badge { background: var(--card); color: var(--muted); border: 1px solid var(--border); font-size: 11px; padding: 3px 9px; border-radius: 999px; }
 
-    /* FULL SCREEN CHAT */
     .fullscreen-chat {
       position: absolute; inset: 0; background: var(--bg); z-index: 25;
       display: none; flex-direction: column; height: 100dvh;
@@ -442,11 +407,7 @@
     }
     .msg-reel-thumb { width: 100%; height: 115px; object-fit: cover; border-radius: 8px; background: var(--card); }
 
-    .draft-sticker-thumb {
-      width: 44px; height: 44px; object-fit: contain; border-radius: 8px;
-      border: 1px dashed var(--accent); background: var(--card);
-    }
-    .draft-photo-thumb {
+    .draft-sticker-thumb, .draft-photo-thumb {
       width: 44px; height: 44px; object-fit: cover; border-radius: 8px;
       border: 1px solid var(--border); background: var(--card);
     }
@@ -496,7 +457,6 @@
       color: #fff; font-size: 15px; cursor: pointer; flex-shrink: 0;
     }
 
-    /* BOTTOM NAV */
     .bottom-nav {
       position: absolute; left: 0; right: 0; bottom: 0; height: 56px;
       background: var(--surface); border-top: 1px solid var(--border);
@@ -509,7 +469,6 @@
       width: 38px; height: 30px; border-radius: 9px; font-size: 18px; display: flex; align-items: center; justify-content: center;
     }
 
-    /* MODALS */
     .modal-bg {
       position: absolute; inset: 0; background: rgba(0,0,0,0.72); display: none; align-items: flex-end; z-index: 40;
     }
@@ -530,19 +489,10 @@
       display: flex; align-items: center; justify-content: space-between;
       background: var(--card); border: 1px solid var(--border); padding: 9px 12px; border-radius: 10px; cursor: pointer; font-size: 13px;
     }
-    .quick-actions-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-    .quick-action-tile {
-      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
-      padding: 10px 6px; display: flex; flex-direction: column; align-items: center; gap: 4px;
-      font-size: 12px; font-weight: 600; cursor: pointer;
-    }
-    .shared-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .shared-thumb { width: 100%; height: 92px; object-fit: cover; border-radius: 8px; background: var(--card); }
   </style>
 </head>
 <body>
   <div class="app">
-    <!-- AUTH SCREEN -->
     <div class="auth-screen" id="authScreen" style="display:none;">
       <div class="brand"><span class="brand-drop">💧</span> Rimurugram</div>
 
@@ -603,8 +553,7 @@
       <div class="saved-accounts" id="savedAccountsBox" style="display:none;"></div>
     </div>
 
-    <!-- MAIN SHELL -->
-    <div id="mainShell" style="display:flex; flex-direction:column; height:100dvh;">
+    <div id="mainShell" style="display:none; flex-direction:column; height:100dvh;">
       <div class="topbar">
         <div class="brand"><span class="brand-drop">💧</span> Rimurugram</div>
         <div class="topbar-actions">
@@ -627,7 +576,6 @@
       </div>
     </div>
 
-    <!-- FORGOT PASSWORD OTP MODAL -->
     <div class="modal-bg" id="forgotPasswordModal" onclick="closeModal(event)">
       <div class="modal-sheet" onclick="event.stopPropagation()">
         <h3>Reset Password via Email OTP</h3>
@@ -642,7 +590,6 @@
       </div>
     </div>
 
-    <!-- PROFILE SETTINGS MODAL (PASSWORD CHANGE + YOUR ACTIVITY) -->
     <div class="modal-bg" id="profileSettingsModal" onclick="closeModal(event)">
       <div class="modal-sheet" onclick="event.stopPropagation()">
         <div class="inbox-top">
@@ -654,7 +601,6 @@
       </div>
     </div>
 
-    <!-- CHANGE PASSWORD MODAL -->
     <div class="modal-bg" id="changePasswordModal" onclick="closeModal(event)">
       <div class="modal-sheet" onclick="event.stopPropagation()">
         <h3>Change Password</h3>
@@ -668,12 +614,10 @@
       </div>
     </div>
 
-    <!-- YOUR ACTIVITY MODAL (LIKES & COMMENTS) -->
     <div class="modal-bg" id="yourActivityModal" onclick="closeModal(event)">
       <div class="modal-sheet" id="yourActivitySheet" onclick="event.stopPropagation()"></div>
     </div>
 
-    <!-- CREATE STORY MODAL -->
     <div class="modal-bg" id="createStoryModal" onclick="closeModal(event)">
       <div class="modal-sheet" onclick="event.stopPropagation()">
         <h3>Add to Story</h3>
@@ -687,22 +631,18 @@
       </div>
     </div>
 
-    <!-- STORY VIEWER MODAL -->
     <div class="modal-bg" id="storyModal" onclick="closeModal(event)">
       <div class="modal-sheet" id="storySheet" onclick="event.stopPropagation()"></div>
     </div>
 
-    <!-- REEL SHARE MODAL (INSTA STYLE) -->
     <div class="modal-bg" id="reelShareModal" onclick="closeModal(event)">
       <div class="modal-sheet" id="reelShareSheet" onclick="event.stopPropagation()"></div>
     </div>
 
-    <!-- REEL COMMENTS MODAL -->
     <div class="modal-bg" id="reelCommentsModal" onclick="closeModal(event)">
       <div class="modal-sheet" id="reelCommentsSheet" onclick="event.stopPropagation()"></div>
     </div>
 
-    <!-- DELETE ACCOUNT MODAL (PASSWORD CONFIRMATION) -->
     <div class="modal-bg" id="deleteAccountModal" onclick="closeModal(event)">
       <div class="modal-sheet" onclick="event.stopPropagation()">
         <h3>Delete Rimurugram Account</h3>
@@ -714,7 +654,6 @@
       </div>
     </div>
 
-    <!-- FULL SCREEN USER PROFILE PAGE -->
     <div class="fullscreen-profile" id="fullProfileView">
       <div class="fp-header">
         <button class="icon-btn" onclick="closeFullProfile()">←</button>
@@ -723,12 +662,10 @@
       <div class="fp-body" id="fpBody"></div>
     </div>
 
-    <!-- CHAT INFO / SETTINGS MODAL -->
     <div class="modal-bg" id="chatInfoModal" onclick="closeModal(event)">
       <div class="modal-sheet" id="chatInfoSheet" onclick="event.stopPropagation()"></div>
     </div>
 
-    <!-- FULL SCREEN CHAT -->
     <div class="fullscreen-chat" id="fullChatView" data-chat-theme="default">
       <div class="chat-header">
         <div class="chat-header-left" onclick="openChatPeerProfile()">
@@ -778,7 +715,6 @@
       </div>
     </div>
 
-    <!-- NOTIFICATIONS MODAL -->
     <div class="modal-bg" id="notificationsModal" onclick="closeModal(event)">
       <div class="modal-sheet" onclick="event.stopPropagation()">
         <div class="inbox-top">
@@ -789,7 +725,6 @@
       </div>
     </div>
 
-    <!-- CREATE MENU MODAL (+ BUTTON) -->
     <div class="modal-bg" id="createMenuModal" onclick="closeModal(event)">
       <div class="modal-sheet" onclick="event.stopPropagation()">
         <h3>Create</h3>
@@ -798,7 +733,6 @@
       </div>
     </div>
 
-    <!-- UPLOAD REEL MODAL (WITH HASHTAGS) -->
     <div class="modal-bg" id="uploadReelModal" onclick="closeModal(event)">
       <div class="modal-sheet" onclick="event.stopPropagation()">
         <h3>Upload Reel</h3>
@@ -810,7 +744,6 @@
       </div>
     </div>
 
-    <!-- PER-CHAT THEME MODAL (ONLY FOR PERSONAL DM & GROUP) -->
     <div class="modal-bg" id="chatThemeModal" onclick="closeModal(event)">
       <div class="modal-sheet" onclick="event.stopPropagation()">
         <h3 id="chatThemeTitle">Choose Chat Theme</h3>
@@ -821,7 +754,6 @@
       </div>
     </div>
 
-    <!-- MESSAGE ACTION MODAL (REACT / REPLY / DELETE FOR ME / FORWARD / UNSEND) -->
     <div class="modal-bg" id="msgActionModal" onclick="closeModal(event)">
       <div class="modal-sheet" onclick="event.stopPropagation()">
         <h3>React</h3>
@@ -840,7 +772,6 @@
       </div>
     </div>
 
-    <!-- CREATE GROUP + ADD MEMBERS -->
     <div class="modal-bg" id="createGroupModal" onclick="closeModal(event)">
       <div class="modal-sheet" onclick="event.stopPropagation()">
         <h3>Create Group & Add Members</h3>
@@ -852,7 +783,6 @@
       </div>
     </div>
 
-    <!-- NEW DM -->
     <div class="modal-bg" id="newDmModal" onclick="closeModal(event)">
       <div class="modal-sheet" onclick="event.stopPropagation()">
         <h3>Start Direct Message</h3>
@@ -860,7 +790,6 @@
       </div>
     </div>
 
-    <!-- EDIT PROFILE & PFP -->
     <div class="modal-bg" id="editProfileModal" onclick="closeModal(event)">
       <div class="modal-sheet" onclick="event.stopPropagation()">
         <h3>Edit Profile & PFP</h3>
@@ -872,7 +801,6 @@
       </div>
     </div>
 
-    <!-- CREATE POLL -->
     <div class="modal-bg" id="pollModal" onclick="closeModal(event)">
       <div class="modal-sheet" onclick="event.stopPropagation()">
         <h3>Create Group Poll</h3>
@@ -905,7 +833,13 @@
     const SESSION_KEY = "rimurugram_session_v24";
     const CACHE_KEY = "rimurugram_full_v24";
 
-    let cachedData = JSON.parse(localStorage.getItem(CACHE_KEY)) || {};
+    let cachedData = {};
+    try {
+      cachedData = JSON.parse(localStorage.getItem(CACHE_KEY)) || {};
+    } catch {
+      cachedData = {};
+    }
+
     let state = {
       mode: cachedData.mode || "dark",
       chatThemes: cachedData.chatThemes || {},
@@ -946,6 +880,10 @@
     let pendingOtpCode = "";
     let pendingOtpEmail = "";
 
+    function normalizeUniqueIds(arr) {
+      return Array.from(new Set((Array.isArray(arr) ? arr : []).filter(Boolean)));
+    }
+
     function hasOpenModal() {
       return Boolean(document.querySelector(".modal-bg.show"));
     }
@@ -982,7 +920,9 @@
           stories: state.stories,
           chats: state.chats
         }, { merge: true });
-      } catch {}
+      } catch (err) {
+        console.error("Save error:", err);
+      }
       setTimeout(() => { isSaving = false; }, 250);
     }
 
@@ -1046,12 +986,13 @@
       if (!userA || !userBId) return false;
       const other = state.users.find(u => u.id === userBId);
       if (!other) return false;
-      return (userA.followingList || []).includes(userBId) && (other.followingList || []).includes(userA.id);
+      return normalizeUniqueIds(userA.followingList).includes(userBId) &&
+             normalizeUniqueIds(other.followingList).includes(userA.id);
     }
 
     function mutualCountWith(userA, otherUser) {
-      const aSet = new Set(userA.followingList || []);
-      const bSet = new Set(otherUser.followingList || []);
+      const aSet = new Set(normalizeUniqueIds(userA.followingList));
+      const bSet = new Set(normalizeUniqueIds(otherUser.followingList));
       let count = 0;
       for (const id of aSet) { if (bSet.has(id)) count++; }
       return count;
@@ -1070,6 +1011,114 @@
         .filter(Boolean);
       return Array.from(new Set(tokens)).map(t => "#" + t);
     }
+
+    function renderTotalPeopleBanner() {
+      const count = Array.isArray(state.users) ? state.users.length : 0;
+      return `
+        <div class="people-banner">
+          <strong>Total People on Rimurugram</strong>
+          <span class="mutual-badge">${count} ${count === 1 ? "Person" : "People"}</span>
+        </div>
+      `;
+    }
+
+    /* FOLLOW & FOLLOW BACK + NOTIFICATION */
+    window.toggleFollowUser = async (targetId) => {
+      const user = me();
+      const target = state.users.find(u => u.id === targetId);
+      if (!user || !target || user.id === target.id) return;
+
+      let myFollowing = normalizeUniqueIds(user.followingList);
+      let myFollowers = normalizeUniqueIds(user.followersList);
+      let targetFollowing = normalizeUniqueIds(target.followingList);
+      let targetFollowers = normalizeUniqueIds(target.followersList);
+      let targetRequests = normalizeUniqueIds(target.followRequests);
+      target.notifications = Array.isArray(target.notifications) ? target.notifications : [];
+
+      const already = myFollowing.includes(targetId);
+
+      if (already) {
+        myFollowing = myFollowing.filter(id => id !== targetId);
+        targetFollowers = targetFollowers.filter(id => id !== user.id);
+      } else if (target.isPrivate) {
+        if (targetRequests.includes(user.id)) {
+          targetRequests = targetRequests.filter(id => id !== user.id);
+        } else {
+          targetRequests.push(user.id);
+          target.notifications.unshift({
+            id: "n_req_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+            type: "follow_request",
+            fromUserId: user.id,
+            username: user.username,
+            pfp: user.pfp || "",
+            text: "requested to follow you.",
+            createdAt: Date.now(),
+            time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+          });
+        }
+      } else {
+        myFollowing.push(targetId);
+        if (!targetFollowers.includes(user.id)) targetFollowers.push(user.id);
+        target.notifications.unshift({
+          id: "n_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          type: "follow",
+          fromUserId: user.id,
+          username: user.username,
+          pfp: user.pfp || "",
+          text: "started following you.",
+          createdAt: Date.now(),
+          time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+        });
+      }
+
+      user.followingList = normalizeUniqueIds(myFollowing);
+      user.followersList = normalizeUniqueIds(myFollowers);
+      target.followingList = normalizeUniqueIds(targetFollowing);
+      target.followersList = normalizeUniqueIds(targetFollowers);
+      target.followRequests = normalizeUniqueIds(targetRequests);
+
+      render();
+      if (state.activeChatId) renderFullChat();
+      if (viewedProfileId) renderFullProfile(viewedProfileId);
+      if (document.getElementById("notificationsModal")?.classList.contains("show")) openNotificationsModal();
+      await save();
+    };
+
+    window.approveFollowRequest = async (requesterId) => {
+      const user = me();
+      const requester = state.users.find(u => u.id === requesterId);
+      if (!user || !requester) return;
+
+      user.followRequests = normalizeUniqueIds(user.followRequests).filter(id => id !== requesterId);
+      user.followersList = normalizeUniqueIds([...(user.followersList || []), requesterId]);
+      requester.followingList = normalizeUniqueIds([...(requester.followingList || []), user.id]);
+
+      user.notifications = Array.isArray(user.notifications) ? user.notifications : [];
+      user.notifications.unshift({
+        id: "n_acc_" + Date.now(),
+        type: "follow",
+        fromUserId: requester.id,
+        username: requester.username,
+        pfp: requester.pfp || "",
+        text: "is now following you.",
+        createdAt: Date.now(),
+        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      });
+
+      render();
+      if (viewedProfileId) renderFullProfile(viewedProfileId);
+      openNotificationsModal();
+      await save();
+    };
+
+    window.declineFollowRequest = async (requesterId) => {
+      const user = me();
+      if (!user) return;
+      user.followRequests = normalizeUniqueIds(user.followRequests).filter(id => id !== requesterId);
+      render();
+      openNotificationsModal();
+      await save();
+    };
 
     /* SETTINGS, CHANGE PASSWORD & FORGOT PASSWORD OTP */
     window.openProfileSettingsModal = () => {
@@ -1178,7 +1227,7 @@
       }, 700);
     };
 
-    /* YOUR ACTIVITY (LIKES & COMMENTS) */
+    /* YOUR ACTIVITY */
     window.openYourActivityModal = (tab = "likes") => {
       closeModal();
       activitySubTab = tab;
@@ -1292,8 +1341,7 @@
         <div style="display:flex;flex-direction:column;gap:8px;max-height:240px;overflow-y:auto;">
           ${comments.length ? comments.map(c => `
             <div class="comment-item">
-              <dtoggleLig
-      "display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
                 <strong style="cursor:pointer;color:var(--accent);" onclick="closeModal(); openUserProfile('${escAttr(c.userId || "")}')">@${esc(c.username || c.name || "user")}</strong>
                 <span style="font-size:10px;color:var(--muted);">${esc(c.time || "")}</span>
               </div>
@@ -1333,7 +1381,7 @@
       await save();
     };
 
-    /* DELETE RIMURUGRAM ACCOUNT WITH PASSWORD */
+    /* DELETE ACCOUNT */
     window.openDeleteAccountModal = () => {
       const errEl = document.getElementById("deleteAccError");
       const pwdInp = document.getElementById("deleteAccPassword");
@@ -1345,56 +1393,4 @@
 
     window.confirmDeleteAccount = async () => {
       const user = me();
-      const pwdInp = document.getElementById("deleteAccPassword");
-      const errEl = document.getElementById("deleteAccError");
-      if (!user || !pwdInp || !errEl) return;
-
-      const enteredPwd = pwdInp.value;
-      if (!enteredPwd) {
-        errEl.textContent = "Please enter your password.";
-        return;
-      }
-      if (enteredPwd !== user.password) {
-        errEl.textContent = "Incorrect password. Account was not deleted.";
-        return;
-      }
-
-      const delId = user.id;
-      state.users = state.users.filter(u => u.id !== delId);
-      state.users.forEach(u => {
-        u.followingList = (u.followingList || []).filter(id => id !== delId);
-        u.followersList = (u.followersList || []).filter(id => id !== delId);
-        u.notifications = (u.notifications || []).filter(n => n.fromUserId !== delId);
-      });
-
-      state.reels = (state.reels || [])
-        .filter(r => r.authorId !== delId)
-        .map(r => ({
-          ...r,
-          likes: (r.likes || []).filter(id => id !== delId),
-          comments: (r.comments || []).filter(c => c.userId !== delId)
-        }));
-
-      state.stories = (state.stories || []).filter(s => s.userId !== delId);
-      state.blockedUsers = (state.blockedUsers || []).filter(id => id !== delId);
-      if (state.nicknames && state.nicknames[delId]) delete state.nicknames[delId];
-
-      state.chats = (state.chats || [])
-        .map(c => ({
-          ...c,
-          members: (c.members || []).filter(id => id !== delId)
-        }))
-        .filter(c => c.type === "group" ? (c.members || []).length > 0 : (c.members || []).length >= 2);
-
-      setDeviceSessionUser(null);
-      state.activeChatId = null;
-      viewedProfileId = null;
-      document.getElementById("fullChatView").classList.remove("open");
-      document.getElementById("fullProfileView").classList.remove("open");
-      closeModal();
-      render();
-      await save();
-    };
-
-    /* GLOBAL LIGHT / DARK MODE (OUTSIDE CHATS) */
-    window.toggleLig
+      
