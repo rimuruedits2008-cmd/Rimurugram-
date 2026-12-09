@@ -138,48 +138,49 @@
     }
 
     .main-content { flex: 1; overflow-y: auto; padding-bottom: 74px; }
+    .main-content.reels-mode { overflow: hidden; padding-bottom: 56px; display: flex; flex-direction: column; }
 
     .presence-strip {
-      display: flex; gap: 12px; padding: 10px 14px; overflow-x: auto;
+      display: flex; gap: 12px; padding: 8px 14px; overflow-x: auto; flex-shrink: 0;
       border-bottom: 1px solid var(--border); background: var(--surface); scrollbar-width: none;
     }
     .presence-strip::-webkit-scrollbar { display: none; }
     .presence-item {
-      width: 78px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer;
+      width: 72px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer;
     }
-    .presence-pfp-wrap { position: relative; width: 54px; height: 54px; }
+    .presence-pfp-wrap { position: relative; width: 46px; height: 46px; }
     .presence-pfp {
-      width: 54px; height: 54px; border-radius: 50%; background: var(--card); border: 1.5px solid var(--border);
-      display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px;
+      width: 46px; height: 46px; border-radius: 50%; background: var(--card); border: 1.5px solid var(--border);
+      display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 16px;
       color: var(--accent); overflow: hidden;
     }
     .presence-pfp img { width: 100%; height: 100%; object-fit: cover; }
     .presence-green-tick {
-      position: absolute; right: -1px; bottom: -1px; width: 18px; height: 18px; border-radius: 50%;
-      background: #22c55e; color: #052e16; font-size: 11px; font-weight: 800;
+      position: absolute; right: -1px; bottom: -1px; width: 16px; height: 16px; border-radius: 50%;
+      background: #22c55e; color: #052e16; font-size: 10px; font-weight: 800;
       display: flex; align-items: center; justify-content: center; border: 2px solid var(--surface);
     }
     .presence-username {
-      width: 78px; text-align: center; font-size: 11px; font-weight: 600; color: var(--text);
+      width: 72px; text-align: center; font-size: 11px; font-weight: 600; color: var(--text);
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .presence-status {
-      width: 78px; text-align: center; font-size: 10px; color: var(--muted);
+      width: 72px; text-align: center; font-size: 10px; color: var(--muted);
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .presence-status.online { color: #4ade80; font-weight: 600; }
 
     .stories-strip {
-      display: flex; gap: 12px; padding: 12px 14px; overflow-x: auto;
+      display: flex; gap: 12px; padding: 9px 14px; overflow-x: auto; flex-shrink: 0;
       border-bottom: 1px solid var(--border); background: var(--bg); scrollbar-width: none;
     }
     .stories-strip::-webkit-scrollbar { display: none; }
     .story-item {
-      width: 72px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer;
+      width: 66px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer;
     }
-    .story-ring-wrap { position: relative; width: 64px; height: 64px; }
+    .story-ring-wrap { position: relative; width: 56px; height: 56px; }
     .story-ring {
-      width: 64px; height: 64px; border-radius: 50%; padding: 2px;
+      width: 56px; height: 56px; border-radius: 50%; padding: 2px;
       background: linear-gradient(135deg, #f59e0b, #ec4899, #6366f1);
       display: flex; align-items: center; justify-content: center;
     }
@@ -187,18 +188,139 @@
     .story-ring.own { background: var(--border); }
     .story-inner {
       width: 100%; height: 100%; border-radius: 50%; background: var(--card);
-      display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 20px;
+      display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px;
       overflow: hidden; border: 2px solid var(--bg);
     }
     .story-inner img { width: 100%; height: 100%; object-fit: cover; }
     .story-plus {
-      position: absolute; right: 0; bottom: 0; width: 20px; height: 20px; border-radius: 50%;
-      background: var(--text); color: var(--bg); font-size: 14px; font-weight: 700;
+      position: absolute; right: 0; bottom: 0; width: 18px; height: 18px; border-radius: 50%;
+      background: var(--text); color: var(--bg); font-size: 13px; font-weight: 700;
       display: flex; align-items: center; justify-content: center; border: 2px solid var(--bg);
     }
     .story-label {
-      width: 72px; text-align: center; font-size: 11px; color: var(--text);
+      width: 66px; text-align: center; font-size: 11px; color: var(--text);
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    /* INSTAGRAM-STYLE FULL-HEIGHT SNAP REELS */
+    .ig-reels-snap-container {
+      flex: 1;
+      overflow-y: auto;
+      scroll-snap-type: y mandatory;
+      scroll-behavior: smooth;
+      background: #000;
+      scrollbar-width: none;
+    }
+    .ig-reels-snap-container::-webkit-scrollbar { display: none; }
+    .ig-reel-slide {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 100%;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      background: #05070a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border-bottom: 1px solid #111;
+    }
+    .ig-reel-media-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .ig-reel-media-stage video,
+    .ig-reel-media-stage img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .ig-reel-pause-badge {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.92);
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.58);
+      color: #fff;
+      font-size: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      backdrop-filter: blur(4px);
+    }
+    .ig-reel-pause-badge.visible {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+    .ig-reel-gradient {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 46%;
+      background: linear-gradient(transparent, rgba(0, 0, 0, 0.88));
+      pointer-events: none;
+    }
+    .ig-reel-bottom-info {
+      position: absolute;
+      left: 14px;
+      right: 74px;
+      bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      color: #fff;
+      z-index: 4;
+    }
+    .ig-reel-right-actions {
+      position: absolute;
+      right: 12px;
+      bottom: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      z-index: 5;
+    }
+    .ig-reel-side-btn {
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #fff;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      cursor: pointer;
+      backdrop-filter: blur(4px);
+    }
+    .ig-reel-side-btn.liked {
+      border-color: #f43f5e;
+      color: #fb7185;
+      background: rgba(244, 63, 94, 0.25);
+    }
+    .ig-reel-side-count {
+      font-size: 11px;
+      font-weight: 700;
+      color: #fff;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+      margin-top: -10px;
     }
 
     .ig-story-card {
@@ -408,6 +530,10 @@
       background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px;
       display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer;
     }
+    .chat-row-item.has-unread {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
     .chat-row-left { display: flex; align-items: center; gap: 11px; min-width: 0; }
     .row-avatar-wrap { position: relative; width: 44px; height: 44px; flex-shrink: 0; }
     .row-avatar {
@@ -417,6 +543,30 @@
     .row-avatar img { width: 100%; height: 100%; object-fit: cover; }
     .row-title { font-size: 14px; font-weight: 600; }
     .row-sub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 210px; }
+    .row-sub.unread-sub { color: var(--accent); font-weight: 700; }
+
+    .unread-pill-badge {
+      background: var(--accent);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .nav-unread-badge {
+      position: absolute;
+      top: 4px;
+      right: 12px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 999px;
+      line-height: 1.3;
+    }
 
     .mutual-badge { background: var(--badge-bg); color: var(--badge-text); font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px; }
     .not-mutual-badge { background: var(--card); color: var(--muted); border: 1px solid var(--border); font-size: 11px; padding: 3px 9px; border-radius: 999px; }
@@ -501,7 +651,7 @@
       background: var(--surface); border-top: 1px solid var(--border);
       display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; z-index: 15;
     }
-    .nav-btn { background: transparent; border: none; color: var(--muted); font-size: 19px; cursor: pointer; height: 100%; display: flex; align-items: center; justify-content: center; }
+    .nav-btn { position: relative; background: transparent; border: none; color: var(--muted); font-size: 19px; cursor: pointer; height: 100%; display: flex; align-items: center; justify-content: center; }
     .nav-btn.active { color: var(--text); }
     .plus-pill {
       background: var(--card); border: 1px solid var(--border); color: var(--text);
@@ -600,7 +750,9 @@
           <button class="icon-btn" title="Notifications" onclick="openNotificationsPage()">
             🔔<span class="notif-dot" id="notifDot" style="display:none;"></span>
           </button>
-          <button class="icon-btn" title="Messages" onclick="switchTab('chats')">✈️</button>
+          <button class="icon-btn" title="Messages" onclick="switchTab('chats')">
+            ✈️<span class="notif-dot" id="topMsgDot" style="display:none;"></span>
+          </button>
         </div>
       </div>
 
@@ -610,7 +762,7 @@
         <button class="nav-btn" id="navReels" onclick="switchTab('reels')">🎬</button>
         <button class="nav-btn" id="navSearch" onclick="switchTab('search')">🔍</button>
         <button class="nav-btn" id="navCreate" onclick="openCreateMenuModal()"><span class="plus-pill">+</span></button>
-        <button class="nav-btn" id="navChats" onclick="switchTab('chats')">💬</button>
+        <button class="nav-btn" id="navChats" onclick="switchTab('chats')">💬<span class="nav-unread-badge" id="navChatsBadge" style="display:none;"></span></button>
         <button class="nav-btn active" id="navProfile" onclick="switchTab('profile')">👤</button>
       </div>
     </div>
@@ -977,6 +1129,8 @@
     let searchQuery = "";
     let viewedProfileId = null;
     let isSaving = false;
+    let hasReceivedInitialRemote = false;
+    let reelsObserver = null;
     let activitySubTab = "likes";
     let pendingOtpCode = "";
     let pendingOtpEmail = "";
@@ -1053,8 +1207,102 @@
       return { online: false, label: "Active today" };
     }
 
-    async function save() {
-      markCurrentUserActive();
+    /* UNREAD MESSAGE HELPERS (1, 2, 3, 3+) */
+    function getUnreadCountForChat(chat, userId) {
+      if (!chat || !userId) return 0;
+      const msgs = Array.isArray(chat.messages) ? chat.messages : [];
+      let count = 0;
+      for (const m of msgs) {
+        if (!m || m.isSystem) continue;
+        if (m.senderId === userId) continue;
+        if (Array.isArray(m.deletedFor) && m.deletedFor.includes(userId)) continue;
+        const seenBy = Array.isArray(m.seenBy) ? m.seenBy : [];
+        if (!seenBy.includes(userId)) count++;
+      }
+      return count;
+    }
+
+    function formatUnreadBadgeLabel(count) {
+      if (count <= 0) return "";
+      if (count === 1) return "1 new message";
+      if (count === 2) return "2 new messages";
+      if (count === 3) return "3 new messages";
+      return "3+ new messages";
+    }
+
+    function getTotalUnreadMessages(userId) {
+      if (!userId) return 0;
+      return state.chats
+        .filter(c => normalizeUniqueIds(c.members).includes(userId))
+        .reduce((sum, c) => sum + getUnreadCountForChat(c, userId), 0);
+    }
+
+    function markChatAsReadForUser(chat, userId) {
+      if (!chat || !userId || !Array.isArray(chat.messages)) return false;
+      let changed = false;
+      chat.messages.forEach(m => {
+        if (!m || m.isSystem || m.senderId === userId) return;
+        m.seenBy = normalizeUniqueIds(m.seenBy);
+        if (!m.seenBy.includes(userId)) {
+          m.seenBy.push(userId);
+          changed = true;
+        }
+      });
+      return changed;
+    }
+
+    /* SAFE CHAT & USER MERGE TO PREVENT MESSAGE DISAPPEARING */
+    function mergeChatsPreservingMessages(localChats = [], remoteChats = []) {
+      const map = new Map();
+      (Array.isArray(remoteChats) ? remoteChats : []).forEach(rc => {
+        if (!rc || !rc.id) return;
+        map.set(rc.id, {
+          ...rc,
+          members: normalizeUniqueIds(rc.members),
+          adminIds: normalizeUniqueIds(rc.adminIds),
+          messages: Array.isArray(rc.messages) ? rc.messages.map(m => ({ ...m })) : []
+        });
+      });
+
+      (Array.isArray(localChats) ? localChats : []).forEach(lc => {
+        if (!lc || !lc.id) return;
+        if (!map.has(lc.id)) {
+          if (!hasReceivedInitialRemote) {
+            map.set(lc.id, {
+              ...lc,
+              members: normalizeUniqueIds(lc.members),
+              adminIds: normalizeUniqueIds(lc.adminIds),
+              messages: Array.isArray(lc.messages) ? lc.messages.map(m => ({ ...m })) : []
+            });
+          }
+          return;
+        }
+        const existing = map.get(lc.id);
+        const msgById = new Map();
+        (existing.messages || []).forEach(m => {
+          if (m && m.id) msgById.set(m.id, { ...m });
+        });
+        (lc.messages || []).forEach(m => {
+          if (!m || !m.id) return;
+          if (!msgById.has(m.id)) {
+            msgById.set(m.id, { ...m });
+          } else {
+            const targetMsg = msgById.get(m.id);
+            targetMsg.seenBy = normalizeUniqueIds([...(targetMsg.seenBy || []), ...(m.seenBy || [])]);
+            targetMsg.deletedFor = normalizeUniqueIds([...(targetMsg.deletedFor || []), ...(m.deletedFor || [])]);
+            if (Array.isArray(m.reactions) && m.reactions.length > (targetMsg.reactions || []).length) {
+              targetMsg.reactions = [...m.reactions];
+            }
+          }
+        });
+        const mergedMsgs = Array.from(msgById.values()).sort((a, b) => Number(a.createdAt || 0) - Number(b.createdAt || 0));
+        existing.messages = mergedMsgs;
+      });
+
+      return Array.from(map.values());
+    }
+
+    function persistLocalCache() {
       localStorage.setItem(CACHE_KEY, JSON.stringify({
         mode: state.mode,
         chatThemes: state.chatThemes,
@@ -1068,6 +1316,11 @@
         stories: state.stories,
         chats: state.chats
       }));
+    }
+
+    async function save() {
+      markCurrentUserActive();
+      persistLocalCache();
 
       isSaving = true;
       try {
@@ -1080,7 +1333,7 @@
       } catch (err) {
         console.error("Save error:", err);
       }
-      setTimeout(() => { isSaving = false; }, 250);
+      setTimeout(() => { isSaving = false; }, 350);
     }
 
     onSnapshot(docRef, (snap) => {
@@ -1091,7 +1344,8 @@
       state.users = remote.users;
       state.reels = Array.isArray(remote.reels) ? remote.reels : [];
       state.stories = Array.isArray(remote.stories) ? remote.stories : [];
-      state.chats = Array.isArray(remote.chats) ? remote.chats : [];
+      state.chats = mergeChatsPreservingMessages(state.chats, remote.chats);
+      hasReceivedInitialRemote = true;
 
       const localUid = localStorage.getItem(SESSION_KEY);
       if (localUid && state.users.some(u => u.id === localUid)) {
@@ -1100,18 +1354,44 @@
         setDeviceSessionUser(null);
       }
 
-      if (state.activeChatId) renderFullChat();
+      if (state.activeChatId) {
+        const activeC = currentChat();
+        if (activeC && state.currentUserId) {
+          const marked = markChatAsReadForUser(activeC, state.currentUserId);
+          if (marked) save().catch(() => {});
+        }
+        renderFullChat();
+      }
+
+      persistLocalCache();
+      updateTopAndNavBadges();
+
       if (viewedProfileId) renderFullProfile(viewedProfileId);
       if (viewingStoryId && document.getElementById("storyModal").classList.contains("show")) renderStorySheet();
       if (commentingReelId && document.getElementById("commentsPage").classList.contains("open")) renderCommentsPage();
       if (document.getElementById("notificationsPage").classList.contains("open")) renderNotificationsPage();
       if (document.getElementById("yourActivityModal").classList.contains("show")) renderYourActivitySheet();
       if (document.getElementById("followListModal").classList.contains("show")) renderFollowListSheet();
-      if (!hasOpenModal()) render();
+
+      if (!hasOpenModal()) {
+        if (state.activeTab === "search" && document.activeElement?.id === "globalSearchInput") {
+          renderSearchResultsOnly();
+        } else if (state.activeTab === "reels") {
+          // Do not interrupt active reel playback unless feed count changed
+          const existingSlides = document.querySelectorAll(".ig-reel-slide").length;
+          const reelsOnly = state.reels.filter(r => r.postType !== "post");
+          const expectedCount = reelsOnly.length ? reelsOnly.length : state.reels.length;
+          if (existingSlides !== expectedCount) render();
+        } else {
+          render();
+        }
+      }
     });
 
     setInterval(() => {
-      if (!hasOpenModal() && state.currentUserId) render();
+      if (!hasOpenModal() && state.currentUserId && state.activeTab !== "search" && state.activeTab !== "reels") {
+        render();
+      }
     }, 30000);
 
     function me() { return state.users.find(u => u.id === state.currentUserId) || null; }
@@ -1219,7 +1499,9 @@
       target.followersList = normalizeUniqueIds(targetFollowers);
       target.followRequests = normalizeUniqueIds(targetRequests);
 
-      render();
+      if (state.activeTab === "search") renderSearchResultsOnly();
+      else render();
+
       if (state.activeChatId) renderFullChat();
       if (viewedProfileId) renderFullProfile(viewedProfileId);
       if (document.getElementById("followListModal")?.classList.contains("show")) renderFollowListSheet();
@@ -1592,7 +1874,11 @@
           });
         }
       }
-      render();
+      if (state.activeTab === "reels") {
+        updateReelSlideButtons(reelId);
+      } else {
+        render();
+      }
       if (viewedProfileId) renderFullProfile(viewedProfileId);
       if (document.getElementById("yourActivityModal").classList.contains("show")) renderYourActivitySheet();
       await save();
@@ -1750,7 +2036,8 @@
 
       if (inp) inp.value = "";
       renderCommentsPage();
-      render();
+      if (state.activeTab === "reels") updateReelSlideButtons(reel.id);
+      else render();
       if (viewedProfileId) renderFullProfile(viewedProfileId);
       if (document.getElementById("yourActivityModal").classList.contains("show")) renderYourActivitySheet();
       await save();
@@ -1796,7 +2083,7 @@
       await save();
     };
 
-    /* AUTH & INSTANT LOGOUT */
+    /* AUTH & INSTANT LOGOUT (ISOLATED PER USER) */
     window.switchAuthTab = (tab) => {
       document.getElementById("tabSignup").classList.toggle("active", tab === "signup");
       document.getElementById("tabLogin").classList.toggle("active", tab === "login");
@@ -1865,6 +2152,7 @@
       state.users.push(newUser);
       setDeviceSessionUser(newUser.id);
       state.activeTab = "profile";
+      document.getElementById("signupForm")?.reset();
       render();
       await save();
     };
@@ -1885,6 +2173,7 @@
       }
       setDeviceSessionUser(found.id);
       state.activeTab = "profile";
+      document.getElementById("loginForm")?.reset();
       render();
       await save();
     };
@@ -2317,6 +2606,7 @@
         </div>
       `;
     }
+
     window.deleteReel = async (reelId) => {
       state.reels = state.reels.filter(r => r.id !== reelId);
       render();
@@ -2406,7 +2696,9 @@
         sticker: "",
         replyTo: null,
         reactions: [],
+        seenBy: [user.id],
         deletedFor: [],
+        createdAt: Date.now(),
         time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
       });
       closeModal();
@@ -2641,9 +2933,145 @@
       await save();
     };
 
-    /* REELS TAB (PRESENCE + STORIES + VERTICAL REELS) */
+    /* INSTAGRAM-STYLE REELS TAB (SNAP SCROLL + TAP TO PLAY/PAUSE + ACTIVE AUTO-PLAY) */
+    function renderInstagramReelSlide(r) {
+      const user = me();
+      const authorObj = state.users.find(u => u.id === r.authorId);
+      const isBlockedAuthor = state.blockedUsers.includes(r.authorId);
+      const displayAuthorName = isBlockedAuthor ? "Rimurugram User" : (r.author || r.username || "Rimurugram User");
+      const displayHandle = isBlockedAuthor ? "rimurugram_user" : (r.username || "user");
+      const likes = normalizeUniqueIds(r.likes);
+      const liked = user ? likes.includes(user.id) : false;
+      const comments = Array.isArray(r.comments) ? r.comments : [];
+      const tags = Array.isArray(r.tags) ? r.tags : [];
+
+      let mediaHtml = `<div style="font-size:52px;color:#fff;">🎬</div>`;
+      if (r.kind === "video" && r.src) {
+        mediaHtml = `
+          <video class="ig-reel-video" src="${escAttr(r.src)}" loop playsinline preload="metadata"></video>
+          <div class="ig-reel-pause-badge" id="pauseBadge_${escAttr(r.id)}">⏸️</div>
+        `;
+      } else if (r.kind === "image" && r.src) {
+        mediaHtml = `<img src="${escAttr(r.src)}" alt="reel" />`;
+      }
+
+      return `
+        <div class="ig-reel-slide" data-reel-id="${escAttr(r.id)}">
+          <div class="ig-reel-media-stage" onclick="toggleReelVideoPlayPause(this)">
+            ${mediaHtml}
+            <div class="ig-reel-gradient"></div>
+          </div>
+
+          <div class="ig-reel-bottom-info">
+            <div style="display:flex;align-items:center;gap:9px;cursor:pointer;" onclick="openUserProfile('${escAttr(r.authorId || "")}')">
+              <div class="reel-mini-avatar" style="border-color:rgba(255,255,255,0.4);">
+                ${(!isBlockedAuthor && authorObj?.pfp) ? `<img src="${escAttr(authorObj.pfp)}" alt="pfp" />` : (isBlockedAuthor ? "" : esc(displayAuthorName.charAt(0).toUpperCase()))}
+              </div>
+              <div style="min-width:0;">
+                <div style="font-size:14px;font-weight:700;text-shadow:0 1px 3px rgba(0,0,0,0.8);">@${esc(displayHandle)}</div>
+                <div style="font-size:11px;color:rgba(255,255,255,0.8);">${esc(displayAuthorName)}</div>
+              </div>
+            </div>
+            <div style="font-size:14px;line-height:1.35;text-shadow:0 1px 3px rgba(0,0,0,0.85);">${esc(r.title)}</div>
+            ${tags.length ? `<div class="tags-wrap">${tags.map(t => `<span class="tag-pill" onclick="filterByTag('${escAttr(t)}')">${esc(t)}</span>`).join("")}</div>` : ""}
+          </div>
+
+          <div class="ig-reel-right-actions">
+            <button id="reelLikeBtn_${escAttr(r.id)}" class="ig-reel-side-btn ${liked ? "liked" : ""}" onclick="toggleReelLike('${escAttr(r.id)}')">${liked ? "❤️" : "🤍"}</button>
+            <div id="reelLikeCount_${escAttr(r.id)}" class="ig-reel-side-count">${likes.length}</div>
+
+            <button class="ig-reel-side-btn" onclick="openReelCommentsPage('${escAttr(r.id)}')">💬</button>
+            <div id="reelCommentCount_${escAttr(r.id)}" class="ig-reel-side-count">${comments.length}</div>
+
+            <button class="ig-reel-side-btn" onclick="openReelShareModal('${escAttr(r.id)}')">✈️</button>
+            <div class="ig-reel-side-count">Share</div>
+
+            ${user && r.authorId === user.id ? `<button class="ig-reel-side-btn" onclick="deleteReel('${escAttr(r.id)}')">🗑️</button>` : ""}
+          </div>
+        </div>
+      `;
+    }
+
+    function updateReelSlideButtons(reelId) {
+      const user = me();
+      const r = state.reels.find(x => x.id === reelId);
+      if (!r) return;
+      const likes = normalizeUniqueIds(r.likes);
+      const liked = user ? likes.includes(user.id) : false;
+      const comments = Array.isArray(r.comments) ? r.comments : [];
+      const likeBtn = document.getElementById("reelLikeBtn_" + reelId);
+      const likeCnt = document.getElementById("reelLikeCount_" + reelId);
+      const cmtCnt = document.getElementById("reelCommentCount_" + reelId);
+      if (likeBtn) {
+        likeBtn.classList.toggle("liked", liked);
+        likeBtn.textContent = liked ? "❤️" : "🤍";
+      }
+      if (likeCnt) likeCnt.textContent = String(likes.length);
+      if (cmtCnt) cmtCnt.textContent = String(comments.length);
+    }
+
+    window.toggleReelVideoPlayPause = (stageEl) => {
+      const video = stageEl?.querySelector("video");
+      const badge = stageEl?.querySelector(".ig-reel-pause-badge");
+      if (!video) return;
+      if (video.paused) {
+        video.dataset.userPaused = "false";
+        video.play().catch(() => {});
+        if (badge) {
+          badge.textContent = "▶️";
+          badge.classList.add("visible");
+          setTimeout(() => badge.classList.remove("visible"), 450);
+        }
+      } else {
+        video.dataset.userPaused = "true";
+        video.pause();
+        if (badge) {
+          badge.textContent = "⏸️";
+          badge.classList.add("visible");
+        }
+      }
+    };
+
+    function setupReelsSnapObserver() {
+      if (reelsObserver) {
+        reelsObserver.disconnect();
+        reelsObserver = null;
+      }
+      const container = document.getElementById("igReelsSnapContainer");
+      if (!container) return;
+
+      const slides = Array.from(container.querySelectorAll(".ig-reel-slide"));
+      if (!slides.length) return;
+
+      reelsObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          const video = entry.target.querySelector("video");
+          const badge = entry.target.querySelector(".ig-reel-pause-badge");
+          if (!video) return;
+          if (entry.isIntersecting && entry.intersectionRatio >= 0.65) {
+            if (video.dataset.userPaused !== "true") {
+              video.play().catch(() => {});
+              if (badge) badge.classList.remove("visible");
+            }
+          } else {
+            video.pause();
+          }
+        });
+      }, { root: container, threshold: [0.25, 0.65] });
+
+      slides.forEach(slide => reelsObserver.observe(slide));
+
+      const firstVid = slides[0].querySelector("video");
+      if (firstVid && firstVid.dataset.userPaused !== "true") {
+        firstVid.play().catch(() => {});
+      }
+    }
+
     function renderReelsTab() {
       const user = me();
+      const mainEl = document.getElementById("mainContent");
+      mainEl.classList.add("reels-mode");
+
       const otherUsers = state.users.filter(u => u.id !== user.id && !state.blockedUsers.includes(u.id));
 
       const presenceHtml = `
@@ -2705,15 +3133,17 @@
       const reelsOnly = state.reels.filter(r => r.postType !== "post");
       const feedItems = reelsOnly.length ? reelsOnly : state.reels;
       const feedHtml = feedItems.length
-        ? `<div class="reels-vertical-feed" style="padding:12px;">${feedItems.map(renderReelCard).join("")}</div>`
+        ? `<div class="ig-reels-snap-container" id="igReelsSnapContainer">${feedItems.map(renderInstagramReelSlide).join("")}</div>`
         : `<div style="padding:20px;color:var(--muted);font-size:13px;">No reels yet. Tap + to upload one!</div>`;
 
-      document.getElementById("mainContent").innerHTML = presenceHtml + storiesHtml + feedHtml;
+      mainEl.innerHTML = presenceHtml + storiesHtml + feedHtml;
+      setupReelsSnapObserver();
     }
 
-    /* SEARCH & HASHTAG EXPLORE GRID */
-    function renderSearch() {
+    /* SEARCH & HASHTAG EXPLORE GRID (NO FOCUS RESET ON TYPING) */
+    function buildSearchResultsHtml() {
       const user = me();
+      if (!user) return "";
       const q = searchQuery.trim().toLowerCase();
       const tagFilter = q.startsWith("#") ? q : (q ? "#" + q : "");
 
@@ -2734,62 +3164,78 @@
         );
       });
 
-      document.getElementById("mainContent").innerHTML = `
-        <div class="inbox-wrap">
-          <input class="search-box" type="text" placeholder="Search @username or #hashtag (e.g. #edit)..." value="${escAttr(searchQuery)}" oninput="onSearchInput(this.value)" />
-
-          ${q ? `
-            <div class="section-label">Accounts</div>
-            ${matchedUsers.length ? matchedUsers.map(u => {
-              const amFollowing = normalizeUniqueIds(user.followingList).includes(u.id);
-              const mut = isMutual(user, u.id);
-              return `
-                <div class="chat-row-item" onclick="openUserProfile('${escAttr(u.id)}')">
-                  <div class="chat-row-left">
-                    <div class="row-avatar">${u.pfp ? `<img src="${escAttr(u.pfp)}" alt="pfp" />` : esc(u.name.charAt(0).toUpperCase())}</div>
-                    <div>
-                      <div class="row-title">${esc(u.name)}</div>
-                      <div class="row-sub">@${esc(u.username)}</div>
-                    </div>
-                  </div>
-                  <div style="display:flex;gap:6px;" onclick="event.stopPropagation()">
-                    <button class="${amFollowing ? "secondary-pill-btn" : "action-pill-btn"}" onclick="toggleFollowUser('${escAttr(u.id)}')">${amFollowing ? "Following" : "Follow"}</button>
-                    ${mut ? `<button class="secondary-pill-btn" onclick="startDmWith('${escAttr(u.id)}')">DM</button>` : ""}
+      return `
+        ${q ? `
+          <div class="section-label">Accounts</div>
+          ${matchedUsers.length ? matchedUsers.map(u => {
+            const amFollowing = normalizeUniqueIds(user.followingList).includes(u.id);
+            const mut = isMutual(user, u.id);
+            return `
+              <div class="chat-row-item" onclick="openUserProfile('${escAttr(u.id)}')">
+                <div class="chat-row-left">
+                  <div class="row-avatar">${u.pfp ? `<img src="${escAttr(u.pfp)}" alt="pfp" />` : esc(u.name.charAt(0).toUpperCase())}</div>
+                  <div>
+                    <div class="row-title">${esc(u.name)}</div>
+                    <div class="row-sub">@${esc(u.username)}</div>
                   </div>
                 </div>
-              `;
-            }).join("") : `<div style="color:var(--muted);font-size:13px;">No matching accounts.</div>`}
-          ` : ""}
+                <div style="display:flex;gap:6px;" onclick="event.stopPropagation()">
+                  <button class="${amFollowing ? "secondary-pill-btn" : "action-pill-btn"}" onclick="toggleFollowUser('${escAttr(u.id)}')">${amFollowing ? "Following" : "Follow"}</button>
+                  ${mut ? `<button class="secondary-pill-btn" onclick="startDmWith('${escAttr(u.id)}')">DM</button>` : ""}
+                </div>
+              </div>
+            `;
+          }).join("") : `<div style="color:var(--muted);font-size:13px;">No matching accounts.</div>`}
+        ` : ""}
 
-          <div class="section-label">${q ? `Results for "${esc(searchQuery)}" (${matchedReels.length})` : "Explore Grid"}</div>
-          ${matchedReels.length ? `
-            <div class="explore-3col-grid">
-              ${matchedReels.map(r => {
-                let tileInner = `<span style="font-size:24px;">${r.postType === "post" ? "🖼️" : "🎬"}</span>`;
-                if (r.kind === "image" && r.src) {
-                  tileInner = `<img src="${escAttr(r.src)}" alt="tile" />`;
-                } else if (r.kind === "video" && r.src) {
-                  tileInner = `<video src="${escAttr(r.src)}" muted playsinline></video>`;
-                }
-                return `
-                  <div class="explore-tile" onclick="openUserProfile('${escAttr(r.authorId || "")}')">
-                    ${tileInner}
-                    <div class="explore-tile-caption">${esc(r.title)}</div>
-                  </div>
-                `;
-              }).join("")}
-            </div>
-          ` : `<div style="color:var(--muted);font-size:13px;">No posts or reels match this search.</div>`}
+        <div class="section-label">${q ? `Results for "${esc(searchQuery)}" (${matchedReels.length})` : "Explore Grid"}</div>
+        ${matchedReels.length ? `
+          <div class="explore-3col-grid">
+            ${matchedReels.map(r => {
+              let tileInner = `<span style="font-size:24px;">${r.postType === "post" ? "🖼️" : "🎬"}</span>`;
+              if (r.kind === "image" && r.src) {
+                tileInner = `<img src="${escAttr(r.src)}" alt="tile" />`;
+              } else if (r.kind === "video" && r.src) {
+                tileInner = `<video src="${escAttr(r.src)}" muted playsinline></video>`;
+              }
+              return `
+                <div class="explore-tile" onclick="openUserProfile('${escAttr(r.authorId || "")}')">
+                  ${tileInner}
+                  <div class="explore-tile-caption">${esc(r.title)}</div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        ` : `<div style="color:var(--muted);font-size:13px;">No posts or reels match this search.</div>`}
+      `;
+    }
+
+    function renderSearchResultsOnly() {
+      const resultsBox = document.getElementById("searchResultsContainer");
+      if (resultsBox) {
+        resultsBox.innerHTML = buildSearchResultsHtml();
+      } else {
+        renderSearch();
+      }
+    }
+
+    function renderSearch() {
+      document.getElementById("mainContent").innerHTML = `
+        <div class="inbox-wrap">
+          <input id="globalSearchInput" class="search-box" type="text" autocomplete="off" placeholder="Search @username or #hashtag (e.g. #edit)..." value="${escAttr(searchQuery)}" oninput="onSearchInput(this.value)" />
+          <div id="searchResultsContainer" style="display:flex;flex-direction:column;gap:12px;">
+            ${buildSearchResultsHtml()}
+          </div>
         </div>
       `;
     }
 
     window.onSearchInput = (val) => {
       searchQuery = val;
-      renderSearch();
+      renderSearchResultsOnly();
     };
 
-    /* CHATS INBOX & GROUP CREATION */
+    /* CHATS INBOX & GROUP CREATION (WITH 1, 2, 3, 3+ UNREAD MESSAGES) */
     function renderChatsInbox() {
       const user = me();
       const myChats = state.chats.filter(c => normalizeUniqueIds(c.members).includes(user.id));
@@ -2813,11 +3259,14 @@
               : (peerDeletedOrBlocked ? "Rimurugram User" : (state.chatNicknames[c.id]?.[peer.id] || peer.name));
             const msgs = Array.isArray(c.messages) ? c.messages.filter(m => !(m.deletedFor || []).includes(user.id)) : [];
             const lastMsg = msgs[msgs.length - 1];
-            const sub = lastMsg ? (lastMsg.text || (lastMsg.sticker ? "✨ Sticker" : "📷 Photo")) : (isGrp ? `${c.members.length} members` : "Tap to chat");
+            const unreadCount = getUnreadCountForChat(c, user.id);
+            const unreadLabel = formatUnreadBadgeLabel(unreadCount);
+            const fallbackSub = lastMsg ? (lastMsg.text || (lastMsg.sticker ? "✨ Sticker" : "📷 Photo")) : (isGrp ? `${c.members.length} members` : "Tap to chat");
+            const sub = unreadCount > 0 ? unreadLabel : fallbackSub;
             const p = (!isGrp && peer && !peerDeletedOrBlocked) ? getPresenceInfo(peer) : null;
 
             return `
-              <div class="chat-row-item" onclick="openFullChat('${escAttr(c.id)}')">
+              <div class="chat-row-item ${unreadCount > 0 ? "has-unread" : ""}" onclick="openFullChat('${escAttr(c.id)}')">
                 <div class="chat-row-left">
                   <div class="row-avatar-wrap">
                     <div class="row-avatar">${isGrp ? (c.pfp ? `<img src="${escAttr(c.pfp)}" alt="gc" />` : "👥") : ((!peerDeletedOrBlocked && peer.pfp) ? `<img src="${escAttr(peer.pfp)}" alt="pfp" />` : (peerDeletedOrBlocked ? "" : esc(peer.name.charAt(0).toUpperCase())))}</div>
@@ -2825,10 +3274,13 @@
                   </div>
                   <div>
                     <div class="row-title">${esc(title)}</div>
-                    <div class="row-sub">${esc(sub)}</div>
+                    <div class="row-sub ${unreadCount > 0 ? "unread-sub" : ""}">${esc(sub)}</div>
                   </div>
                 </div>
-                <span class="${isGrp ? "mutual-badge" : (peerDeletedOrBlocked ? "not-mutual-badge" : (isMutual(user, peer.id) ? "mutual-badge" : "not-mutual-badge"))}">${isGrp ? "GC" : (peerDeletedOrBlocked ? "Unavailable" : (isMutual(user, peer.id) ? "Mutual" : "Follow"))}</span>
+                ${unreadCount > 0
+                  ? `<span class="unread-pill-badge">${esc(unreadLabel)}</span>`
+                  : `<span class="${isGrp ? "mutual-badge" : (peerDeletedOrBlocked ? "not-mutual-badge" : (isMutual(user, peer.id) ? "mutual-badge" : "not-mutual-badge"))}">${isGrp ? "GC" : (peerDeletedOrBlocked ? "Unavailable" : (isMutual(user, peer.id) ? "Mutual" : "Follow"))}</span>`
+                }
               </div>
             `;
           }).join("") : `<div style="color:var(--muted);font-size:13px;">No chats yet. Start a DM with a mutual follower or create a GC.</div>`}
@@ -2941,7 +3393,9 @@
           sticker: "",
           replyTo: null,
           reactions: [],
+          seenBy: [user.id],
           deletedFor: [],
+          createdAt: Date.now(),
           time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
         }]
       };
@@ -2954,19 +3408,32 @@
     };
 
     /* FULLSCREEN CHAT, RIMURUGRAM CHAT INFO, STICKERS, REPLY & UNSEND */
-    window.openFullChat = (chatId) => {
+    window.openFullChat = async (chatId) => {
       state.activeChatId = chatId;
       mediaDraft = null;
       replyDraft = null;
       document.getElementById("mediaDraftBar").classList.remove("show");
       document.getElementById("replyStrip").classList.remove("show");
       document.getElementById("fullChatView").classList.add("open");
+
+      const user = me();
+      const chat = currentChat();
+      let markedRead = false;
+      if (user && chat) {
+        markedRead = markChatAsReadForUser(chat, user.id);
+      }
+
       renderFullChat();
+      updateTopAndNavBadges();
+      if (state.activeTab === "chats") renderChatsInbox();
+      if (markedRead) await save();
     };
 
     window.closeFullChat = () => {
       state.activeChatId = null;
       document.getElementById("fullChatView").classList.remove("open");
+      if (state.activeTab === "chats") renderChatsInbox();
+      updateTopAndNavBadges();
     };
 
     window.openChatPeerProfile = () => {
@@ -3175,7 +3642,8 @@
       }
 
       const visibleMsgs = (chat.messages || []).filter(m => !(m.deletedFor || []).includes(user.id));
-      document.getElementById("fcMessages").innerHTML = visibleMsgs.length ? visibleMsgs.map(m => {
+      const box = document.getElementById("fcMessages");
+      box.innerHTML = visibleMsgs.length ? visibleMsgs.map(m => {
         if (m.isSystem) {
           return `<div class="system-msg-pill">${esc(m.text)}</div>`;
         }
@@ -3206,6 +3674,8 @@
           </div>
         `;
       }).join("") : `<div style="color:var(--muted);font-size:13px;text-align:center;margin-top:20px;">Say hi! Tap any message to react, reply, forward, or unsend.</div>`;
+
+      box.scrollTop = box.scrollHeight;
     }
 
     window.onChatPhotoPick = (e) => {
@@ -3273,9 +3743,10 @@
       }
       if (!text && !mediaDraft && !(replyDraft && replyDraft.photo)) return;
 
+      const nowMs = Date.now();
       chat.messages = Array.isArray(chat.messages) ? chat.messages : [];
       chat.messages.push({
-        id: "m_" + Date.now(),
+        id: "m_" + nowMs + "_" + Math.random().toString(36).slice(2, 6),
         senderId: user.id,
         senderName: user.name,
         text,
@@ -3287,7 +3758,9 @@
           photo: replyDraft.photo || ""
         } : null,
         reactions: [],
+        seenBy: [user.id],
         deletedFor: [],
+        createdAt: nowMs,
         time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
       });
 
@@ -3299,7 +3772,7 @@
       clearMediaDraft();
       clearReply();
       renderFullChat();
-      render();
+      if (state.activeTab === "chats") renderChatsInbox();
       await save();
     };
 
@@ -3437,7 +3910,7 @@
       if (!orig) return;
       dstChat.messages = Array.isArray(dstChat.messages) ? dstChat.messages : [];
       dstChat.messages.push({
-        id: "m_" + Date.now(),
+        id: "m_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
         senderId: user.id,
         senderName: user.name,
         text: orig.text ? `Forwarded: ${orig.text}` : "Forwarded media",
@@ -3445,7 +3918,9 @@
         sticker: orig.sticker || "",
         replyTo: null,
         reactions: [],
+        seenBy: [user.id],
         deletedFor: [],
+        createdAt: Date.now(),
         time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
       });
       closeModal();
@@ -3494,6 +3969,29 @@
       await save();
     };
 
+    function updateTopAndNavBadges() {
+      const user = me();
+      if (!user) return;
+      const reqCount = normalizeUniqueIds(user.followRequests).length;
+      const notifCount = Array.isArray(user.notifications) ? user.notifications.length : 0;
+      const dot = document.getElementById("notifDot");
+      if (dot) dot.style.display = (reqCount + notifCount) > 0 ? "block" : "none";
+
+      const totalUnread = getTotalUnreadMessages(user.id);
+      const topMsgDot = document.getElementById("topMsgDot");
+      if (topMsgDot) topMsgDot.style.display = totalUnread > 0 ? "block" : "none";
+
+      const navChatsBadge = document.getElementById("navChatsBadge");
+      if (navChatsBadge) {
+        if (totalUnread > 0) {
+          navChatsBadge.style.display = "inline-block";
+          navChatsBadge.textContent = totalUnread > 3 ? "3+" : String(totalUnread);
+        } else {
+          navChatsBadge.style.display = "none";
+        }
+      }
+    }
+
     /* MAIN RENDER */
     function render() {
       document.documentElement.setAttribute("data-mode", state.mode);
@@ -3510,15 +4008,17 @@
       document.getElementById("authScreen").style.display = "none";
       document.getElementById("mainShell").style.display = "flex";
 
-      const reqCount = normalizeUniqueIds(user.followRequests).length;
-      const notifCount = Array.isArray(user.notifications) ? user.notifications.length : 0;
-      const dot = document.getElementById("notifDot");
-      if (dot) dot.style.display = (reqCount + notifCount) > 0 ? "block" : "none";
+      updateTopAndNavBadges();
 
       ["reels", "search", "chats", "profile"].forEach(t => {
         const el = document.getElementById("nav" + t.charAt(0).toUpperCase() + t.slice(1));
         if (el) el.classList.toggle("active", state.activeTab === t);
       });
+
+      const mainEl = document.getElementById("mainContent");
+      if (mainEl && state.activeTab !== "reels") {
+        mainEl.classList.remove("reels-mode");
+      }
 
       if (state.activeTab === "reels") renderReelsTab();
       else if (state.activeTab === "search") renderSearch();
@@ -3540,13 +4040,13 @@
 
     window.addEventListener("focus", () => {
       markCurrentUserActive();
-      if (state.currentUserId && !hasOpenModal()) render();
+      if (state.currentUserId && !hasOpenModal() && state.activeTab !== "search" && state.activeTab !== "reels") render();
     });
 
     document.addEventListener("visibilitychange", () => {
       if (!document.hidden) {
         markCurrentUserActive();
-        if (state.currentUserId && !hasOpenModal()) render();
+        if (state.currentUserId && !hasOpenModal() && state.activeTab !== "search" && state.activeTab !== "reels") render();
       }
     });
 
